@@ -4,11 +4,13 @@ One current section only. History lives in `docs/PROGRESS.md` and Git. The plan
 of record is `docs/ROADMAP.md`; the review behind it is
 `docs/REVIEW_2026-11-15.md`.
 
-## Current — November 26, 2026: release PR open; re-hold running
+## Current — November 28, 2026: release and v1.1 merged; re-hold running
 
-Coordinator: Claude. Branch `codex/contract-context`, pushed; release PR
-Baah134/autortl#1 to `main` is open, CI green, mergeable, awaiting the owner's
-merge. `main` frozen at `ca61dbc`.
+Coordinator: Claude. Release PR Baah134/autortl#1 merged into `main` as
+`b5017b43e`, and the v1.1 work as PR Baah134/autortl#2 (`85b939a31`), both
+on November 28 with CI green, as merge commits so the commits evidence cites
+stay in `main`'s history. `codex/contract-context` is kept: the re-hold runs
+from it.
 
 **final-02 done.** All 360 cells attempted November 21 11:28; graded by
 `benchmark.finish`, audit PASS, archived in
@@ -49,25 +51,31 @@ xelab's object path was exactly 260 characters (Windows MAX_PATH). The pass
 continues on the same commit from a short-path worktree (`C:/Users/<user>/ar`;
 a `subst` drive is resolved back to the long path); t2-02 stays in the record,
 tier 2's streak restarts. Campaigns t2-03 and t2-04 gave no verdict (Codex
-quota); t2-04 confirmed the short path builds. Tiers 2 to 5 remain. Evidence
-is committed on `claude/release-rehold` when the pass ends.
+quota); t2-04 confirmed the short path builds. On November 28 t2-05 and t2-06
+each passed 4/4 with no 43-3409 (two of the three qualifying campaigns in a
+row tier 2 needs); t2-07 gave no verdict (Codex quota) and the driver starts
+t2-08 when the quota resets. Three of the six counted campaigns are used
+(t2-02, t2-05, t2-06). Tiers 3 to 5 remain. Evidence is committed on
+`claude/release-rehold` when the pass ends. The machine must stay awake with
+the lid open: on the night of November 27 a closed lid suspended it for 16 h.
 
-**v1.1 integration branch** `claude/v1.1-integration` (pushed, no PR; lands
-after the release): post-release fixes (signoff verdict-only cap; dispute rule
+**v1.1 work** (merged, PR #2): post-release fixes (signoff verdict-only cap; dispute rule
 counts only attempts that ran; latency-0 example timing in the planner prompt;
 43-3409 as infrastructure and a MAX_PATH check before xelab), the opt-in
 Icarus grader compile check, the request cross-check (off by default), the
 benchmark case study and the B3 PPA tooling with its DRAFT registration.
-Suites green on it: 2,467 harness, 329 tooling, ruff, evidence audit PASS.
+Also `tools/replay_run.py`, the offline replay that is the acceptance test
+for the deferred evidence-register refactor (ROADMAP C6.4). CI green on the
+merge.
 
-**Exact next action:** the owner merges PR #1; then tag `v1.0.0` on the merge
-commit (preferably once the re-hold has held every tier) and publish the notes
-from `docs/RELEASE.md`; then open the PR for `claude/v1.1-integration`. Optional next work (v1.1): a planner rule
+**Exact next action:** let the re-hold finish tiers 2 to 5; then tag `v1.0.0`
+on `b5017b43e` (owner approval) and publish the notes from `docs/RELEASE.md`.
+Optional next work (v1.1): a planner rule
 against unstated behaviour, measured on a fresh task set (results on the
 final-02 tasks are labelled tuned, `docs/DECISIONS.md` 2026-11-21).
 `flash-02` stays withdrawn; a Flash run needs a new registration with Flash-low.
 
-**Open:** owner decisions (merge PR #1, B3 registration freeze: task source and
+**Open:** owner decisions (the `v1.0.0` tag, B3 registration freeze: task source and
 pinned model, board authorisation); research risk
 `planner_spec_error_shared_by_oracle_and_rtl` (ROADMAP V1); Codex's parked
 November 13 candidate-export stage in
