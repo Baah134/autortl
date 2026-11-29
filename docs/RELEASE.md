@@ -18,6 +18,22 @@ commands once it finishes. Text in `<angle brackets>` comes from the
    and `python tools/evidence_audit.py --rev HEAD`. Commit.
 5. Owner approval: open the PR below to `main`; after CI passes and the owner
    merges, tag `v1.0.0` on the merge commit and publish the release notes.
+   Steps 1 to 5 are done: PR Baah134/autortl#1 merged on November 28 as
+   `b5017b43e`.
+6. Release re-hold: every curriculum tier re-held once on the release
+   runtime (`docs/SESSION_HANDOFF.md`); its evidence committed from
+   `claude/release-rehold` and audited.
+7. Owner approval, then tag the PR #1 merge commit (not the tip of `main`,
+   which already carries v1.1 work) and publish the notes below:
+
+   ```powershell
+   git tag -a v1.0.0 b5017b43e -m "AutoRTL v1.0.0"
+   git push origin v1.0.0
+   gh release create v1.0.0 --repo Baah134/autortl --verify-tag --title "AutoRTL v1.0.0" --notes-file <notes>
+   ```
+
+   where `<notes>` holds the "Release notes: v1.0.0" section below, with a
+   line for the re-hold result added.
 
 ## Pull request: `codex/contract-context` → `main`
 
