@@ -40,7 +40,7 @@ def test_unchanged_harness_replays_a_recorded_run_with_no_model_or_tool_call(tmp
     assert report["status"] == "done" and report["refused_calls"] == []
     assert report["different"] == report["missing"] == report["extra"] == []
     assert {"m_best.v", "run_summary.json", "state.json", "designs.jsonl"} <= set(report["identical"])
-    assert report["runtime_changed"] is False
+    assert report["runtime_changed"] is False and report["note"] is None
     assert "events.jsonl" in report["live_only"]
     replayed = Path(report["replay_dir"])
     assert len(str(replayed)) == len(str(run.resolve()))
@@ -72,6 +72,20 @@ def test_a_call_the_journal_does_not_hold_is_refused_and_fails_the_replay(tmp_pa
     assert not report["ok"]
     assert report["refused_calls"] == ["autortl.roles.ask"]
     assert report["status"] == "replay_miss"
+    assert report["note"] is None, "a miss in a run that finished is not explained away"
+
+
+def test_a_refused_call_in_a_budget_stopped_run_is_explained_but_still_fails(tmp_path, monkeypatch):
+    run = record(tmp_path, monkeypatch)
+    for entry in (run / "journal").glob("*/completed.json"):
+        if json.loads(entry.read_text())["stage"].endswith(":model:generator.generate:0"):
+            entry.unlink()
+    summary = run / "run_summary.json"
+    summary.write_text(json.dumps({**json.loads(summary.read_text()), "status": "budget_exhausted",
+                                   "error": "TOOL_BUDGET: tool or wall-time budget exhausted"}))
+    report = replay_run.run_replay(run, tmp_path / "out")
+    assert not report["ok"]
+    assert "not reproduced offline" in report["note"] and "TOOL_BUDGET" in report["note"]
 
 
 def test_a_journal_that_fails_its_own_hash_check_is_refused(tmp_path, monkeypatch):

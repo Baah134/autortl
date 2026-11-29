@@ -339,7 +339,21 @@ def run_replay(run: Path, out: Path) -> dict:
                    "excerpts": {name: _diff_excerpt(recorded[Path(name)], (target / name).read_bytes())
                                 for name in report["different"][:5]}})
     report["ok"] = report["ok"] and not calls and summary.get("status") != "replay_miss"
+    report["note"] = _note(run, report)
     return report
+
+
+def _note(run: Path, report: dict) -> str | None:
+    """Why a failed replay is a known limit rather than a behaviour change, when the record says so."""
+    try:
+        recorded = json.loads((Path(run) / "run_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if report["refused_calls"] and recorded.get("status") == "budget_exhausted":
+        return ("the recorded run stopped on a budget (" + str(recorded.get("error") or "budget_exhausted")
+                + "); a wall-clock or Vivado-time budget is not reproduced offline, so the replay "
+                "continues to a step the journal does not hold")
+    return None
 
 
 def main(argv=None) -> int:
@@ -357,7 +371,8 @@ def main(argv=None) -> int:
     print(json.dumps({"ok": report["ok"], "status": report["status"], "replay_dir": report["replay_dir"],
                       "runtime_changed": report["runtime_changed"], "refused_calls": report["refused_calls"],
                       "counts": counts, "different": report["different"], "missing": report["missing"],
-                      "extra": report["extra"], "volatile": report["volatile"]}, indent=1))
+                      "extra": report["extra"], "volatile": report["volatile"],
+                      "note": report["note"]}, indent=1))
     for name, excerpt in report["excerpts"].items():  # stdout stays one JSON document
         print(f"\n--- {name}\n{excerpt}", file=sys.stderr)
     return 0 if report["ok"] else 1
