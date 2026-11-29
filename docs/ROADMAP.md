@@ -46,14 +46,18 @@ tagged release exists on `main` with a licence.
    LF-normalised bytes). No home-directory paths or personal data in committed
    files. `python tools/evidence_audit.py --rev HEAD` must pass.
 
-## 2. Current state (November 27, 2026)
+## 2. Current state (November 28, 2026)
 
-- Release PR Baah134/autortl#1 (`codex/contract-context` -> `main`) is open,
-  CI green, awaiting the owner's merge; `main` frozen at `ca61dbc`. The
-  release re-hold of the curriculum tiers runs on the release runtime
-  (tiers 0 and 1 held; tiers 2 to 5 remain; `docs/SESSION_HANDOFF.md`).
-- Post-release work is on `claude/v1.1-integration` (pushed, no PR): suites
-  green there (2,470 harness, 329 tooling, ruff, evidence audit).
+- Release PR Baah134/autortl#1 merged into `main` on November 28 as
+  `b5017b43e` (merge commit, so the commits evidence cites stay in `main`'s
+  history); `v1.0.0` is tagged on it once the release re-hold has held every
+  tier. The re-hold runs on the release runtime from `codex/contract-context`:
+  tiers 0 and 1 held; tier 2 has two qualifying campaigns in a row (t2-05,
+  t2-06, 4/4 each) of the three it needs; tiers 3 to 5 remain
+  (`docs/SESSION_HANDOFF.md`).
+- Post-release work (`claude/v1.1-integration`) merged into `main` on
+  November 28 as `85b939a31` (PR Baah134/autortl#2, CI green). It does not
+  change the runtime the re-hold uses.
 - Benchmark machinery is complete and tested: `benchmark/verilogeval.py`
   (dataset, selection, grader), `pilot.py` (arms A/B/C), `registration.py`
   (final selection), `campaign.py` (runner), `report.py` (grading gate and
@@ -193,9 +197,10 @@ on `claude/v1.1-integration`, not yet measured; DRAFT registration
 **P1. Licence** — `done` (November 15): MIT, owner-approved; `LICENSE`, README
 section, VerilogEval attribution kept in `tests/fixtures/verilogeval/README.md`.
 
-**P2. Push and integrate** — `doing`: PR Baah134/autortl#1 opened November 21,
-CI green; remaining: the owner's merge. The release gate in START_HERE applies: full
-suites, evidence audit, and the final re-hold the owner decides on.
+**P2. Push and integrate** — `done` (November 28): PR Baah134/autortl#1 merged as
+`b5017b43e` and the v1.1 work as PR Baah134/autortl#2 (`85b939a31`), both with CI
+green and as merge commits. The release gate in START_HERE still applies to the
+tag: the re-hold must hold every tier.
 
 **P3. README rewrite** — `done` (structure November 15; numbers November 21 from `benchmark.finish`)
 - Target about 150 lines: one-sentence pitch; a results table with three rows
@@ -210,8 +215,8 @@ suites, evidence audit, and the final re-hold the owner decides on.
 recording of one build and the UART echo. Board access needs the owner's
 explicit authorisation (no JTAG/programming by agents without it).
 
-**P5. Release** — `blocked(P2, re-hold)`: tag `v1.0.0` on the merge commit once
-the re-hold has held every tier; release notes from `docs/RELEASE.md`.
+**P5. Release** — `blocked(re-hold)`: tag `v1.0.0` on the PR #1 merge commit
+`b5017b43e` once the re-hold has held every tier; release notes from `docs/RELEASE.md`.
 
 ### Track D — documentation and process
 
@@ -348,8 +353,8 @@ fast quality item that can run beside it, or post-release work.
 2. **B2** quote the claim the registered rule produced (done).
 3. **P3** paste the README row `benchmark.finish` prints (done); release text
    is drafted in `docs/RELEASE.md`.
-4. **Merge** `c6-dedupe` (done, `1d841a53e`), **P2** PR to `main` (open,
-   awaiting the owner's merge), the release re-hold (running), then **P5** tag
+4. **Merge** `c6-dedupe` (done, `1d841a53e`), **P2** PRs to `main` (done,
+   `b5017b43e` and `85b939a31`), the release re-hold (running), then **P5** tag
    `v1.0.0`.
 
 ### Beside the critical path (safe while B1 runs)
@@ -397,6 +402,6 @@ acceptance mitigation, then the remaining C6 items if any.
 
 ## 7. Open decisions for the owner
 
-1. PR and merge to `main` (P2). 2. (done: licence, branch push.) 3. Whether B3 uses RTLLM, a
+1. (done: PR and merge to `main`, P2.) 2. (done: licence, branch push.) 3. Whether B3 uses RTLLM, a
 harder VerilogEval subset, or the project's own tier 4 to 6 designs. 4. Pinned
 model name for B3/V1. 5. Board authorisation (H1, P4).
