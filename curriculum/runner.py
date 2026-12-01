@@ -361,12 +361,45 @@ def _govern(history, tier, cohort, results, full, provenance_known=True):
             "held_regressions": regressions, "full_tier": full}
 
 
+def _resume_campaign(campaign: Path, inputs: dict) -> tuple[Path, int]:
+    """Validate a no-verdict campaign for resuming in place; return it and the resume number.
+
+    quota_stop_reruns_finished_entries: a campaign that ended without a verdict
+    (an infrastructure-blocked entry, or a process killed mid-run) continues in
+    the same folder. Finished entries return their stored, digest-checked
+    summaries and blocked ones continue from their checkpoints, so no entry is
+    run twice. Only identical inputs may resume; the orchestrator separately
+    refuses a run whose frozen harness changed.
+    """
+    campaign = campaign.resolve()
+    if not campaign.is_dir():
+        raise ValueError(f"cannot resume {campaign}: not a campaign folder")
+    try:
+        frozen = read_json(campaign / "campaign-inputs.json")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot resume {campaign}: no readable campaign-inputs.json ({exc})") from exc
+    if json.loads(json.dumps(inputs, default=str)) != frozen:
+        raise ValueError(f"cannot resume {campaign}: tier, entries, sources, settings or governance "
+                         "differ from the campaign's frozen inputs")
+    summary_path = campaign / "summary.json"
+    if summary_path.exists():
+        summary = read_json(summary_path)
+        if not summary.get("infra_blocked_entries"):
+            raise ValueError(f"cannot resume {campaign}: it already has a verdict")
+    resumes = len(list(campaign.glob("summary-before-resume-*.json"))) + 1
+    if summary_path.exists():
+        summary_path.replace(campaign / f"summary-before-resume-{resumes}.json")
+    print(f"[bench] resuming {campaign} (resume {resumes}); finished entries are not rerun", flush=True)
+    return campaign, resumes
+
+
 def run_tier(tier: int, **overrides) -> int:
     """Overrides are per-design budgets. Subsets cannot promote a full tier."""
     if type(tier) is not int or tier < 0:
         raise ValueError("tier must be a nonnegative integer")
     output_root = Path(overrides.pop("output_root", ROOT.parent / "logs" / "curriculum")).resolve()
     selection = overrides.pop("entries", None)
+    resume = overrides.pop("resume", None)
     jobs = overrides.pop("jobs", 1)
     if type(jobs) is not int or jobs < 1:
         raise ValueError("jobs must be a positive integer")
@@ -422,8 +455,15 @@ def run_tier(tier: int, **overrides) -> int:
                          {"work_dir", "design_path", "testbench_path", "spec_path"}}
         cohort_inputs.append({"entry": entry.name, "sources": hashes, "config": cohort_config})
         prepared.append((entry, meta, hashes, cfg, snapshot))
-    output_root.mkdir(parents=True, exist_ok=True)
-    campaign = Path(tempfile.mkdtemp(prefix=f"tier{tier}_", dir=output_root))
+    campaign_inputs = {"tier": tier, "full_tier": selection is None, "governance_sha256": governance_sha256,
+                       "entries": cohort_inputs}
+    if resume is None:
+        output_root.mkdir(parents=True, exist_ok=True)
+        campaign = Path(tempfile.mkdtemp(prefix=f"tier{tier}_", dir=output_root))
+        atomic_write_text(campaign / "campaign-inputs.json", json.dumps(campaign_inputs, indent=2, default=str))
+        resumes = 0
+    else:
+        campaign, resumes = _resume_campaign(Path(resume), campaign_inputs)
     if jobs > 1:
         # Entries are independent runs (own run_dir, budget and journal), so they
         # can run as separate processes; records are still assembled in entry order.
@@ -502,7 +542,7 @@ def run_tier(tier: int, **overrides) -> int:
     rec = {"ts": datetime.now(timezone.utc).isoformat(), "tier": tier, "cohort": cohort,
            "runtime_identity": identity,
            "passed": sum(r["ok"] for r in records), "total": len(records),
-           "results": records, "evidence_dir": str(campaign), **governance}
+           "results": records, "evidence_dir": str(campaign), "resumes": resumes, **governance}
     blocked = sorted(r["entry"] for r in records if r["summary"].get("failure_kind") == "infra"
                      or r["summary"].get("status") in ("infra_blocked", "model_blocked"))
     if blocked:

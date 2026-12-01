@@ -386,7 +386,110 @@ fast quality item that can run beside it, or post-release work.
 ### After release (v1.1)
 
 B3 optimisation benchmark (where the harness should differ), V1 false
-acceptance mitigation, then the remaining C6 items if any.
+acceptance mitigation, then the remaining C6 items if any. Superseded by the
+v1.2 plan below, which narrows B3 and puts a working board project first.
+
+### v1.2 plan: FPGA projects and optimisation (December 2026)
+
+**Aim.** Use the harness for what it is for: building FPGA projects and
+optimising them. Something that works and can be shown beats a perfect
+benchmark. Every phase ends in something usable.
+
+**Rules for this plan (learned from the release re-hold).** That pass took
+ten days. 12 of its 33 campaigns ended with no verdict because the Codex
+window ran out mid-campaign. Each one threw away the entries it had already
+finished, and each needed a full rerun.
+
+1. *Budget first.* Every run states its model calls, wall time and a stop
+   rule before it starts, and stops and reports when it hits them. The unit
+   is a Codex window: about 58 single calls, or one tier-5 campaign.
+2. *Smallest test that answers the question.* Model-free checks first:
+   pytest, offline replay of recorded runs, Vivado-only synthesis. Model runs
+   only for the question at hand. A registered campaign only for a number
+   that will be published.
+3. *Never redo finished work.* A quota stop resumes the blocked entries or
+   cells; it never reruns the whole campaign (P0.2, P0.3).
+4. *One heavy campaign per fresh window.* Of the re-hold campaigns, those
+   launched right after a quota reset gave a verdict 9 times out of 11.
+   Those launched straight after another campaign gave one 6 times out of
+   15.
+5. *No curriculum re-holds inside the plan.* The tiers are re-held once at
+   its end, as for v1.0.
+6. *Report at milestones.* Do not post an update for every campaign or
+   wait.
+
+**P0. Throughput and robustness.** About 3 days, at most 1 window. No new
+features.
+- **P0.1** `run.py doctor` warns when the run root leaves no room under
+  Windows MAX_PATH for the deepest simulation path. The re-hold hit this
+  with an 82-character root. `xsim_run` already reports it as
+  infrastructure, but only after model calls have been spent.
+- **P0.2** `run.py bench --tier N --resume <campaign dir>` resumes a
+  no-verdict campaign in place:
+  - finished entries return their stored summaries (the orchestrator
+    already does this for a completed run_dir);
+  - blocked entries continue from their checkpoints;
+  - the record is scored once all entries have a verdict;
+  - a changed harness is refused (`runtime.json`), as for any resume.
+- **P0.3** The gate (`tools/tier0_gate.py`) and `tools/signoff.py` use
+  P0.2. On a quota no-verdict they wait for the window and resume the same
+  campaign, instead of starting a new one.
+- *Done when* the unit tests pass, plus one live check costing at most one
+  tier-0 campaign: interrupt it, resume it, and get a verdict with no entry
+  rerun.
+
+**P1. First board project end to end.** About 1 week, at most 3 windows.
+- A UART command accelerator on the Basys 3. A host script sends commands
+  over serial. The FPGA runs harness-built cores (start with CRC-16 and
+  FIR16; both have already passed 50,000 board transactions) and returns
+  the results. The host checks every reply against a Python model.
+- New work: a multi-core board top and a command protocol, which the
+  harness builds from a spec where it can; hand-written board glue is
+  allowed and labelled. Simulation proof first, then a bitstream.
+- The board run needs the owner's go-ahead (H1).
+- *Done when* the project folder (`hardware/basys3/projects/uart_accel/`)
+  has a spec, simulation evidence, a bitstream and a README, plus board
+  evidence if authorised.
+
+**P2. Does the optimiser beat one call? (B3-lite.)** About 1 to 2 weeks,
+at most 4 windows.
+- Unregistered pilot on the 8 VerilogEval candidates already chosen in
+  `evidence/2026-11-21/b3-candidates-01`. These need no new adapter.
+- One trial per arm. The harness uses `--iterations 3 --best-of-n 2`, about
+  24 calls per cell. Measure with `benchmark.ppa` and report with
+  `benchmark.ppa_report`.
+- Needed first: per-arm settings in the campaign manifest, and the B3
+  prerequisite for designs with no timed register.
+- *Then decide.* If the pilot shows a clear area or timing difference,
+  freeze a slim registration (about 12 tasks × 2 trials; RTLLM only if the
+  VerilogEval tasks prove too small). If not, publish the negative result
+  and put the effort into P3.
+- The full 20 × 3 B3 registration is deferred: at up to 64 calls per
+  harness cell it costs dozens of windows.
+
+**P3. Optimisation depth.** Ongoing; scoped by what P2 shows.
+- A small optimisation tier of 4 entries, each with a known-better
+  reference to beat:
+  - pipelining to 200 MHz under a stated latency budget;
+  - DSP inference;
+  - BRAM inference;
+  - minimum area with timing held at a fixed clock.
+- Each entry gets a qualified testbench and mutants, and the tier is held
+  once.
+- *Done when* the harness beats a naive first design on each entry, or the
+  shortfall is recorded with its cause.
+
+**P4. Show it.** About 3 days.
+- A demo video of P1 on the board.
+- README and RESULTS updated with the P2 verdict.
+- A one-command project flow documented in USAGE.
+- The final re-hold of all tiers, once.
+
+**Deferred** (listed so nobody chases them now):
+- the full B3 registration and the RTLLM adapter;
+- the tier-6 hold (the AES entry failed in signoff4);
+- V1 false-acceptance work beyond its draft;
+- a second model backend (owner decision 6).
 
 ## 6. Risks and how to handle them
 
@@ -404,4 +507,7 @@ acceptance mitigation, then the remaining C6 items if any.
 
 1. (done: PR and merge to `main`, P2.) 2. (done: licence, branch push.) 3. Whether B3 uses RTLLM, a
 harder VerilogEval subset, or the project's own tier 4 to 6 designs. 4. Pinned
-model name for B3/V1. 5. Board authorisation (H1, P4).
+model name for B3/V1. 5. Board authorisation (H1, P4, and the v1.2 P1 board run).
+6. Throughput: a higher Codex plan or a second model backend for development runs (R3).
+7. v1.2 P1 project choice. The default is the UART command accelerator; alternatives are a VGA pattern
+generator or a CORDIC waveform generator.

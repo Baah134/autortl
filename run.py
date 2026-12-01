@@ -96,6 +96,8 @@ def main(argv=None):
     p_bch = sub.add_parser("bench", parents=[common])
     p_bch.add_argument("--tier", type=int, required=True)
     p_bch.add_argument("--entries", nargs="+", help="run only named entries; never holds the full tier")
+    p_bch.add_argument("--resume", type=Path, default=None,
+                       help="continue a no-verdict campaign folder in place; finished entries are not rerun")
     def positive(text):
         value = int(text)
         if value < 1:
@@ -154,6 +156,8 @@ def main(argv=None):
             kw["entries"] = a.entries
         if a.jobs != 1:
             kw["jobs"] = a.jobs
+        if a.resume:
+            kw["resume"] = a.resume
         return run_tier(a.tier, **kw)
 
     if a.cmd == "optimize":

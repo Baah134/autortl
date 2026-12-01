@@ -80,3 +80,25 @@ def test_openai_key_presence_is_reported_without_its_value(monkeypatch, tmp_path
     assert doctor.main({}, tmp_path) == 0
     out = capsys.readouterr().out
     assert "sk-doctor-secret-value" not in out and "hunter2pass" not in out
+
+
+def test_path_length_warns_when_maxpath_leaves_no_room(tmp_path):
+    # The release re-hold ran from an 82-character root and its deepest xelab object path hit 260.
+    long_root = tmp_path / ("d" * max(1, 82 - len(str(tmp_path.resolve())) - 1))
+    long_root.mkdir()
+    check = doctor.path_length_check(long_root, windows=True)
+    assert check.status == "WARN" and not check.required
+    assert "43-3409" in check.detail and "worktree" in check.fix
+
+
+def test_path_length_ok_for_short_root_and_off_windows(tmp_path):
+    short = doctor.path_length_check("C:/w", windows=True)
+    assert short.status == "OK"
+    assert doctor.path_length_check(tmp_path / ("d" * 200), windows=False).status == "OK"
+
+
+def test_path_length_check_never_blocks_readiness(monkeypatch, tmp_path):
+    fake_env(monkeypatch)
+    monkeypatch.setattr(doctor, "path_length_check", lambda root: doctor.Check(
+        "path length", "WARN", "too long", "shorten", required=False))
+    assert doctor.main({}, tmp_path) == 0
