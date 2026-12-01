@@ -143,6 +143,34 @@ def workspace_check(root):
         return Check("workspace", "MISSING", f"{root}: {exc}", "Run from a writable checkout")
 
 
+# xelab_c_compile_failure_classified_design: the deepest path a curriculum or
+# benchmark run writes below the run root (a supplied testbench's xelab object
+# file under logs/<campaign>/<tierN_x>/<entry>/modules/<module>/independent_qualification/
+# tbqual/control/xsim.dir/<module>_tb_snap/obj/) was 177 characters in the release
+# re-hold, so 180 leaves a small margin for longer entry and module names.
+DEEPEST_RUN_PATH = 180
+
+
+def path_length_check(root, windows=None):
+    """Warn before a run when Windows MAX_PATH leaves no room for the deepest simulation path."""
+    from autortl.vivado import WINDOWS_MAX_PATH
+    windows = os.name == "nt" if windows is None else windows
+    root = str(Path(root).resolve())
+    longest = len(root) + 1 + DEEPEST_RUN_PATH
+    if not windows:
+        return Check("path length", "OK", "no MAX_PATH limit on this platform", required=False)
+    if longest < WINDOWS_MAX_PATH:
+        return Check("path length", "OK", f"root is {len(root)} characters; deepest run path about {longest}",
+                     required=False)
+    room = WINDOWS_MAX_PATH - 2 - DEEPEST_RUN_PATH
+    return Check("path length", "WARN",
+                 f"root is {len(root)} characters; deepest run path about {longest}, Windows MAX_PATH is "
+                 f"{WINDOWS_MAX_PATH} (xelab then fails with [XSIM 43-3409] and the entry is infrastructure-blocked)",
+                 f"Run from a root of at most {room} characters, e.g. a short git worktree "
+                 "(git worktree add C:/w/autortl <branch>); subst does not help because paths are resolved",
+                 required=False)
+
+
 def endpoint_checks():
     """User endpoints from endpoints.local.yaml at the repository root (or AUTORTL_ENDPOINTS); all optional."""
     from llm import endpoints
@@ -176,7 +204,8 @@ def run_checks(paths, root):
             c.required = False
             if c.status == "MISSING":
                 c.status = "WARN"
-    return [python_check(), *package_checks(), *tool_checks(paths), *codex, *others, workspace_check(root)]
+    return [python_check(), *package_checks(), *tool_checks(paths), *codex, *others, workspace_check(root),
+            path_length_check(root)]
 
 
 def render(checks):

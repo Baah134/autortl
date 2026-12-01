@@ -148,7 +148,7 @@ def test_an_infrastructure_no_verdict_is_retried(tmp_path, monkeypatch):
         return subprocess.CompletedProcess(cmd, 0)
     monkeypatch.setattr(signoff.subprocess, "run", run)
     monkeypatch.setattr(signoff, "archive", lambda name, dest, **k: dest.mkdir(parents=True) or 1)
-    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p"]) == 0
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p", "--max-resumes", "0"]) == 0
     assert calls == ["p-t0-01", "p-t0-02"]
 
 
@@ -180,7 +180,8 @@ def test_infrastructure_no_verdicts_never_use_up_the_campaign_cap(tmp_path, monk
         marks[name] = verdict
         return 1
     monkeypatch.setattr(signoff, "archive", fake_archive)
-    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p", "--max-campaigns", "1"]) == 0
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p", "--max-campaigns", "1",
+                         "--max-resumes", "0"]) == 0
     assert calls == ["p-t0-01", "p-t0-02", "p-t0-03", "p-t0-04"]
     assert marks == {"p-t0-01": False, "p-t0-02": False, "p-t0-03": False, "p-t0-04": True}
 
@@ -188,7 +189,8 @@ def test_infrastructure_no_verdicts_never_use_up_the_campaign_cap(tmp_path, monk
 def test_too_many_no_verdicts_end_with_no_verdict_not_not_held(tmp_path, monkeypatch):
     calls = _infra_then(tmp_path, monkeypatch, infra_runs=99)
     monkeypatch.setattr(signoff, "archive", lambda name, dest, **k: dest.mkdir(parents=True) or 1)
-    assert signoff.main(["--tiers", "0", "1", "--date", "d", "--prefix", "p", "--max-no-verdicts", "2"]) == 3
+    assert signoff.main(["--tiers", "0", "1", "--date", "d", "--prefix", "p", "--max-no-verdicts", "2",
+                         "--max-resumes", "0"]) == 3
     assert calls == ["p-t0-01", "p-t0-02"]
 
 
@@ -208,3 +210,64 @@ def test_archive_writes_the_verdict_mark_inside_the_manifest(tmp_path):
     signoff.archive("c", dest, root=tmp_path, verdict=False)
     files = json.loads((dest / "archive-manifest.json").read_text(encoding="utf-8"))["files"]
     assert signoff.VERDICT_MARK in files and not signoff.archived_had_verdict(dest)
+
+
+def test_a_no_verdict_campaign_is_resumed_in_place_and_archived_once(tmp_path, monkeypatch):
+    # quota_stop_reruns_finished_entries: wait for the model, then resume the same campaign.
+    calls = _infra_then(tmp_path, monkeypatch, infra_runs=2)
+    resumed = []
+    real_run = signoff.subprocess.run
+    def run(cmd, **kwargs):
+        resumed.append("--resume" in cmd)
+        return real_run(cmd, **kwargs)
+    monkeypatch.setattr(signoff.subprocess, "run", run)
+    waits = []
+    monkeypatch.setattr(signoff, "wait_for_model", lambda model, w, m: waits.append(w) or True)
+    marks = {}
+    def fake_archive(name, dest, verdict=None, **kwargs):
+        dest.mkdir(parents=True)
+        marks[name] = verdict
+        return 1
+    monkeypatch.setattr(signoff, "archive", fake_archive)
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p", "--wait-minutes", "2"]) == 0
+    assert calls == ["p-t0-01"] * 3 and resumed == [False, True, True]
+    assert waits == [120, 120] and marks == {"p-t0-01": True}
+
+
+def test_resumes_are_bounded_then_the_campaign_counts_as_one_no_verdict(tmp_path, monkeypatch):
+    calls = _infra_then(tmp_path, monkeypatch, infra_runs=99)
+    monkeypatch.setattr(signoff, "wait_for_model", lambda *a: True)
+    monkeypatch.setattr(signoff, "archive", lambda name, dest, **k: dest.mkdir(parents=True) or 1)
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p", "--max-resumes", "2",
+                         "--max-no-verdicts", "1"]) == 3
+    assert calls == ["p-t0-01"] * 3
+
+
+def test_a_model_that_never_returns_archives_the_campaign_without_resuming(tmp_path, monkeypatch):
+    calls = _infra_then(tmp_path, monkeypatch, infra_runs=1)
+    monkeypatch.setattr(signoff, "wait_for_model", lambda *a: False)
+    monkeypatch.setattr(signoff, "archive", lambda name, dest, **k: dest.mkdir(parents=True) or 1)
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p"]) == 0
+    assert calls == ["p-t0-01", "p-t0-02"]  # the next campaign starts once the model answers again
+
+
+def test_an_interrupted_unarchived_campaign_is_resumed_on_restart(tmp_path, monkeypatch):
+    calls = _infra_then(tmp_path, monkeypatch, infra_runs=0)
+    (tmp_path / "logs" / "p-t0-01-prelaunch.json").write_text("{}")
+    resumed = []
+    real_run = signoff.subprocess.run
+    monkeypatch.setattr(signoff.subprocess, "run",
+                        lambda cmd, **kw: resumed.append("--resume" in cmd) or real_run(cmd, **kw))
+    monkeypatch.setattr(signoff, "archive", lambda name, dest, **k: dest.mkdir(parents=True) or 1)
+    assert signoff.main(["--tiers", "0", "--date", "d", "--prefix", "p"]) == 0
+    assert calls == ["p-t0-01"] and resumed == [True]
+
+
+def test_wait_for_model_probes_until_it_answers_or_the_wait_is_spent():
+    answers = iter([(False, "CODEX_QUOTA: limit"), (False, "CODEX_QUOTA"), (True, "")])
+    slept = []
+    assert signoff.wait_for_model(None, 60, 600, probe=lambda m: next(answers), sleep=slept.append)
+    assert slept == [60, 60]
+    slept.clear()
+    assert not signoff.wait_for_model(None, 60, 100, probe=lambda m: (False, "CODEX_QUOTA"), sleep=slept.append)
+    assert slept == [60]

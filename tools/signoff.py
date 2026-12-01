@@ -13,6 +13,14 @@ first because the gate refuses a tier while a higher tier is held
 copied to evidence/<date>/<name>/ with a role report and a SHA-256 manifest.
 Re-running skips campaigns already archived, so an interrupted pass resumes.
 
+A campaign that ends with an infrastructure no-verdict (for example the model
+usage window running out) is not abandoned: signoff waits until a one-line
+model probe succeeds and resumes the same campaign with `tier0_gate.py
+--resume`, up to --max-resumes times, so no finished entry is rerun
+(quota_stop_reruns_finished_entries). A campaign that was launched but never
+archived (the process was killed) is resumed the same way when signoff is
+started again. A campaign is archived once, with every launch's records.
+
     python tools/signoff.py --tiers 0 1 2 3 4 5 6 --model gpt-6-luna --date 2026-11-02
 """
 from __future__ import annotations
@@ -21,6 +29,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from autortl.fileio import file_sha256
 
@@ -86,6 +95,45 @@ def archive(name, dest, root=ROOT, python=sys.executable, verdict=None):
     return len(files)
 
 
+def model_probe(model):
+    """One tiny model call outside any campaign: (True, "") or (False, reason)."""
+    sys.path.insert(0, str(ROOT))
+    from benchmark.campaign import model_available
+    return model_available(model)
+
+
+def wait_for_model(model, wait_seconds, max_wait_seconds, probe=None, sleep=time.sleep):
+    """Probe until the model answers; False once max_wait_seconds would be exceeded."""
+    probe = probe or model_probe
+    waited = 0.0
+    while True:
+        ok, reason = probe(model)
+        if ok:
+            return True
+        if waited + wait_seconds > max_wait_seconds:
+            print(f"[signoff] model still unavailable after {waited / 3600:.1f} h ({reason[:160]})", flush=True)
+            return False
+        print(f"[signoff] model unavailable ({reason[:160]}); waiting {wait_seconds / 60:.0f} min", flush=True)
+        sleep(wait_seconds)
+        waited += wait_seconds
+
+
+def run_gate(args, name, tier, resume=False):
+    """One gate launch (fresh or --resume) with its console appended to logs/<name>.console.txt."""
+    cmd = [args.python, str(ROOT / "tools" / "tier0_gate.py"), "--name", name, "--tier", str(tier),
+           "--jobs", str(JOBS.get(tier, 2)), "--python", args.python]
+    if args.model:
+        cmd += ["--model", args.model]
+    if resume:
+        cmd.append("--resume")
+    console = ROOT / "logs" / f"{name}.console.txt"
+    with console.open("a" if resume else "w", encoding="utf-8", errors="replace") as out:
+        if resume:
+            out.write(f"\n=== resume ({time.strftime('%Y-%m-%dT%H:%M:%S')}) ===\n")
+            out.flush()
+        return subprocess.run(cmd, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT).returncode
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tiers", type=int, nargs="+", required=True)
@@ -95,6 +143,12 @@ def main(argv=None):
                         help="campaigns with a verdict per tier; infrastructure no-verdicts do not count")
     parser.add_argument("--max-no-verdicts", type=int, default=12,
                         help="infrastructure no-verdicts per tier before it ends with no verdict")
+    parser.add_argument("--max-resumes", type=int, default=8,
+                        help="resumes of one campaign after infrastructure no-verdicts (0 = never resume)")
+    parser.add_argument("--wait-minutes", type=float, default=15.0,
+                        help="minutes between model probes while waiting to resume")
+    parser.add_argument("--max-wait-hours", type=float, default=12.0,
+                        help="longest wait for the model before a resume; then the campaign is archived as is")
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--prefix", default="signoff",
                         help="campaign name prefix; a new pass on changed code uses a new prefix")
@@ -120,17 +174,19 @@ def main(argv=None):
                 if held:
                     break
                 continue
-            cmd = [args.python, str(ROOT / "tools" / "tier0_gate.py"), "--name", name, "--tier", str(tier),
-                   "--jobs", str(JOBS.get(tier, 2)), "--python", args.python]
-            if args.model:
-                cmd += ["--model", args.model]
-            console = ROOT / "logs" / f"{name}.console.txt"
             before = len(full_records(tier))
-            print(f"[signoff] {name}: running", flush=True)
-            with console.open("w", encoding="utf-8", errors="replace") as out:
-                code = subprocess.run(cmd, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT).returncode
+            # A launched but unarchived campaign (the process was killed) resumes in place.
+            interrupted = (ROOT / "logs" / f"{name}-prelaunch.json").exists()
+            print(f"[signoff] {name}: {'resuming interrupted campaign' if interrupted else 'running'}", flush=True)
+            code = run_gate(args, name, tier, resume=interrupted)
+            resumes = int(interrupted)
             # Trust only a verdict this campaign recorded: a gate that refused to run or
             # an infrastructure no-verdict adds no record (a stale one must not count).
+            while (code == 3 and len(full_records(tier)) == before and resumes < args.max_resumes
+                   and wait_for_model(args.model, args.wait_minutes * 60, args.max_wait_hours * 3600)):
+                resumes += 1
+                print(f"[signoff] {name}: infrastructure no-verdict; resume {resumes}", flush=True)
+                code = run_gate(args, name, tier, resume=True)
             recorded = len(full_records(tier)) > before
             files = archive(name, dest, python=args.python, verdict=recorded)
             if not recorded:
