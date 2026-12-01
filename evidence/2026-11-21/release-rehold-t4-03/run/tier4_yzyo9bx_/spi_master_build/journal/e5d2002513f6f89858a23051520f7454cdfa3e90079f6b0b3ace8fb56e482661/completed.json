@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `spi_master_core`, replace the two assignments to `shift_reg` in the command-acceptance and rising-SCLK branches with one register update using a shared clock enable asserted on either event and a single shared select that chooses `cmd_data` on acceptance or the left-shifted byte with `miso` on a rising-SCLK sample. Keep synchronous zero reset above the enable and hold the register on all other edges, including throughout response backpressure, so each data bit presents a two-input mux that can share a LUT with another bit. Preserve the live core instance, the top\u2019s `// @latency 33`, and th",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `spi_master_core`, replace the two assignments to `shift_reg` in the command-acceptance and rising-SCLK branches with one register update using a shared clock enable asserted on either event and a single shared select that chooses `cmd_data` on acceptance or the left-shifted byte with `miso` on a rising-SCLK sample. Keep synchronous zero reset above the enable and hold the register on all other edges, including throughout response backpressure, so each data bit presents a two-input mux that can share a LUT with another bit. Preserve the live core instance, the top\u2019s `// @latency 33`, and th",
+        "generated_source_sha256": "73319073c96eaf71b35fccf8e50f68a8ecb9edfc7088fa0395e7b7ba0db2963c",
+        "final_source_sha256": "73319073c96eaf71b35fccf8e50f68a8ecb9edfc7088fa0395e7b7ba0db2963c",
+        "generated_code_hash": "0755e85b0c9529bb",
+        "final_code_hash": "0755e85b0c9529bb",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.157,
+          "whs_ns": 0.158,
+          "lut_used": 24,
+          "ff_used": 26,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.016,
+          "total_power_w": 0.086
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\spi_master_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\spi_master_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "e8ecd45c1ce309aedf0c3ca952dda4c5c844f0195d736787e0df7b6247ecb570"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\spi_master_build\\iter_003\\cand_standard\\spi_master.v",
+          "sha256": "2caccbcbd7b7ca58c7a8a04dd681b2077c9a438c7e855c6c34878351d75b648d"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "73319073c96eaf71b35fccf8e50f68a8ecb9edfc7088fa0395e7b7ba0db2963c"
+  },
+  "artifacts": {}
+}

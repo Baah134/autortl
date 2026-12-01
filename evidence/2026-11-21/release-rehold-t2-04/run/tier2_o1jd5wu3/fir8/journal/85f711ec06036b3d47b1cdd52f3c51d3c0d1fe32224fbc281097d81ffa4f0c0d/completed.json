@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves all port names, directions, widths, signedness, and coefficient parameter declarations and defaults. `y_out` is driven directly by the signed 32-bit output register.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top-level declaration.\n- Cycle behavior, reset, and arithmetic: PASS \u2014 The transposed recurrence produces the same signed eight-tap sum modulo 2\u00b3\u00b2 on every output edge after reset, for all supported coefficient values. It preserves the one-cycle sample-to-output latency, one-sample-per-clock throughput, and synchronous active-high reset priority.\n- RTL coding rules: PASS \u2014 State has a single driver, sequential assignments are nonblocking, and the design uses the supplied `clk` with no synthesis initialization blocks.\n- Fixed flow and constraints: PASS \u2014 The retained candidate evidence shows the frozen testbench, Vivado toolchain, `xc7a35tcpg236-1` device, and out-of-context flow with the same 6.667 ns `clk` constraint and clock-source setting.\n- Deterministic verification: PASS \u2014 The five-rung ladder is ALIVE. All required tool exits were verified, and the retained logs contain the standalone `TEST PASSED` verdict and `SYNTH_COMPLETE` marker.\n- Routed metric integrity: PASS \u2014 The retained report manifest supports the routed metrics. Zero slice LUTs and FFs are consistent with the eight-DSP implementation and the reported clocked DSP-to-DSP path.\n- Setup and hold: PASS \u2014 `timing_met=true`, with routed WNS of +4.725 ns and WHS of +0.479 ns.\n- Improvement over previous best: PASS \u2014 The recorded `timing_recovery` is supported by the previous best\u2019s WNS of \u22122.426 ns and WHS of +0.411 ns and the candidate\u2019s passing setup and hold results.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 preserves the FIR\u2019s registered one-cycle behavior and closes both setup and hold at the fixed clock period. The verified previous best failed setup, so the candidate qualifies for promotion as `timing_recovery`.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

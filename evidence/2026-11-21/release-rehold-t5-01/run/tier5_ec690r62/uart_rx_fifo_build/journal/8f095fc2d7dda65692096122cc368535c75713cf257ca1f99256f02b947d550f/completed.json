@@ -1,0 +1,5 @@
+{
+  "stage": "module_rx_err_count:model:generator.golden_model:0",
+  "result": "def init():\n    return {\"ferr_count\": 0, \"ovf_count\": 0}\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        ferr_count = 0\n        ovf_count = 0\n    else:\n        ferr_count = min(15, state[\"ferr_count\"] + (inputs.get(\"ferr_in\", 0) & 1))\n        ovf_count = min(15, state[\"ovf_count\"] + (inputs.get(\"ovf_in\", 0) & 1))\n\n    state[\"ferr_count\"] = ferr_count\n    state[\"ovf_count\"] = ovf_count\n    outputs = {\"ferr_count\": ferr_count, \"ovf_count\": ovf_count}\n    return state, outputs",
+  "artifacts": {}
+}

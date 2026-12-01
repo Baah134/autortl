@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_8:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 8\n## Contract check\n\n- Top interface and compilation boundary: PASS \u2014 The complete source defines the child first and `fir16_sym` last, preserving the top ports, widths, signedness, clock, and parameter contract.\n- Top latency annotation: PASS \u2014 `// @latency 5` matches the authoritative top declaration.\n- Cycle behavior, handshakes, and reset: PASS \u2014 The five elastic slots preserve the minimum transfer age of five cycles, one-sample-per-cycle throughput, bubble collapse, and registered output hold under backpressure. Synchronous active-high reset clears valid state and sample history and overrides acceptance.\n- FIR arithmetic: PASS \u2014 The narrowed signed partial sums fit their proved bounds. Applying the rounding bias once before accumulation preserves round-half-up scaling, and the saturation logic produces both specified limits.\n- RTL coding rules: PASS \u2014 The source uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Frozen verification and tool receipts: PASS \u2014 The authoritative ladder reports all five rungs alive. The required tool exits are verified, and the fixed independent integration testbench and Vivado logs contain the standalone `TEST PASSED` and `SYNTH_COMPLETE` markers, respectively.\n- Implementation flow and metric integrity: PASS \u2014 The retained script preserves the out-of-context device and clock constraints, and the authoritative metrics use retained routed reports.\n- Setup and hold timing: PASS \u2014 `timing_met=true`, with setup WNS of +0.951 ns and hold WHS of +0.146 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s (19 LUTs, 245 FFs) is worse than the previous best\u2019s (17 LUTs, 245 FFs) under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes behavioral verification and closes setup and hold timing, but promotion requires a strict LUT-first improvement over the timing-feasible incumbent. The candidate adds two LUTs at the same FF count, so its higher setup slack does not qualify it for promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

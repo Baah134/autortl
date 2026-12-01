@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "140317574ce2eb21",
+      "final_source_sha256": "7dbe49b271a073f1f0de481fe0224c740691583aff92e92de842dcb46811e115",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "18c10e4c351a0d370b1a4f35cefe97ab19c214f15fee34f31b5509908867cede"
+      },
+      "generated_code_hash": "140317574ce2eb21",
+      "generated_source_sha256": "7dbe49b271a073f1f0de481fe0224c740691583aff92e92de842dcb46811e115",
+      "instruction": "In `fir16_sym_core`, replace the slot-4 `lower_sum + upper_sum` and the slot-5 `biased_accumulator` addition with a three-operand DSP48E1 sum in slot 4: feed the signed lower sum through `PCIN`, the sign-extended upper sum through `A:B`, and constant 1024 through `C`, using `PREG` as the existing slot-4 register with its original update enable. In slot 5, use bits 27 and 26 of the biased 28-bit value to detect signed overflow and choose the saturation rail from bit 27, otherwise register bits 26 through 11. Keep the top interface and `// @latency 5`, the five elastic slots, the five-edge minim",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 11,
+        "dynamic_power_w": 0.019,
+        "ff_used": 273,
+        "lut_used": 17,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.088,
+        "whs_ns": 0.126,
+        "wns_ns": -2.347
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\cand_standard\\fir16_sym.v",
+        "sha256": "5d5fe75441084071136196f75883e6d8c55cbe8b585bdaed02c146258ef1d5cc"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": false,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\cand_standard\\fir16_sym.v",
+      "sha256": "5d5fe75441084071136196f75883e6d8c55cbe8b585bdaed02c146258ef1d5cc"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 11,
+      "dynamic_power_w": 0.019,
+      "ff_used": 273,
+      "lut_used": 17,
+      "sim_passed": true,
+      "timing_met": false,
+      "total_power_w": 0.088,
+      "whs_ns": 0.126,
+      "wns_ns": -2.347
+    },
+    "proposed_source_text_sha256": "a50175ebdd03fc49627d68642d797e16a99a6113f4bc3ef418c3fb45d6426763",
+    "reason": "timing_not_closed",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "83465ad492f89a0d03a08b5dea002aacfb7bb7a22268e0f44ea348fe8f7f9af8"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_001\\doctor_rtl_surgery_trial\\fir16_sym.v",
+      "sha256": "6f570682606b505163634bce885469864b8516fe59665a22035bde1243f89636"
+    }
+  },
+  "instruction": "In `fir16_sym_core`, replace the slot-4 `lower_sum + upper_sum` and the slot-5 `biased_accumulator` addition with a three-operand DSP48E1 sum in slot 4: feed the signed lower sum through `PCIN`, the sign-extended upper sum through `A:B`, and constant 1024 through `C`, using `PREG` as the existing slot-4 register with its original update enable. In slot 5, use bits 27 and 26 of the biased 28-bit value to detect signed overflow and choose the saturation rail from bit 27, otherwise register bits 26 through 11. Keep the top interface and `// @latency 5`, the five elastic slots, the five-edge minim",
+  "is_best": false,
+  "iteration": 1,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "7dbe49b271a073f1f0de481fe0224c740691583aff92e92de842dcb46811e115"
+}

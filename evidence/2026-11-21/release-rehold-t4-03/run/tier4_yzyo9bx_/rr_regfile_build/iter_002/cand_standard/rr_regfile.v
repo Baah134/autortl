@@ -1,0 +1,163 @@
+`timescale 1ns/1ps
+// @latency 1
+module rr_arbiter4 (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [3:0] req,
+    input  wire [2:0] addr0,
+    input  wire [7:0] data0,
+    input  wire [2:0] addr1,
+    input  wire [7:0] data1,
+    input  wire [2:0] addr2,
+    input  wire [7:0] data2,
+    input  wire [2:0] addr3,
+    input  wire [7:0] data3,
+    output wire [3:0] grant,
+    output wire       wr_en,
+    output wire [2:0] wr_addr,
+    output wire [7:0] wr_data
+);
+
+    reg [1:0] last;
+    reg [3:0] grant_reg;
+    reg       wr_en_reg;
+    reg [2:0] wr_addr_reg;
+    reg [7:0] wr_data_reg;
+
+    wire [5:0] winner_index;
+    wire [3:0] winner;
+
+    // Each 16-bit group covers every request pattern for one pointer value.
+    // From low to high the groups scan 1,2,3,0; 2,3,0,1; 3,0,1,2; 0,1,2,3.
+    localparam [63:0] WINNER0_TABLE = 64'hAAAA_00AA_000A_0002;
+    localparam [63:0] WINNER1_TABLE = 64'h4444_0044_0004_CCCC;
+    localparam [63:0] WINNER2_TABLE = 64'h1010_0010_F0F0_3030;
+    localparam [63:0] WINNER3_TABLE = 64'h0100_FF00_0F00_0300;
+
+    assign winner_index = {last, req};
+    assign winner[0] = WINNER0_TABLE[winner_index];
+    assign winner[1] = WINNER1_TABLE[winner_index];
+    assign winner[2] = WINNER2_TABLE[winner_index];
+    assign winner[3] = WINNER3_TABLE[winner_index];
+
+    assign grant   = grant_reg;
+    assign wr_en   = wr_en_reg;
+    assign wr_addr = wr_addr_reg;
+    assign wr_data = wr_data_reg;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            last        <= 2'd3;
+            grant_reg   <= 4'b0000;
+            wr_en_reg   <= 1'b0;
+            wr_addr_reg <= 3'b000;
+            wr_data_reg <= 8'b00000000;
+        end else begin
+            grant_reg <= winner;
+            wr_en_reg <= |winner;
+            wr_addr_reg <= ({3{winner[0]}} & addr0) |
+                           ({3{winner[1]}} & addr1) |
+                           ({3{winner[2]}} & addr2) |
+                           ({3{winner[3]}} & addr3);
+            wr_data_reg <= ({8{winner[0]}} & data0) |
+                           ({8{winner[1]}} & data1) |
+                           ({8{winner[2]}} & data2) |
+                           ({8{winner[3]}} & data3);
+
+            if (|winner)
+                last <= {winner[2] | winner[3], winner[1] | winner[3]};
+        end
+    end
+
+endmodule
+
+`timescale 1ns/1ps
+// @latency 1
+module regfile8x8 (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire       wr_en,
+    input  wire [2:0] wr_addr,
+    input  wire [7:0] wr_data,
+    input  wire [2:0] rd_addr,
+    output wire [7:0] rd_data
+);
+
+    (* ram_style = "distributed" *) reg [7:0] mem [0:7];
+    reg  [7:0] valid;
+    reg  [7:0] rd_data_reg;
+    wire [7:0] rd_payload;
+    wire       write_enable;
+
+    assign write_enable = wr_en & ~rst;
+    assign rd_payload = mem[rd_addr];
+    assign rd_data = rd_data_reg;
+
+    always @(posedge clk) begin
+        if (write_enable)
+            mem[wr_addr] <= wr_data;
+    end
+
+    always @(posedge clk) begin
+        if (rst) begin
+            valid       <= 8'b0;
+            rd_data_reg <= 8'b0;
+        end else begin
+            // Sample the old logical word before updating payload and validity.
+            rd_data_reg <= valid[rd_addr] ? rd_payload : 8'b0;
+            if (write_enable)
+                valid[wr_addr] <= 1'b1;
+        end
+    end
+
+endmodule
+
+`timescale 1ns/1ps
+module rr_regfile (
+    input wire clk,
+    input wire rst,
+    input wire [3:0] req,
+    input wire [2:0] addr0,
+    input wire [7:0] data0,
+    input wire [2:0] addr1,
+    input wire [7:0] data1,
+    input wire [2:0] addr2,
+    input wire [7:0] data2,
+    input wire [2:0] addr3,
+    input wire [7:0] data3,
+    input wire [2:0] rd_addr,
+    output wire [3:0] grant,
+    output wire [7:0] rd_data
+);
+    wire w_rr_arbiter4_wr_en;
+    wire [2:0] w_rr_arbiter4_wr_addr;
+    wire [7:0] w_rr_arbiter4_wr_data;
+
+    rr_arbiter4 u_rr_arbiter4 (
+        .clk(clk),
+        .rst(rst),
+        .req(req),
+        .addr0(addr0),
+        .data0(data0),
+        .addr1(addr1),
+        .data1(data1),
+        .addr2(addr2),
+        .data2(data2),
+        .addr3(addr3),
+        .data3(data3),
+        .grant(grant),
+        .wr_en(w_rr_arbiter4_wr_en),
+        .wr_addr(w_rr_arbiter4_wr_addr),
+        .wr_data(w_rr_arbiter4_wr_data)
+    );
+
+    regfile8x8 u_regfile8x8 (
+        .clk(clk),
+        .rst(rst),
+        .wr_en(w_rr_arbiter4_wr_en),
+        .wr_addr(w_rr_arbiter4_wr_addr),
+        .wr_data(w_rr_arbiter4_wr_data),
+        .rd_addr(rd_addr),
+        .rd_data(rd_data)
+    );
+endmodule

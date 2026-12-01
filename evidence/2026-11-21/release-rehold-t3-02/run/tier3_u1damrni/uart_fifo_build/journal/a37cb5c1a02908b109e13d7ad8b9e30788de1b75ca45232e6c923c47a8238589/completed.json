@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_7:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 7\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `uart_fifo` preserves its ports, widths, signedness and parameterless interface. The source unit is self-contained, and the unconditional `uart_tx` instance drives the top-level `tx`.\n- Latency annotation: PASS \u2014 Authoritative top latency is unknown, so no numeric `@latency` declaration is required.\n- FIFO cycle behavior and handshakes: PASS \u2014 The occupancy update preserves enqueue-only, dequeue-only and simultaneous-transfer behavior. Full-buffer rejection and the one-edge minimum age from enqueue to dequeue are preserved. The UART samples the internal FIFO payload only when valid.\n- UART timing, registered output and reset: PASS \u2014 The idle index and one-fill shift preserve the start, data and stop bit cycles, final-stop readiness and back-to-back framing across supported `CLKS_PER_BIT` values. Synchronous active-high reset retains priority.\n- Fixed flow and constraints: PASS \u2014 The retained run uses the frozen integration testbench and the chip-top flow on `xc7a35tcpg236-1` with a 10 ns `clk`, zero I/O delays and the required severity promotions.\n- Deterministic verification and tool receipts: PASS \u2014 The five-rung ladder is ALIVE, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity and timing: PASS \u2014 Retained routed reports support the authoritative metrics. `timing_met=true`, setup WNS is +0.273 ns, and hold WHS is +0.151 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(LUTs, FFs)` is `(33, 27)` versus the previous best\u2019s `(31, 27)`, which fails strict lexicographic improvement. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 7 passes verification and closes setup and hold timing. It uses two more LUTs than the timing-feasible previous best with the same FF count, so it fails the mandatory `minimize_luts` promotion criterion.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

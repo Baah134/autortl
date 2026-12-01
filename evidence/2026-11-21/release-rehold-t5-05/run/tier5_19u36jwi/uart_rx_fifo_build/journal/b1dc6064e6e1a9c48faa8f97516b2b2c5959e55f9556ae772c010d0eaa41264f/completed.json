@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `uart_rx_core`, replace the fixed 10-bit `phase` register and phase constants with widths derived from `$clog2(16 * OVERSAMPLE_DIV)`, preserving the phase range through 1023 at divisor 64. For power-of-two divisors, let the width-limited increment roll over naturally in `BUSY` and use the pre-edge `LAST_PHASE` match to advance `bit_index`. For other divisors, retain explicit wrap at `LAST_PHASE` and advance `bit_index` on that same edge. Preserve reset to phase zero, phase one on start detection, the pre-edge vote comparisons at `7D`, `8D` and `9D`, and the stop decision at `e0 + 153D` across divisors 1 through 64, keeping the seed\u2019s registered FIFO head and existing count update.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace `occupancy` and the separate `out_valid` update with `DEPTH` registered bits, where bit `i` means at least `i+1` tuples are queued. Clear these bits on synchronous active-high `rst`, shift in an occupied bit at the head on push-only, shift toward the head with a zero at the tail on pop-only, and hold on simultaneous push/pop or idle, using bit 0 for registered `out_valid` and the tail bit for the full term of `in_ready`. Replace each `append_here` equality pair with the first-vacant-slot boundary after the optional pop, derived from adjacent occupancy bits with occupied and vacant sentinels at the head and tail, and preserve append priority, the reset-gated slot updates, and the registered `WIDTH+1`-bit head. Keep the exact `packet_fifo` interface, `// @latency 1`, and live `packet_fifo_core` instance, preserving exact capacity for depths 1\u20138, all payload bits and markers for widths 1\u201316, stall stability, full-rate replacement at full occupancy, and one-cycle minimum transfer age with invalid payload left unspecified.",
+  "artifacts": {}
+}

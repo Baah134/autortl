@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `spi_master_core`, advance `bit_index` modulo eight on every busy falling-SCLK event, including the final one, and remove its clear on command acceptance while retaining its synchronous reset to zero. Use the pre-edge index of seven for final-fall detection and retain the existing TX shift and MOSI conditions so the terminal edge still idles the bus and asserts `rsp_valid`. Preserve the `HALF_PERIOD` divider for 1\u20138, rising-edge MISO sampling, registered output behavior, reset priority, stable valid payload under stalls, and the minimum transfer age of `16H+1` cycles, with the next acceptance possible on the edge after response retirement. Keep `spi_master_core` defined and unconditionally instantiated by `spi_master`, preserve both interfaces and defaults, and retain the top `// @latency 33` annotation.",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit preserves `skid_buffer`, its port names, directions, widths and signedness, and its parameterless interface.\n- Top latency and registered outputs: PASS \u2014 The top declares `// @latency 1`. An input accepted into an empty FIFO becomes visible after the capture edge and can first retire on the following edge. Payload and valid are registered.\n- FIFO behavior and handshakes: PASS \u2014 The full and nonempty flags encode all three reachable occupancies. The data updates preserve FIFO order, stall stability, and simultaneous push and pop at both nonempty occupancies. Ready retains its combinational dependence on `out_ready` when full.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset clears both occupancy flags and overrides all transfers. Invalid payload is unspecified. The RTL uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The retained script preserves the chip-top target `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Tool exits and synthesis completion: PASS \u2014 All four required tools have verified zero exits, and the candidate synthesis log contains `SYNTH_COMPLETE`.\n- Frozen simulation and independent reference: PASS \u2014 The candidate ran the frozen integration testbench and produced the standalone `TEST PASSED` verdict after 893 checked cycles against its independent queue model.\n- Routed metric integrity: PASS \u2014 The candidate report manifest identifies the retained routed timing and utilization reports. The routed utilization excerpt agrees with the structured counts of 11 LUTs and 18 FFs.\n- Setup and hold closure: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +0.146 ns, and hold WHS of +0.008 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing. The candidate improves `(LUTs, FFs)` from `(12, 18)` to `(11, 18)`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the defined two-entry FIFO behavior and passes the required verification and routed timing gates. It uses one fewer routed LUT at the same FF count, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

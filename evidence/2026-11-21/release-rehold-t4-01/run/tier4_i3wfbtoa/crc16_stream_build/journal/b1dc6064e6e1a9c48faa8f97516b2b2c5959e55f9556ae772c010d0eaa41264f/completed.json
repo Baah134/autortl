@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace `update_crc` and its 16-bit seed mux in `crc16_stream_core` with four `LUT6_2` instances that each produce a pair of terms from `t = x XOR (x >> 4)`, where `x` is the input byte XOR the selected seed\u2019s high byte. For each index `i` from 0 through 3, use the two input bits at `i` and `i+4`, the corresponding two `slot_crc` high-byte bits, and `slot_last` as the five shared inputs, tie `I5` high, and encode `t[i]` and `t[i+4]` directly in the two truth tables. Form the 16-bit result by XORing `t`, `t` shifted left by 5 and 12, and the selected seed\u2019s low byte shifted left by 8, folding the low-byte selection into the final LUTs and packing output pairs 5/6, 8/9, 10/11, and 13/14 into dual-output LUTs. Keep the existing slot registers and control logic, including synchronous reset priority, restart from `0xFFFF`, stable stalled outputs, same-edge replacement, and one-cycle minimum transfer age, and retain `// @latency 1` on `crc16_stream`.",
+  "artifacts": {}
+}

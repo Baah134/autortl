@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `spi_master_core`, replace the two assignments to `shift_reg` in the command-acceptance and rising-SCLK branches with one register update using a shared clock enable asserted on either event and a single shared select that chooses `cmd_data` on acceptance or the left-shifted byte with `miso` on a rising-SCLK sample. Keep synchronous zero reset above the enable and hold the register on all other edges, including throughout response backpressure, so each data bit presents a two-input mux that can share a LUT with another bit. Preserve the live core instance, the top\u2019s `// @latency 33`, and the existing bus and handshake timing for every `HALF_PERIOD` from 1 through 8, including response assertion at `16H`, earliest retirement at `16H+1`, and reset priority over either shift-register update event.",
+  "artifacts": {}
+}

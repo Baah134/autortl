@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `byte_fifo`, expose `storage[read_ptr]` on an additional internal raw-head output and retain the existing `out_data` zero-on-empty mux for the defined FIFO output behavior. In `uart_fifo`, connect the raw head to the live `uart_tx.tx_data` input and keep `out_valid` connected to `tx_valid`, so the existing reset-priority load captures the pre-edge head only on a valid and ready edge. Preserve the LUTRAM, pointer and occupancy logic, UART countdown and registered `tx`, and the unannotated top interface. Check the transformation against the frozen independent reference, focusing on empty enqueue with next-edge eligibility, full dequeue with input blocked, simultaneous transfers at pointer wrap, reset with queued bytes, and back-to-back frames carrying bytes with bit 7 set.",
+  "artifacts": {}
+}

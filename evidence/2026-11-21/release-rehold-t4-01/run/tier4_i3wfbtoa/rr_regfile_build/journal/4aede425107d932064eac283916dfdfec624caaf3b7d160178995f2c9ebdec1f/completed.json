@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `regfile8x8`, replace the reset loop over `mem[0:7]` with an inferred 8\u00d78 distributed RAM using synchronous write and independent asynchronous read, plus eight validity FFs that synchronously clear together and set at the written address only when the pending write commits. Feed the existing `rd_data` register from the pre-edge RAM value masked by the pre-edge validity bit, and give synchronous active-high reset priority so it clears `rd_data` and all validity bits and blocks any pending write. Keep the arbiter and its registered write boundary so a grant at edge N can commit its write at N+1, a colliding read at N+1 returns the old byte, and a read of that address at N+2 can return the new byte. Use the frozen top-level checker to verify registered output hold, first writes and overwrites after reset, full-width data and addresses, and reset with a write pending, then confirm distributed RAM inference and check the routed paths through the validity mask and write-enable gating.",
+  "artifacts": {}
+}

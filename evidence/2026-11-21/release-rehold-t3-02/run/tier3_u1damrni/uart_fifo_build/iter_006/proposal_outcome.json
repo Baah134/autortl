@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_006\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "c1892584c40e4e17",
+      "final_source_sha256": "e2c12fbbfc4370e956b31d96afbc97053841e4bd7ff69542d77150654ee23e11",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_006\\cand_standard\\synth.tcl",
+        "sha256": "6bc8a6adf8c3c4b05ccd0e2fbe10e404f10d67b7f66f4ca8d46090662e1c4ace"
+      },
+      "generated_code_hash": "c1892584c40e4e17",
+      "generated_source_sha256": "e2c12fbbfc4370e956b31d96afbc97053841e4bd7ff69542d77150654ee23e11",
+      "instruction": "In `uart_tx`, change the payload shift fill from zero to one and replace the `bit_index == 8` stop-entry branch with the same `payload[0]` transmit assignment and shift used at the eight data-entry boundaries, so the ninth boundary emits the first inserted one. Preserve the payload reset to zero and full-byte load on acceptance, and keep synchronous reset and frame acceptance ahead of boundary updates so `tx` stays registered and a back-to-back frame starts on the exact final-stop edge. Retain the seed\u2019s phase and ready logic for all `CLKS_PER_BIT` values from 2 through 255, the live `uart_tx`",
+      "iteration": 6,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.011,
+        "ff_used": 27,
+        "lut_used": 33,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.082,
+        "whs_ns": 0.151,
+        "wns_ns": 0.273
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_006\\cand_standard\\uart_fifo.v",
+        "sha256": "fe326fbac9ce4715643ca87c6525f01c2ea89d2ca9722c0676371a7b95d0629d"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `uart_tx`, change the payload shift fill from zero to one and replace the `bit_index == 8` stop-entry branch with the same `payload[0]` transmit assignment and shift used at the eight data-entry boundaries, so the ninth boundary emits the first inserted one. Preserve the payload reset to zero and full-byte load on acceptance, and keep synchronous reset and frame acceptance ahead of boundary updates so `tx` stays registered and a back-to-back frame starts on the exact final-stop edge. Retain the seed\u2019s phase and ready logic for all `CLKS_PER_BIT` values from 2 through 255, the live `uart_tx`",
+  "is_best": false,
+  "iteration": 6,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "e2c12fbbfc4370e956b31d96afbc97053841e4bd7ff69542d77150654ee23e11"
+}

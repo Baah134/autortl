@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace `storage[read_ptr]`, the circular write and both pointers with `DEPTH` fixed `WIDTH`-bit register slots, and drive `out_data` directly from slot zero. On an accepted pop, shift surviving words one slot toward zero, then give an accepted push priority at the slot indexed by occupancy after that pop, so empty capture and depth-one replacement both load slot zero on the transfer edge. Preserve the occupancy-based ready and valid equations, synchronous active-high reset priority, full simultaneous push/pop, stable valid payload under stall and minimum transfer age of one across `WIDTH=1..16` and `DEPTH=1..8`, with invalid payload unspecified. Keep the existing `sync_fifo` interface and `// @latency 1`, and keep the bench-compatible `sync_fifo_core` unconditionally instantiated and driving the top outputs.",
+  "artifacts": {}
+}

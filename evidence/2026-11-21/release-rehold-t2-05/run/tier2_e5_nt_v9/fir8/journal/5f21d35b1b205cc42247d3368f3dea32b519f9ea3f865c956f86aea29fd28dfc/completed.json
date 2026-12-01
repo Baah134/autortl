@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n\n## Contract check\n\n- Static interface and parameters: PASS \u2014 `fir8` retains its port names, directions, widths, signedness, and coefficient parameter order, types, and defaults.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top latency.\n- Observable cycle behavior and reset: PASS \u2014 The carry-save recurrence preserves the one-cycle input-to-output latency, one sample per clock, registered output, and synchronous active-high reset priority.\n- Signed arithmetic and overflow: PASS \u2014 The signed 16-bit products fit in 32 bits, and carry-save compression and final carry resolution preserve the convolution modulo 2\u00b3\u00b2.\n- Fixed implementation flow: PASS \u2014 The candidate uses the frozen testbench, specified tools and device, and the same out-of-context clock constraints.\n- Tool exits, simulation, and synthesis: PASS \u2014 The process-exit gate passed, xsim emitted the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Independent reference gate: INVESTIGATE \u2014 The source includes an analytical equivalence argument, but the supplied evidence contains no separate reference-run verdict.\n- Routed metric integrity: PASS \u2014 The retained routed report manifest and structured metrics support the reported timing and utilization.\n- Timing feasibility: PASS \u2014 `timing_met=true`, setup WNS is +1.139 ns, and hold WHS is +0.129 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. Register-to-register WNS fell from +4.725 ns to +1.139 ns, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 6 closes timing, but the previous best already closes timing and provides 3.586 ns more register-to-register setup slack at the same clock period. The candidate fails the mandatory `maximize_freq` comparison, and the separate independent reference verdict remains unverified.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `signed_fir4_core`, keep the seed\u2019s signed 13-bit `term0` through `term3` arithmetic and pair differences, then replace the final addition in `fir_result` and the fabric `data1` register with one DSP48E1 configured to add the two sign-extended differences on its A:B and C inputs, using only PREG and taking its low 13 bits as stage-1 data. Enable PREG on `ready1 && in_valid && !rst` and keep its reset inactive to match the seed\u2019s stage-1 payload hold. Preserve registered `full`, accepted-only history, synchronous reset priority, all three elastic slot transitions, and registered outputs, including stable valid data under stalls, full retire-and-replace throughput, and minimum transfer age 3. Keep the parameterless `signed_fir4` interface and top `// @latency 3`, and use the frozen scoreboard to check both signed extrema, accepted-sample history, stalls, and on-edge and off-edge reset behavior.",
+  "artifacts": {}
+}

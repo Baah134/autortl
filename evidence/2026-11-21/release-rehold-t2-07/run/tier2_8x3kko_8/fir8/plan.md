@@ -1,0 +1,13 @@
+# PLAN — iteration 2
+
+## Current state assessment
+
+Iteration 1 is the verified incumbent at 6.667 ns on `xc7a35tcpg236-1`. Its routed setup WNS is −2.426 ns and hold WHS is +0.411 ns, so it qualifies as `timing_progress` and setup remains open. It uses 231 LUTs, 32 slice FFs, eight DSP48s, and no BRAM. The advisory incumbent path from `p1/CLK` to `y_reg_reg[30]/D` spans 10 logic levels. The separate Doctor trial reported nine levels but worse setup WNS of −3.723 ns, with 4.751 ns of routing delay on its reported path. These measurements motivate removing the shared reduction path and judging the result by routed slack at the fixed out-of-context clock, which times internal paths.
+
+## Hypothesis
+
+Replacing the shared compressor tree with a transposed FIR should reduce each accumulation path to one DSP48E1 multiply-add between existing cycle boundaries and improve routed setup WNS beyond −2.426 ns, with registered-sample fanout and inter-DSP routing as the main risks.
+
+## Instruction for generator
+
+In `fir8`, retain `d[0]` as the signed input sample register, replace `d[1:7]` with seven 32-bit suffix accumulators, and replace `p0`–`p7`, `compress`, and the final carry-propagate sum with transposed updates that capture `C7` times the prior registered sample in the last accumulator and capture `Ci` times that same sample plus the prior next accumulator at each preceding stage, with the `C0` stage driving the registered output. Map each stage toward a single DSP48E1 with its output register enabled, using the preceding-cycle accumulator value through the C input for multiply-add stages, and preserve the exact ports, signed coefficient parameters and defaults, modulo-2³² results, active-high synchronous reset priority for all state, one sample per edge, and `// @latency 1` with no added pipeline stage. Check the suffix recurrence against an independent direct-form convolution edge by edge using asymmetric signed coefficients, signed extrema, overflow, and reset midstream, and qualify the checks against tap-swap, high-bit truncation, and one-edge latency mutants. Run the frozen testbench and fixed Vivado flow, require all static, simulation, tool-exit, receipt, and routed metric gates plus evaluator ACCEPT with zero failures, and promote as `timing_recovery` only with `timing_met=true` and nonnegative WNS and WHS, or as `timing_progress` only if the candidate remains infeasible with WNS strictly above −2.426 ns and WHS no worse than +0.411 ns beyond the harness tolerance.

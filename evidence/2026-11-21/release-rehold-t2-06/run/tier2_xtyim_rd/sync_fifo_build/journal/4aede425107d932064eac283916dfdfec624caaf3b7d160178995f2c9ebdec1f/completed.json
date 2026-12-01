@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace `out_data = storage[read_ptr]` with a `WIDTH`-bit head register that directly drives `out_data`, and retain the circular backing store, occupancy logic, and explicit pointer wrap at `DEPTH-1`. On a push into an empty FIFO or a simultaneous pop and push at occupancy one, load the head from `in_data`; on a pop at occupancy greater than one, load it from the backing store at the wrapped successor of `read_ptr`; otherwise hold the head. Keep synchronous reset dominant over transfers and leave invalid payload unspecified, preserving full-width ordering, stall stability, combinational ready, full-rate simultaneous transfers including at `DEPTH=1`, and minimum transfer age one across all supported widths and depths. Keep `sync_fifo_core` defined and unconditionally instantiated by `sync_fifo`, preserve the top interface and `// @latency 1`, and confirm from routed evidence that each `out_data` bit is driven from a register through its output buffer.",
+  "artifacts": {}
+}

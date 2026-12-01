@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `regfile8x8`, replace the reset-loop `mem` array and indexed read mux with an 8\u00d78 distributed RAM using a synchronous write and an independent asynchronous read, plus one synchronously cleared valid bit per address. On a rising `clk` edge, let active-high `rst` block the pending write and clear all valid bits and `rd_data_reg`; otherwise, use the arbiter\u2019s already registered write port to write the payload and set the addressed valid bit, while the existing read register captures the pre-edge payload or zero according to the pre-edge valid bit. Keep the arbiter, registered `grant`, and top interface as supplied, so a write selected at edge N commits at N+1 and a same-address read at N+1 still returns the old logical value. Use the frozen independent integration checker to verify all address and payload bits, first writes after reset, repeated collisions, idle cycles, pending-write cancellation, and off-edge reset pulses, then confirm LUTRAM inference and compare full routed setup and hold under the fixed constraints.",
+  "artifacts": {}
+}

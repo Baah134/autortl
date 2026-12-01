@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the shared `overflow` XOR and the replicated `clamped_low` mux with seven `LUT6_2` pairs for `clamped_low[13:0]` and one single-output clamp for bit 14. For each pair, place `biased_acc[27]`, `biased_acc[26]` and the two corresponding payload bits from `biased_acc[25:11]` on shared inputs, tie `I5` high so `O5` and `O6` use separate INIT halves, and encode each output to pass its payload bit when the sign bits agree or select the inverse of bit 27 when they differ. Keep bit 27 as the registered result sign and preserve the exact signed arithmetic, acceptance-only history, five elastic slots, one-sample-per-cycle throughput, stall hold, synchronous reset priority and top `// @latency 5` annotation. Check both LUT outputs for all four sign-bit combinations and both payload values, then use the unchanged checker\u2019s rounding, saturation, stall and reset cases and the routed reports to verify behavior, LUT packing and timing.",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_7:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 7\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `fir16_sym` last and preserves its ports, widths, signedness, and parameterless interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Observable cycles and reset: PASS \u2014 The five elastic slots preserve minimum transfer age, throughput, backpressure, and registered output hold. Synchronous active-high reset overrides acceptance and clears valid state and sample history.\n- FIR arithmetic and history: PASS \u2014 The replacement tail captures the old `history[13]` on each accepted sample, preserving the fifteenth prior sample. The signed quotient and saturation logic preserve round-half-up scaling and both saturation rails.\n- Fixed flow and constraints: PASS \u2014 The retained evidence uses the frozen testbench, specified Vivado tools, device, and out-of-context clock constraints.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. The required tool exits were verified, the independent checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured utilization and timing metrics.\n- Timing closure: PASS \u2014 `timing_met=true`, with setup WNS of +1.265 ns and hold WHS of +0.178 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible and tie at (17 LUTs, 245 FFs). The record shows `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 7 meets the behavioral and timing requirements, but its LUT and FF counts exactly match the timing-feasible previous best. The contract requires a strict lexicographic improvement for promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

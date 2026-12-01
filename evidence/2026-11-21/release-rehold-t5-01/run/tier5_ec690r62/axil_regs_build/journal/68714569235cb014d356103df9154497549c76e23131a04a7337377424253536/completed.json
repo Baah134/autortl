@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The standalone unit defines `axil_regs` with the required ports, widths, directions, signedness, and parameter set.\n- Top latency annotation: PASS \u2014 The authoritative top latency is unknown, so the contract permits omission of a numeric annotation.\n- Reset and AXI cycle behavior: PASS \u2014 The RTL preserves synchronous active-high reset priority, independent AW and W handshakes, response timing, and registered response payloads through stalls and after transfers.\n- Register-bank behavior: PASS \u2014 The RTL preserves byte strobes, IRQ set priority, and pre-edge read sampling. The accumulator\u2019s low 32 bits provide the specified modulo-\\(2^{32}\\) write count with the same reset and enable behavior.\n- Fixed flow and constraints: PASS \u2014 The retained flow uses the frozen testbench, `xc7a35tcpg236-1`, and the 10 ns `clk` constraint in out-of-context mode.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tool exits were verified, the independent integration test emitted `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports and structured metrics agree on the reported utilization.\n- Setup and hold closure: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +6.365 ns, and hold WHS of +0.155 ns.\n- Strict `minimize_luts` improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(102 LUTs, 222 FFs)` is lexicographically worse than the previous best\u2019s `(95 LUTs, 254 FFs)`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The previous best also closes timing, so promotion requires a strict `minimize_luts` improvement. The candidate uses seven more LUTs, and the lower FF count only breaks a tie in LUT usage.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `uart_tx`, replace the countdown assignments distributed across the acceptance, bit-boundary and decrement branches with one synchronous update that gives reset priority, decrements a nonzero count, and reloads a zero count only on an accepted byte or a nonterminal frame-bit advance. For power-of-two periods, use a width-limited decrement for both decrement and reload, holding at zero when neither reload event occurs, and use explicit `CLKS_PER_BIT-1` reload for other periods through 255. Preserve payload, frame position, registered `tx` and the `tx_ready` decode, and check zero-count behavior at idle, at each bit advance and at the final stop edge with and without a waiting byte, including reset priority and the minimum period of 2. Keep the seed's FIFO occupancy case and unconditional live `uart_tx` instance, preserving full-cycle backpressure and next-edge earliest transfer from an empty FIFO.",
+  "artifacts": {}
+}

@@ -1,0 +1,64 @@
+{
+  "top_name": "uart_fifo",
+  "modules": [
+    {
+      "name": "byte_fifo",
+      "behavior": "Implement a synchronous first-word-fall-through FIFO with DEPTH waiting-byte slots and no input-to-output bypass. Before each rising edge, in_ready is high exactly when the registered occupancy is less than DEPTH, out_valid is high exactly when occupancy is nonzero, and out_data is the oldest waiting byte or 0 when empty. At the next rising edge with rst low, append in_data only if in_valid and in_ready were high, and remove the oldest byte only if out_valid and out_ready were high. Simultaneous removal and append preserve occupancy and order. An empty FIFO cannot remove a byte at the edge that first accepts it. A full FIFO cannot append at an edge that removes a byte, and in_ready rises just after that edge. At a rising edge with rst high, clear occupancy and reset both pointers with priority over both transfers, so in_ready is 1, out_valid is 0 and out_data is 0 just after the edge. A reset pulse spanning no rising edge has no effect. Use a circular buffer with synchronous writes and asynchronous head reads to favor distributed RAM on 7-series devices. At DEPTH = 8, use two 3-bit pointers and a 4-bit occupancy count. The reset need only invalidate stored bytes, since the empty output is explicitly zero. Latency 1 observes the outputs just after the rising edge that applies the inputs.",
+      "ports": [
+        {"name": "clk", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "rst", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "in_data", "direction": "input", "width": 8, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "in_valid", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "in_ready", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "out_data", "direction": "output", "width": 8, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "out_valid", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "out_ready", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"}
+      ],
+      "latency": 1,
+      "compare_mode": "fixed_latency",
+      "reset": {"signal": "rst", "kind": "sync", "active_high": true, "duration_cycles": 5},
+      "clock_domains": ["clk"],
+      "parameters": {"DEPTH": 8},
+      "examples": [
+        {"inputs": {"rst": 0, "in_data": 165, "in_valid": 0, "out_ready": 1}, "expected": {"in_ready": 1, "out_data": 0, "out_valid": 0}, "after_cycles": 1},
+        {"inputs": {"rst": 0, "in_data": 165, "in_valid": 1, "out_ready": 1}, "expected": {"in_ready": 1, "out_data": 165, "out_valid": 1}, "after_cycles": 2},
+        {"inputs": {"rst": 0, "in_data": 90, "in_valid": 1, "out_ready": 0}, "expected": {"in_ready": 0, "out_data": 90, "out_valid": 1}, "after_cycles": 8}
+      ]
+    },
+    {
+      "name": "uart_tx",
+      "behavior": "Let P equal CLKS_PER_BIT and F equal 10 times P. Accept and sample tx_data at a rising edge s when rst is low and tx_valid and tx_ready were high. The start bit begins just after edge s. After edge s+j for 0 <= j < F, the registered tx output is frame bit floor(j/P), with bit 0 low, bits 1 through 8 carrying the sampled data least significant bit first, and bit 9 high. Derive tx_ready only from registered state. It is high when idle and during the last clk cycle of the stop bit, from just after s+F-1 until s+F. At the next rising edge s+F, an accepted byte begins its start bit immediately. Otherwise the line idles high. A rising edge with rst high overrides acceptance and frame progress, abandons the frame, sets tx high and puts the transmitter in the ready idle state. A reset pulse spanning no rising edge has no effect. Use a byte shift register and a 4-bit frame position to select start, data and stop, with a bit timer sized to ceil(log2(P)) that counts elapsed cycles from 0 through P-1. At acceptance the elapsed count and frame position are both zero. At the next rising edge after a nonfinal bit reaches P-1, advance the frame position and reset the elapsed count. This supports every P from 2 through 255 without an indexed byte multiplexer or an extra stage on tx. Latency 1 observes tx and tx_ready just after the rising edge that applies the inputs.",
+      "ports": [
+        {"name": "clk", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "rst", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "tx_data", "direction": "input", "width": 8, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "tx_valid", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "tx_ready", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "tx", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"}
+      ],
+      "latency": 1,
+      "compare_mode": "fixed_latency",
+      "reset": {"signal": "rst", "kind": "sync", "active_high": true, "duration_cycles": 5},
+      "clock_domains": ["clk"],
+      "parameters": {"CLKS_PER_BIT": 16},
+      "examples": [
+        {"inputs": {"rst": 1, "tx_data": 165, "tx_valid": 1}, "expected": {"tx_ready": 1, "tx": 1}, "after_cycles": 1},
+        {"inputs": {"rst": 0, "tx_data": 165, "tx_valid": 1}, "expected": {"tx_ready": 0, "tx": 0}, "after_cycles": 1},
+        {"inputs": {"rst": 0, "tx_data": 0, "tx_valid": 1}, "expected": {"tx_ready": 1, "tx": 1}, "after_cycles": 160}
+      ]
+    }
+  ],
+  "connections": [
+    {"src_module": "byte_fifo", "src_port": "out_data", "dst_module": "uart_tx", "dst_port": "tx_data"},
+    {"src_module": "byte_fifo", "src_port": "out_valid", "dst_module": "uart_tx", "dst_port": "tx_valid"},
+    {"src_module": "uart_tx", "src_port": "tx_ready", "dst_module": "byte_fifo", "dst_port": "out_ready"}
+  ],
+  "external_ports": [
+    {"name": "clk", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "rst", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "in_data", "direction": "input", "width": 8, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "in_valid", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "in_ready", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "tx", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"}
+  ]
+}

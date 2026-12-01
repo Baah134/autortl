@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Static checks and interface: PASS \u2014 The standard ladder is ALIVE through five rungs. The top preserves `clk`, `rst`, `noisy` and `clean` with their specified directions, widths and signedness, and has no parameters.\n- Declared latency: PASS \u2014 The top\u2019s `// @latency 0` matches the authoritative declaration.\n- Cycle behavior and reset: PASS \u2014 Active-high synchronous reset clears the count and registered output with priority. A matching sample clears the count and holds `clean`. The first seven consecutive mismatches hold `clean`, and the eighth updates it while the three-bit count wraps to zero.\n- Edit boundary and RTL rules: PASS \u2014 The candidate inlines equivalent logic inside `debouncer_top` and leaves the frozen companion intact. Signals have single drivers, combinational equations are fully defined, and sequential updates use nonblocking assignments.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench and the prescribed chip-top flow on `xc7a35tcpg236-1`, with a 10 ns `clk`, zero I/O delays and the required severity promotions.\n- Compilation and elaboration: PASS \u2014 The latest `xvlog` and `xelab` receipts record verified zero exits.\n- Simulation: PASS \u2014 `xsim -runall` exited successfully and the retained log contains the standalone `TEST PASSED` verdict.\n- Synthesis and metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The harness ties the parsed metrics to retained, hash-identified routed reports.\n- Setup and hold: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.570 ns and hold WHS of +0.054 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and both measure `(3 LUTs, 4 FFs)`. The `minimize_luts` comparison requires a strict lexicographic improvement. The tie agrees with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate preserves the required behavior and meets routed setup and hold timing. The incumbent already meets timing, so promotion requires fewer LUTs or, at the same LUT count, fewer FFs. The measured tie fails that requirement.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

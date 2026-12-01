@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `crc16_stream_core`, replace the eight-step loop in `update_crc` with a combinational calculation that forms an eight-bit `x` by XORing the selected CRC state's high byte with `in_data`, then folds `x` by XORing it with itself shifted right by four. Form the 16-bit result by XORing the selected state's low byte shifted left by eight with the folded byte zero-extended to 16 bits and its copies shifted left by five and twelve, truncating to 16 bits. Keep the `slot_last` selection of `0xFFFF` ahead of the byte update, preserve the existing register and handshake logic, and retain `// @latency 1` on `crc16_stream`. Check the factored equation against the independent bit-serial reference with both frame-state selections and all 16 result bits, then use the frozen integration testbench to verify reset priority, off-edge reset pulses, stall stability, and same-edge retirement and replacement with a one-cycle minimum transfer age.",
+  "artifacts": {}
+}

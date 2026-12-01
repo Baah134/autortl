@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and parameters: PASS \u2014 `mux4` preserves all port names, directions, widths and signedness. Neither source declares parameters.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset retains priority. On each rising edge, the output register captures zero during reset or the selected 8-bit input otherwise. The default still selects `d`, and the output wire is driven directly by the register.\n- Top latency declaration: PASS \u2014 The authoritative numeric latency is unknown, so no `@latency` annotation is required.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench and tools, the specified device, a 10 ns `clk`, and zero input and output delays.\n- Compilation, elaboration and simulation: PASS \u2014 The required processes exited successfully, and `xsim -runall` reported the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully, emitted `SYNTH_COMPLETE`, and retained the routed reports underlying the structured metrics.\n- Independent reference verification: INVESTIGATE \u2014 The supplied evidence establishes the frozen testbench result but does not identify a separate independent reference result.\n- Timing closure: PASS \u2014 `timing_met=true`, setup WNS is +0.579 ns, and hold WHS is +0.003 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and have the same `(LUTs, FFs)` tuple of `(8, 8)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate meets routed setup and hold requirements. Both designs are timing-feasible, so promotion requires a strictly smaller `(LUTs, FFs)` tuple. The candidate ties the previous best at `(8, 8)`, which fails the mandatory objective criterion.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

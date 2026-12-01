@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the default-and-override mux pattern for `next_valid1`, `next_valid2` and `next_valid3` with the OR of each slot\u2019s incoming valid and the inverse of that slot\u2019s ready, using `in_valid`, old `valid1` and old `valid2` respectively. This is exact because a slot that cannot advance is already valid, so its hold value is always one. Keep the dedicated `full_flag` and `port_ready` path, derive `full_flag` from the same three next-valid bits, and preserve the seed\u2019s signed FIR arithmetic, accepted-only history, data enables, synchronous reset priority and lack of combinational reset gating. Keep the top interface and `// @latency 3`, including three-slot capacity, full-rate replacement, minimum transfer age three and registered valid-payload hold under stalls.",
+  "artifacts": {}
+}

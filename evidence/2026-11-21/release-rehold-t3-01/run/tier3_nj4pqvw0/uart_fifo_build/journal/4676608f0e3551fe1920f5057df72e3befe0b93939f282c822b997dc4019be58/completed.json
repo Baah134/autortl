@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In the seed\u2019s `uart_tx`, replace the `frame_bit < 8` branch inside the busy `last_phase` case with an unconditional right shift filled with one and a registered `tx` update from the pre-edge `data_shift[0]`. Keep the existing byte load, synchronous reset priority and reset values, frame index and phase counters, and final-stop-cycle readiness logic for every `CLKS_PER_BIT` from 2 through 255. Check that the first eight boundaries emit payload bits 0 through 7, the ninth emits the one shifted in at the first boundary, and the following acceptance edge can immediately start a new frame. Keep the FIFO and wrapper wiring as supplied, including registered `in_ready`, the one-edge minimum from empty enqueue to UART acceptance, and the live `uart_tx` instance.",
+  "artifacts": {}
+}

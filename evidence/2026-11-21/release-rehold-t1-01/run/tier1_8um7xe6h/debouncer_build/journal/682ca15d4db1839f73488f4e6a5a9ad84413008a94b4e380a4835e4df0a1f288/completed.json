@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "Replace `u_debouncer` only inside `debouncer_top` with three `FDRE` shift-state bits and one `FDRE` driving registered `clean`, preserving the scalar unsigned ports `clk`, `rst`, `noisy`, and `clean` and the authoritative `// @latency 0` annotation. Encode counts zero through seven as `000 \u2192 001 \u2192 011 \u2192 111 \u2192 110 \u2192 101 \u2192 010 \u2192 100`, shifting left and appending the feedback bit, with `100` advancing to `000`. Explicitly pack the feedback bit and the `100` terminal decode into the two outputs of one `LUT6_2`, using the three state bits as shared inputs and tying `I5` high so each output has its own truth table. Use the second LUT to drive all three count registers\u2019 synchronous clear on `rst` or a matching sample, and drive the `clean` register\u2019s D from `noisy`, its synchronous reset from `rst`, and its CE directly from the terminal decode, since a terminal match reloads the value already held.",
+  "artifacts": {}
+}

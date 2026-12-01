@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete compilation unit defines `fir16_sym` last and preserves its ports, widths, signedness, and parameterless interface.\n- Top latency annotation: PASS \u2014 `fir16_sym` declares `// @latency 5`, matching the authoritative top latency.\n- Cycle behavior and handshakes: PASS \u2014 The five elastic slots preserve minimum transfer age, one-sample-per-cycle throughput, bubble collapse, and registered output hold under backpressure.\n- Clock and reset: PASS \u2014 The design uses `clk` and preserves synchronous active-high reset priority, clearing valid state and accepted-sample history at the rising edge.\n- FIR arithmetic: PASS \u2014 The signed quotient and bit-10 increment implement round-half-up. The saturation logic preserves both rails, including when an unrounded quotient of \u221232769 rounds to \u221232768.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed verification and implementation flow: PASS \u2014 The run used the frozen integration testbench and the same out-of-context device and 6.667 ns clock constraints, with the specified severity promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived, required tools exited successfully, the independent integration checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest supports the structured metrics, and the routed utilization excerpt confirms 26 LUTs and 301 FFs.\n- Setup and hold closure: PASS \u2014 Routed WNS was +0.294 ns and WHS was +0.102 ns, consistent with `timing_met=true`.\n- Objective improvement: PASS \u2014 Both designs were timing-feasible. The candidate improved the `(LUTs, FFs)` pair from `(32, 301)` to `(26, 301)`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 preserves the five-cycle FIR stream contract, passes the deterministic gates, and closes setup and hold under the fixed constraints. It uses six fewer routed LUTs than the timing-feasible previous best with the same FF count, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

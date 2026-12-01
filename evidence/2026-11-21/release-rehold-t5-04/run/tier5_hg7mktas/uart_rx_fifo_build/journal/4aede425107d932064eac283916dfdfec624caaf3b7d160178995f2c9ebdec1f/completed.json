@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `rx_fifo`, replace the `out_valid`-gated `mem[read_ptr]` output with a head register whose Q drives `out_data` directly, retaining the distributed-RAM ring, occupancy, pointers and pre-edge push/pop rules. Give synchronous reset priority and clear the head on reset or when a pop empties the FIFO, load `wr_data` on an empty push or a simultaneous pop and push at occupancy one, load the pre-edge RAM byte at the wrapped `read_ptr + 1` on a pop with occupancy greater than one, and hold the head otherwise. Preserve first-word visibility immediately after the accepting edge, stalled data, full-capacity replacement, overflow timing, and all supported parameter values, and keep the three testbench-instantiated children live under the existing top. Check the head invariant against the independent queue model, including all eight bits, empty and single-entry transitions, full replacement across pointer wrap at depths 2 through 16, and reset during traffic, with a delayed-head or missing-forwarding mutant to check that the reference detects the targeted cycle errors.",
+  "artifacts": {}
+}

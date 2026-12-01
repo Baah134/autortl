@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `iterative_divider_core`, remove `quotient_reg`, `remainder_reg` and their final-iteration copies, and drive the payload outputs directly from `quotient_work` and `remainder_work`. Keep their synchronous reset and capture initialization, write the restoring-step results on every busy edge including the final one, and hold both banks while a result is pending, including the retirement edge. Preserve the full unsigned trial and borrow arithmetic for `WIDTH=1..16`, including all-ones quotient and captured dividend remainder on divide-by-zero, and preserve reset priority, result availability after `WIDTH` compute edges, minimum transfer age `WIDTH+1`, and the retirement-edge acceptance bubble. Keep `iterative_divider_core` directly testable and unconditionally instantiated under the fixed 8-bit `iterative_divider` wrapper, with `// @latency 9` on the top.",
+  "artifacts": {}
+}

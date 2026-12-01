@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "Replace `u_debouncer` inside `debouncer_top` with three binary count `FDRE`s and one `clean` `FDRE`, all clocked by `clk`, always enabled and wired directly to the same active-high synchronous `rst`; preserve the ports and authoritative `// @latency 0` annotation. Use one `LUT6_2` for the low and middle counter D inputs and a second for the high counter D input and `clean` D input, tying each `I5` high so `O5` and `O6` use independent truth tables over the same five inputs (`noisy`, registered `clean` and the three count bits). Encode zero count on a match and modulo-eight increment on a mismatch, with `clean` holding except when a mismatch at count seven loads `noisy`. Check all 64 combinations of count, `clean`, `noisy` and `rst` against the typed transition rule, and use the unchanged harness to verify that both dual-output LUTs remain packed after routing.",
+  "artifacts": {}
+}

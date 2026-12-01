@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "ff19c76d14573237",
+      "final_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "005a7634b805dbdf0cfe7b4ba420885adf61bb8d7de4f51aec85061b63a6c07d"
+      },
+      "generated_code_hash": "ff19c76d14573237",
+      "generated_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f",
+      "instruction": "In `spi_master_core`, replace the three-bit `half_count` up-counter with a countdown of `max(1, ceil(log2(HALF_PERIOD)))` bits, synchronously loaded with `HALF_PERIOD-1` on reset. On each busy edge, tick when the pre-edge count is zero and reload `HALF_PERIOD-1` on that same edge, including the final falling edge, otherwise decrement once, and hold the count outside busy so command acceptance needs no divider write. Specialize `HALF_PERIOD=1` to tick on every busy edge, and preserve the seed\u2019s bit-counter update, shared shift register, SPI outputs, handshake and reset priority. Keep the live c",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.016,
+        "ff_used": 24,
+        "lut_used": 17,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.087,
+        "whs_ns": 0.153,
+        "wns_ns": 0.317
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard\\spi_master.v",
+        "sha256": "2a2920ee142f38e90093b1c665f5f24d3a529887fef5f00303217b355a6fd33d"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `spi_master_core`, replace the three-bit `half_count` up-counter with a countdown of `max(1, ceil(log2(HALF_PERIOD)))` bits, synchronously loaded with `HALF_PERIOD-1` on reset. On each busy edge, tick when the pre-edge count is zero and reload `HALF_PERIOD-1` on that same edge, including the final falling edge, otherwise decrement once, and hold the count outside busy so command acceptance needs no divider write. Specialize `HALF_PERIOD=1` to tick on every busy edge, and preserve the seed\u2019s bit-counter update, shared shift register, SPI outputs, handshake and reset priority. Keep the live c",
+  "is_best": false,
+  "iteration": 3,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f"
+}

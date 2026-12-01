@@ -1,0 +1,5 @@
+{
+  "stage": "module_fir16_sym_core:model:generator.golden_model:0",
+  "result": "def init():\n    half = (-6, -20, -24, 18, 110, 226, 330, 390)\n    coefficients = list(half)\n    for index in range(7, -1, -1):\n        coefficients.append(half[index])\n    return {\"coefficients\": coefficients, \"history\": [0] * 15}\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        state[\"history\"] = [0] * 15\n        return state, {\"out_sample\": 0}\n\n    sample = inputs.get(\"in_sample\", 0) & 0xFFFF\n    if sample & 0x8000:\n        sample -= 0x10000\n\n    coefficients = state[\"coefficients\"]\n    history = state[\"history\"]\n    acc = coefficients[0] * sample\n    for index in range(15):\n        acc += coefficients[index + 1] * history[index]\n\n    rounded = (acc + 1024) >> 11\n    saturated = max(-32768, min(32767, rounded))\n\n    for index in range(14, 0, -1):\n        history[index] = history[index - 1]\n    history[0] = sample\n\n    return state, {\"out_sample\": saturated & 0xFFFF}",
+  "artifacts": {}
+}

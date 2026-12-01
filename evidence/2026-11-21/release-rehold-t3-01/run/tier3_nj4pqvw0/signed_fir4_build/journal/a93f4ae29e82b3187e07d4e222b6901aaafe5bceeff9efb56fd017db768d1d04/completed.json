@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The candidate supplies the complete RTL unit and preserves the `signed_fir4` ports, widths, signedness, and parameterless interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 3`, matching the authoritative latency.\n- Signed FIR arithmetic and history: PASS \u2014 The widened sum preserves the exact signed 13-bit result, and history advances only on accepted inputs.\n- Handshake, throughput, and registered output: PASS \u2014 The registered `full` flag tracks the conjunction of the three slot valids, preserving readiness, full-rate replacement, blocked output stability, and the three-cycle minimum transfer age.\n- Reset: PASS \u2014 Synchronous active-high reset takes priority over transfers, clears history and occupancy, and leaves ready and valid ungated between edges.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench, the specified Vivado tools and device, and the 10 ns `clk` with zero I/O delays.\n- Compilation, elaboration, and simulation: PASS \u2014 The process exit gate passed, and the frozen integration scoreboard reported the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully with `SYNTH_COMPLETE`, and retained routed evidence supports the reported metrics.\n- Setup timing: PASS \u2014 Routed WNS is +0.190 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.149 ns.\n- Objective improvement: FAIL \u2014 Both designs meet timing. The candidate\u2019s (51 LUTs, 67 FFs) is worse than the previous best\u2019s (50 LUTs, 67 FFs), consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 10 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes verification and closes setup and hold timing. The previous best already meets timing, so promotion requires a strict lexicographic improvement in LUTs and FFs. Iteration 3 uses one more LUT with the same FF count and fails that requirement.",
+      "recommendation": "REJECT",
+      "passed": 10,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

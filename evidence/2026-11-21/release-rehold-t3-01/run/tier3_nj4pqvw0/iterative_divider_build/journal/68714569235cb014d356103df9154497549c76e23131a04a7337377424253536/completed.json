@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `iterative_divider` preserves its fixed unsigned ports and remains last in the compilation unit. The directly tested `iterative_divider_core` is instantiated unconditionally and drives the top outputs.\n- Top latency annotation: PASS \u2014 `// @latency 9` matches the authoritative declaration.\n- Iterative arithmetic and parameter behavior: PASS \u2014 The core retains one restoring division step per compute edge, with a counter sized for every supported `WIDTH` from 1 through 16. A zero divisor produces an all-ones quotient and the captured dividend as remainder on the same schedule.\n- Cycle behavior and handshakes: PASS \u2014 Capture is followed by exactly `WIDTH` compute edges. The registered result becomes valid after the final step and can first retire at age `WIDTH+1`. Stalls hold the valid tuple stable, and retirement prevents simultaneous acceptance.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset overrides capture, computation and retirement without combinational reset gating. Each state register has one driver and uses nonblocking assignments.\n- Fixed testbench and simulation: PASS \u2014 Candidate compilation and elaboration exited successfully, and the frozen arithmetic and temporal reference testbench produced the standalone `TEST PASSED` verdict.\n- Implementation and metric integrity: PASS \u2014 The candidate uses the fixed chip-top flow, device, 10 ns `clk` and zero I/O delays. The process exit gate passed, Vivado emitted `SYNTH_COMPLETE`, and retained routed evidence supports the reported metrics.\n- Setup and hold closure: PASS \u2014 `timing_met=true`, with routed WNS of +0.315 ns and WHS of +0.009 ns.\n- Optimization objective: PASS \u2014 Both designs are timing-feasible. The routed `(LUTs, FFs)` pair improved from `(34, 45)` to `(24, 37)`, consistent with the recorded `objective` improvement.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate reuses the working registers as registered outputs while preserving the fixed result schedule, valid payload, stall behavior and reset priority. The verification gates passed, routed setup and hold closed, and the candidate used 10 fewer LUTs than the timing-feasible previous best.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

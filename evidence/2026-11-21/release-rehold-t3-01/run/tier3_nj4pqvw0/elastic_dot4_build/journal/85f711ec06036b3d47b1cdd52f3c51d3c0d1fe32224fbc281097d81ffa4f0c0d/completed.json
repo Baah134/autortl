@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The complete source unit defines `elastic_dot4` with the required ports, widths, unsigned types, and no parameters.\n- Declared top latency: PASS \u2014 The top includes `// @latency 2`, matching the authoritative declaration.\n- Arithmetic and cycle behavior: PASS \u2014 The unsigned datapath preserves all carries. Two elastic slots preserve registered output, minimum transfer age of two cycles, stall stability, and one-transfer-per-cycle throughput after filling.\n- Reset and RTL conventions: PASS \u2014 Synchronous active-high reset clears both valid slots and overrides transfers. The RTL uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The candidate uses the frozen testbench, fixed tools, `xc7a35tcpg236-1`, and the 10 ns `clk` constraint with zero I/O delays and the prescribed severity promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. The process exit gate passed, the independent integration testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Retained routed report evidence supports the structured metrics, including 3 LUTs and 20 FFs.\n- Setup and hold timing: PASS \u2014 `timing_met=true` is consistent with routed setup WNS of +0.034 ns and hold WHS of +0.147 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and have the same `(LUTs, FFs)` tuple of `(3, 20)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 2 passes the design verification and timing gates. Promotion requires a strictly smaller `(LUTs, FFs)` tuple when both designs meet timing. The candidate ties the previous best at `(3, 20)`, so it fails the objective gate.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit scope: PASS \u2014 The candidate preserves the exact `debouncer_top` ports and confines the RTL change to the editable top.\n- Declared latency: PASS \u2014 The top\u2019s `// @latency 0` matches the authoritative declaration.\n- Defined cycle and reset behavior: PASS \u2014 Synchronous active-high reset clears both registers. A matching sample clears the count, and the eighth consecutive mismatch updates the registered `clean` output on the required edge in either direction, preserving pre-edge observation.\n- Fixed verification and implementation flow: PASS \u2014 The run uses the frozen testbench, specified tools, and chip-top constraints for `xc7a35tcpg236-1` with a 10 ns `clk` and zero I/O delays.\n- Deterministic verification and process exits: PASS \u2014 The standard ladder survived all five rungs, the required tool exits were verified, and the logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed timing and utilization reports are identified by hash and support the authoritative structured metrics.\n- Timing closure: PASS \u2014 `timing_met=true` with setup WNS of +0.565 ns and hold WHS of +0.176 ns.\n- Optimization objective: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(3 LUTs, 4 FFs)` is worse than the previous best\u2019s `(2 LUTs, 4 FFs)` under `minimize_luts`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing, but uses one more LUT than the timing-feasible previous best. Lower total power and higher register-to-register setup slack do not satisfy the fixed `minimize_luts` objective.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

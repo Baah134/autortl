@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `crc16_stream_core`, remove `frame_crc` and replace the seed-select-plus-eight-step CRC pattern with explicit GF(2) XOR equations factored around the eight-bit mix of `in_data` and the upper byte of `slot_crc`, forcing each upper feedback bit to one when `slot_last` is set. Derive the mix contribution from polynomial `0x1021` and fold each lower-byte feedback term, forced to one by `slot_last`, directly into its corresponding upper output equation so Vivado can pack the seed logic into the CRC LUTs. Set `slot_last` synchronously on reset, clear `slot_valid` with reset priority, and retain the last accepted CRC and frame-end flag across stalls, idle cycles, and retirement without replacement so the next byte uses the correct seed or running CRC. Preserve the top interface and `// @latency 1`, combinational readiness, registered valid payloads, and same-edge retire-and-replace behavior.",
+  "artifacts": {}
+}

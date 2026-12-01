@@ -1,0 +1,5 @@
+{
+  "stage": "module_byte_fifo:model:generator.golden_model:0",
+  "result": "DEPTH = 8\n\n\ndef init():\n    return {\"queue\": []}\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        queue = []\n    else:\n        queue = state[\"queue\"]\n        occupancy = len(queue)\n        enqueue = occupancy < DEPTH and (inputs.get(\"in_valid\", 0) & 1)\n        dequeue = occupancy > 0 and (inputs.get(\"out_ready\", 0) & 1)\n\n        if enqueue or dequeue:\n            queue = queue.copy()\n            if dequeue:\n                queue.pop(0)\n            if enqueue:\n                queue.append(inputs.get(\"in_data\", 0) & 255)\n\n    occupancy = len(queue)\n    out_data = 0\n    if occupancy > 0:\n        out_data = queue[0]\n\n    outputs = {\n        \"in_ready\": int(occupancy < DEPTH),\n        \"out_data\": out_data,\n        \"out_valid\": int(occupancy > 0),\n    }\n    return {\"queue\": queue}, outputs",
+  "artifacts": {}
+}

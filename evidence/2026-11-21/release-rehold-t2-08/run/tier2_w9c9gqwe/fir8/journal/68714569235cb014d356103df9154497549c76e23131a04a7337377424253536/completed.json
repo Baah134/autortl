@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves port order, names, directions, widths and signedness, along with all eight signed coefficient parameters and defaults.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top latency.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset clears the delay line and output register with priority. Each non-reset rising edge shifts one sample and registers the sum from the pre-edge tap values. `y_out` is driven directly by that register.\n- Arithmetic and high bits: PASS \u2014 The eight signed 32-bit products feed a carry-save tree that preserves their sum modulo \\(2^{32}\\) for all supported coefficient values.\n- Fixed verification flow: PASS \u2014 The standard ladder is ALIVE across all five rungs. The retained evidence shows the frozen testbench, fixed device and out-of-context clock constraints, verified zero tool exits, the standalone `TEST PASSED` verdict and the `SYNTH_COMPLETE` marker.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured candidate metrics, including \u22121.994 ns setup WNS, +0.111 ns hold WHS, 335 LUTs and 160 FFs.\n- Timing progress: PASS \u2014 Setup WNS improves by 7.987 ns, from \u22129.981 ns to \u22121.994 ns. Hold WHS decreases by 0.060 ns from +0.171 ns and remains positive. The authoritative comparison records `timing_progress`.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the FIR contract and qualifies for promotion under the recorded `timing_progress` comparison. Setup timing remains open at the fixed 6.667 ns period. Higher LUT count, FF count and power do not disqualify this timing progress.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

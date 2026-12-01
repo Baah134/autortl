@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the eight-term multiply-add expression driving `y_out` with eight independent signed 16\u00d716 products, each explicitly 32 bits, and reduce them through a fabric 3:2 carry-save tree with row counts 8\u21926\u21924\u21923\u21922, followed by one 32-bit addition that can map to CARRY4. Use bitwise XOR for each compressor sum and a one-bit-left-shifted majority for its carry, with every row held to 32 bits so the result exactly preserves modulo-\\(2^{32}\\) arithmetic for all signed coefficient overrides. Preserve the eight sample registers, registered `y_out` computed from pre-edge tap values, active-high synchronous reset priority and zeroing, one-sample-per-clock throughput, and `// @latency 1`, with no additional register stage. Independently compare cycle-by-cycle results against signed convolution with 32-bit wraparound for asymmetric coefficient overrides, signed extrema, overflow, and midstream reset, and use the retained routed path to check whether the serial DSP cascade disappeared.",
+  "artifacts": {}
+}

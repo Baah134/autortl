@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves the port names, directions, widths, signedness, and all eight signed coefficient parameters and defaults.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top declaration.\n- Cycle behavior and reset: PASS \u2014 Each tap still contributes on its original output cycle. The output remains registered, throughput remains one sample per clock, and the active-high synchronous reset clears the output and pending contributions.\n- Arithmetic: PASS \u2014 The signed products retain all 32 bits, and the sectioned adder preserves addition modulo 2\u00b3\u00b2 for all supported coefficients.\n- Fixed testbench and flow: PASS \u2014 The retained records show the frozen testbench, prescribed tools, device, out-of-context flow, and 6.667 ns clock constraint.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the authoritative metrics, including 451 LUTs and 214 FFs.\n- Timing feasibility: PASS \u2014 `timing_met=true`, setup WNS is +0.381 ns, and hold WHS is +0.195 ns.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence does not identify a separate independent-reference verdict.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. Register-to-register WNS fell from +4.725 ns to +0.381 ns, and the harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate closes setup and hold timing, but the previous best already closes timing at the same clock period. The required `maximize_freq` comparison uses register-to-register WNS, which regressed by 4.344 ns. That regression fails the mandatory improvement criterion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

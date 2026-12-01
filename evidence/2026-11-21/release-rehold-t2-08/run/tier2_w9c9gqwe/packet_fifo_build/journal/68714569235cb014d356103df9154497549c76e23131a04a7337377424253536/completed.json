@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `packet_fifo` retains its fixed interface and unconditionally instantiates `packet_fifo_core`, which drives the top outputs.\n- Supported parameters and FIFO behavior: PASS \u2014 The core retains `WIDTH=8` and `DEPTH=3` defaults and supports the full specified range. The shift-and-append logic preserves exact capacity, tuple order, full-width data, packet markers, and simultaneous push/pop at full occupancy.\n- Reset and stall behavior: PASS \u2014 Synchronous active-high reset overrides transfers and clears occupancy and validity. During an output stall, the valid head tuple holds until transfer or reset.\n- Top latency and registered outputs: PASS \u2014 The top declares `// @latency 1`. The registered head and validity preserve one-cycle minimum transfer age without empty bypass or added delay.\n- Fixed implementation flow: PASS \u2014 The candidate uses chip-top mode on `xc7a35tcpg236-1` with the same 10 ns `clk`, zero I/O delays, and severity promotions.\n- Deterministic verification: PASS \u2014 The five-rung ladder is ALIVE. All required tool exits are verified, the frozen integration testbench reports standalone `TEST PASSED`, and the Vivado log contains `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained candidate report manifest supports the structured metrics, and routed utilization reports 18 LUTs and 30 FFs.\n- Setup and hold: PASS \u2014 Routed WNS is +0.159 ns and WHS is +0.165 ns, consistent with `timing_met=true`.\n- Improvement policy: PASS \u2014 The verified previous best failed setup at \u22121.028 ns WNS. The candidate closes timing and qualifies under the recorded `timing_recovery` classification despite higher LUT and FF counts.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the FIFO\u2019s defined cycle behavior and passes the deterministic gates under the fixed constraints. It closes both setup and hold where the previous best failed setup, so the contract permits promotion as `timing_recovery` with the measured resource increase.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

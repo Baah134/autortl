@@ -1,0 +1,5 @@
+{
+  "stage": "module_uart_tx:model:generator.golden_model:0",
+  "result": "def init():\n    clks_per_bit = 16\n    return {\n        \"clks_per_bit\": clks_per_bit,\n        \"cycle\": 10 * clks_per_bit,\n        \"data\": 0,\n    }\n\n\ndef step(state, inputs):\n    clks_per_bit = state[\"clks_per_bit\"]\n    idle_cycle = 10 * clks_per_bit\n    last_cycle = idle_cycle - 1\n    cycle = state[\"cycle\"]\n    data = state[\"data\"]\n\n    if inputs.get(\"rst\", 0) & 1:\n        cycle = idle_cycle\n        data = 0\n    elif cycle >= last_cycle:\n        if inputs.get(\"tx_valid\", 0) & 1:\n            cycle = 0\n            data = inputs.get(\"tx_data\", 0) & 255\n        else:\n            cycle = idle_cycle\n    else:\n        cycle = cycle + 1\n\n    bit_index = cycle // clks_per_bit\n    if bit_index == 0:\n        tx = 0\n    elif bit_index < 9:\n        tx = (data >> (bit_index - 1)) & 1\n    else:\n        tx = 1\n\n    state[\"cycle\"] = cycle\n    state[\"data\"] = data\n    return state, {\"tx_ready\": int(cycle >= last_cycle), \"tx\": tx}",
+  "artifacts": {}
+}

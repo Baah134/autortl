@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `packet_fifo` retains its exact ports and fixed 8-bit, depth-3 configuration. The single RTL unit defines `packet_fifo_core` first and instantiates it unconditionally under the top to drive the FIFO outputs.\n- Supported parameters: PASS \u2014 The core retains `WIDTH=8` and `DEPTH=3` defaults and symbolic data widths. Its slot and occupancy logic scales across widths 1\u201316 and depths 1\u20138, including depth 1 and non-power-of-two depths.\n- FIFO behavior and reset: PASS \u2014 The queue preserves full-width data and last markers in order, holds the valid head during stalls, and supports simultaneous push and pop at capacity. Synchronous active-high reset takes priority over transfers.\n- Latency and registered outputs: PASS \u2014 The top declares `// @latency 1`. The head payload and validity are register-driven, and a tuple accepted into an empty FIFO can first retire on the following edge.\n- RTL coding rules: PASS \u2014 State has single drivers and uses nonblocking assignments. Combinational signals are fully defined, and the RTL contains no synthesis initial blocks.\n- Compilation and independent simulation: PASS \u2014 The authoritative ladder reports all five rungs ALIVE. Verified compile, elaboration, and simulation exits are zero, and the frozen testbench reports standalone `TEST PASSED`.\n- Implementation flow and receipts: PASS \u2014 The retained script preserves chip-top implementation on `xc7a35tcpg236-1`, a 10 ns `clk`, zero I/O delays, and severity promotions. Vivado exited successfully and emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured measurements, including 17 LUTs and 30 FFs.\n- Setup and hold closure: PASS \u2014 `timing_met=true` agrees with routed WNS of +0.160 ns and WHS of +0.098 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The routed `(LUTs, FFs)` pair improves from `(18, 30)` to `(17, 30)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 passes the mandatory gates and uses one fewer routed LUT than the timing-feasible previous best while retaining 30 FFs. Both setup and hold close under the fixed constraints, so the recorded `objective` improvement is supported.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

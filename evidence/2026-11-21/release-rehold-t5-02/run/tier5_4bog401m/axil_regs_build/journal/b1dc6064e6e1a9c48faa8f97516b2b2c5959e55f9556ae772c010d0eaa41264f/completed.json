@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `axil_regbank`, target only the `write_count_reg` update currently written as a `wr_en`-guarded 32-bit increment, and request Vivado DSP inference locally with `use_dsp` so the DSP48E1 P register implements the existing counter stage. Use feedback plus one, with `wr_en` as the accumulator enable and active-high synchronous `rst` clearing the accumulator with priority over enable, and expose the low 32 registered bits at index 7 to preserve modulo-\\(2^{32}\\) behavior and pre-edge snapshots on simultaneous reads and writes. Preserve the original `wr_en` qualification so every committed in-range write counts, including zero-strobe writes and writes to read-only indices, and keep the seed\u2019s read mux, handshakes, response holds and unannotated `axil_regs` interface. Check the counter recurrence across hold, reset coincident with a write, and `0xFFFFFFFF` rollover, then confirm from retained implementation evidence that the counter mapped to one DSP48E1 and test the LUT hypothesis against routed utilization.",
+  "artifacts": {}
+}

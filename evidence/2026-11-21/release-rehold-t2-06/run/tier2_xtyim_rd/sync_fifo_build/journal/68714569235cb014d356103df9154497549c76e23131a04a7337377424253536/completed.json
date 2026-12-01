@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `sync_fifo` preserves its ports and has an unconditional `sync_fifo_core` instance that drives the top outputs. Both modules are in the same source unit, with the top last.\n- Top latency annotation: PASS \u2014 `// @latency 1` matches the authoritative declaration.\n- Parameter behavior: PASS \u2014 The core preserves parameter order and defaults, full payload width, capacity, and explicit pointer wrap across the supported range.\n- Reset and cycle behavior: PASS \u2014 Synchronous active-high reset takes priority over transfers. The registered head and valid flag preserve FIFO order, stall stability, full simultaneous push and pop, and the one-cycle minimum transfer age.\n- RTL coding rules: PASS \u2014 Signals have single drivers, sequential updates use nonblocking assignments, and the source contains no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The retained script uses the specified device, 10 ns `clk`, zero I/O delays, and unchanged severity promotions. Compilation uses the frozen testbench.\n- Tool exits and synthesis: PASS \u2014 All required tools exited successfully with verified output, and Vivado emitted `SYNTH_COMPLETE`.\n- Independent temporal simulation: PASS \u2014 The frozen testbench emitted standalone `TEST PASSED` after all six FIFO configurations completed.\n- Routed metric integrity: PASS \u2014 Retained routed timing and utilization reports are identified by hash, and the routed LUT count agrees with the structured metrics.\n- Setup timing: PASS \u2014 Routed WNS is +0.155 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.058 ns, consistent with `timing_met=true`.\n- Improvement policy: PASS \u2014 The previous best had \u22120.931 ns setup WNS and failed timing. The candidate closes setup and hold, establishing the recorded `timing_recovery`. The increase from 13 to 19 LUTs and from 6 to 15 FFs is permitted for recovery.\n\n## Summary\n\n- Passed: 12 of 12\n- Failed: 0 of 12\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the FIFO contract and passes the mandatory verification gates. It qualifies for promotion as `timing_recovery` because it closes setup and hold under the fixed constraints while the previous best failed setup.",
+      "recommendation": "ACCEPT",
+      "passed": 12,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

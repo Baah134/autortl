@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete unit defines `signed_fir4` last and preserves all port names, directions, widths, signedness, and the parameter-free interface.\n- Top latency annotation: PASS \u2014 `// @latency 3` matches the authoritative top declaration.\n- FIR arithmetic and history: PASS \u2014 Signed 13-bit arithmetic preserves the four-tap result, and history advances only on accepted inputs.\n- Handshake, latency, and registered outputs: PASS \u2014 `full_flag` tracks the conjunction of the three slot-valid bits, preserving `in_ready`. The elastic stages preserve blocked output stability, full-rate replacement, and the three-cycle minimum transfer age.\n- Reset: PASS \u2014 Synchronous active-high reset overrides transfers and clears history, validity, and `full_flag`. Off-edge reset pulses leave the state unchanged.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed flow and constraints: PASS \u2014 The retained script uses the specified device, 10 ns `clk`, zero I/O delays, and required severity promotions. The compile log identifies the frozen integration testbench.\n- Tool exits and functional verification: PASS \u2014 The process-exit gate passed, the frozen scoreboard reported standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metrics and timing closure: PASS \u2014 Retained routed evidence supports 50 LUTs, 67 FFs, setup WNS of +0.337 ns, and hold WHS of +0.069 ns, consistent with `timing_met=true`.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and use 50 LUTs and 67 FFs. The lexicographic objective ties, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes the behavioral and timing gates. The timing-feasible incumbent already uses the same 50 LUTs and 67 FFs, so iteration 3 fails the strict `minimize_luts` promotion criterion. The increase in register-to-register slack does not affect that objective.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_002\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "cc5e5388320e6ced",
+      "final_source_sha256": "ac2492a3a1c668f26b04ca31204f14f19740c2a15536baf5cf2ab3b451c4adb0",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_002\\cand_standard\\synth.tcl",
+        "sha256": "ba35609d814c3462b83fe05bc0077b307ea7199b856014d10f0012447d5022de"
+      },
+      "generated_code_hash": "cc5e5388320e6ced",
+      "generated_source_sha256": "ac2492a3a1c668f26b04ca31204f14f19740c2a15536baf5cf2ab3b451c4adb0",
+      "instruction": "In `uart_tx`, replace the separate `active` register with idle code 10 in `bit_index`, retain codes 0 through 9 for frame bits, and decode `tx_ready` from idle or code 9 at `last_phase`. Set the index to 10 on synchronous reset or an unaccepted frame completion and to 0 on acceptance, giving acceptance priority over completion so the registered `tx` starts the next frame on that same edge. Preserve the phase counter, payload shift and reset behavior for every `CLKS_PER_BIT` from 2 through 255, including bit 7 delivery, final-stop readiness, and off-edge reset pulses. Keep `uart_tx` directly te",
+      "iteration": 2,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.011,
+        "ff_used": 27,
+        "lut_used": 34,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.082,
+        "whs_ns": 0.179,
+        "wns_ns": 0.315
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_002\\cand_standard\\uart_fifo.v",
+        "sha256": "f0ec1c11510676181ea9a270ca676f11acb97e9cdf23854c6893b4c7d8b4752c"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `uart_tx`, replace the separate `active` register with idle code 10 in `bit_index`, retain codes 0 through 9 for frame bits, and decode `tx_ready` from idle or code 9 at `last_phase`. Set the index to 10 on synchronous reset or an unaccepted frame completion and to 0 on acceptance, giving acceptance priority over completion so the registered `tx` starts the next frame on that same edge. Preserve the phase counter, payload shift and reset behavior for every `CLKS_PER_BIT` from 2 through 255, including bit 7 delivery, final-stop readiness, and off-edge reset pulses. Keep `uart_tx` directly te",
+  "is_best": true,
+  "iteration": 2,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "ac2492a3a1c668f26b04ca31204f14f19740c2a15536baf5cf2ab3b451c4adb0"
+}

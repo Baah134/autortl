@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete unit defines `elastic_dot4` last and preserves its ports, widths, signedness, and parameter interface.\n- Top latency annotation: PASS \u2014 `// @latency 2` matches the authoritative top declaration.\n- Arithmetic: PASS \u2014 Unsigned multiplication, 17-bit pair sums, and the 18-bit final sum preserve all carries.\n- Cycle behavior and reset: PASS \u2014 The RTL preserves both elastic slots, registered outputs, two-cycle minimum transfer age, full-rate replacement, stall stability, and synchronous active-high reset priority.\n- Fixed implementation context: PASS \u2014 The retained flow uses `xc7a35tcpg236-1`, a 10 ns `clk`, and the fixed zero I/O delays.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived, the process exit gate passed, the frozen integration testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity and timing: PASS \u2014 The retained routed evidence supports 3 LUTs and 20 FFs. `timing_met=true` agrees with setup WNS of +0.134 ns and hold WHS of +0.147 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and tie at `(3 LUTs, 20 FFs)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes behavioral verification and routed timing closure. Promotion requires a strict lexicographic improvement over the timing-feasible previous best, and both LUT and FF counts are unchanged.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

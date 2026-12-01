@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `iterative_divider_core`, remove `quotient_result` and `remainder_result` and their reset and terminal-copy assignments, and drive the payload ports directly from `quotient_work` and `remainder_work`. Preserve the working registers\u2019 synchronous zero reset, capture initialization, and updates on every busy edge including the last, with both registers held through stalls and the retirement edge. Keep the existing restoring arithmetic and control for every `WIDTH` from 1 through 16, including the full trial remainder, divide-by-zero result, reset priority, `out_valid` after edge `k+WIDTH`, earliest retirement at `k+WIDTH+1`, and no acceptance on the retirement edge. Keep the core live under the existing wrapper and retain the top\u2019s `// @latency 9` annotation, allowing the directly exposed working payload to change while `out_valid` is low.",
+  "artifacts": {}
+}

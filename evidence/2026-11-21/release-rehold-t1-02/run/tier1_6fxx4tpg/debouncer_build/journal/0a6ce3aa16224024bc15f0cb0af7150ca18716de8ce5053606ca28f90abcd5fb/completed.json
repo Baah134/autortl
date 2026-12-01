@@ -1,0 +1,5 @@
+{
+  "stage": "module_debouncer:model:generator.golden_model:0",
+  "result": "# The pre-edge sampling rule yields clean=0 on call 8 and clean=1\n# on call 9 for eight consecutive noisy=1 samples from reset.\n# Example 1 conflicts with that rule and needs a corrected expectation\n# or a revised observation phase.\n\ndef init():\n    return dict(clean=0, count=0)\n\n\ndef step(state, inputs):\n    clean = state[\"clean\"]\n    count = state[\"count\"]\n    outputs = dict(clean=clean)\n\n    if inputs.get(\"rst\", 0) & 1:\n        clean = 0\n        count = 0\n    else:\n        noisy = inputs.get(\"noisy\", 0) & 1\n        if noisy == clean:\n            count = 0\n        else:\n            count += 1\n            if count == 8:\n                clean = noisy\n                count = 0\n\n    return dict(clean=clean, count=count), outputs",
+  "artifacts": {}
+}

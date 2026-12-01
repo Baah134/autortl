@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `packet_fifo_core`, replace the registered head\u2019s `promote_tail`-then-`load_input` update with one shared clock enable and a two-input tuple mux selected solely by `has_tail_tuple`, selecting `tail_front` when set and `input_tuple` otherwise. Enable the head on a non-reset edge when an empty FIFO accepts input, or when a valid head retires and either a tail tuple exists or an input is accepted on that edge. Keep the occupancy flags, tail write and pointer logic, and depth-one branch, and check that a stalled head holds while full simultaneous pop/push captures the old tail front even when i",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `packet_fifo_core`, replace the registered head\u2019s `promote_tail`-then-`load_input` update with one shared clock enable and a two-input tuple mux selected solely by `has_tail_tuple`, selecting `tail_front` when set and `input_tuple` otherwise. Enable the head on a non-reset edge when an empty FIFO accepts input, or when a valid head retires and either a tail tuple exists or an input is accepted on that edge. Keep the occupancy flags, tail write and pointer logic, and depth-one branch, and check that a stalled head holds while full simultaneous pop/push captures the old tail front even when i",
+        "generated_source_sha256": "2be6748fc46f15c973782679ee7f8e21dac9e9f15552884b5d254d517b11086f",
+        "final_source_sha256": "2be6748fc46f15c973782679ee7f8e21dac9e9f15552884b5d254d517b11086f",
+        "generated_code_hash": "88c780be9321baf5",
+        "final_code_hash": "88c780be9321baf5",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.449,
+          "whs_ns": 0.025,
+          "lut_used": 22,
+          "ff_used": 14,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.014,
+          "total_power_w": 0.084
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "39e9ecfdeaf92659d3dda9a3fb8cc574d01e54b89147ce9a7a4a1df0d8556a39"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_003\\cand_standard\\packet_fifo.v",
+          "sha256": "bfe2273d3c99f3721715fceeeea9dbce91cbb077aadd978be6f4ae7624d51a39"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "2be6748fc46f15c973782679ee7f8e21dac9e9f15552884b5d254d517b11086f"
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n## Contract check\n\n- Interface and compilation boundary: PASS \u2014 The candidate preserves `pwm` and all port names, directions, widths and signedness. `pwm_out` is driven directly by the internal register `pwm_q`.\n- Reset and cycle behavior: PASS \u2014 Active-high synchronous reset clears the phase and output with priority. After reset, the accumulator\u2019s low byte follows the frozen counter\u2019s modulo-256 sequence. The subtraction sign bit equals `phase < duty` for every 8-bit input pair, and the output register samples that comparison using the pre-edge phase.\n- Latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- Fixed implementation flow: PASS \u2014 The retained script preserves chip-top implementation on `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays and the required severity promotions.\n- Deterministic ladder and tool exits: PASS \u2014 The standard ladder reports all five rungs alive. The process-exit gate passed with verified zero exits for `xvlog`, `xelab`, `xsim` and Vivado. The synthesis log contains `SYNTH_COMPLETE`.\n- Frozen testbench: PASS \u2014 `xsim -runall` used the frozen testbench and emitted the standalone `TEST PASSED` verdict.\n- Routed metric integrity: PASS \u2014 The harness links the structured metrics to retained routed reports. The routed timing excerpt identifies DSP48E1 register endpoints, consistent with zero slice FFs and retained sequential behavior.\n- Timing feasibility: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of 0.140 ns and hold WHS of 0.316 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The candidate\u2019s `(LUTs, FFs)` of `(0, 0)` strictly improves on the previous best\u2019s `(6, 8)`, consistent with the recorded `objective` improvement.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 4 preserves the registered PWM behavior and reset priority, passes the deterministic verification gates, and closes setup and hold timing. It meets `minimize_luts` by reducing routed LUT use from 6 to 0. DSP use rises from 1 to 2, which the fixed objective permits.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

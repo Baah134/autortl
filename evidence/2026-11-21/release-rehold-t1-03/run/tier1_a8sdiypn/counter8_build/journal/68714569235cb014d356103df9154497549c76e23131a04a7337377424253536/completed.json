@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete source unit defines `counter8` last and preserves its port names, directions, widths, unsigned types, and parameterless interface.\n- Declared top latency: PASS \u2014 `counter8` declares `// @latency 1`, matching the authoritative top latency.\n- Observable behavior: PASS \u2014 The registered count updates only on rising `clk` edges. Synchronous active-high reset clears all eight bits and takes priority. With reset deasserted, the low nibble increments when enabled, and the high nibble increments only on low-nibble rollover, preserving modulo-256 counting and disabled hold.\n- RTL rules: PASS \u2014 The candidate uses a single driver per signal, continuous assignments for combinational logic, and nonblocking sequential assignments. It contains no synthesis `initial` blocks.\n- Fixed implementation flow: PASS \u2014 The candidate uses the frozen integration testbench, the prescribed Vivado flow and device, the 10 ns `clk` constraint, zero chip-top I/O delays, and the prescribed severity promotions.\n- Deterministic verification and process exits: PASS \u2014 The authoritative ladder reports five rungs ALIVE. Verified tool receipts show zero exits, the integration simulation reports standalone `TEST PASSED`, and Vivado emits `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The candidate has hash-identified routed timing and utilization reports, and the structured metrics agree with the ladder summary and visible routed utilization.\n- Setup and hold closure: PASS \u2014 `timing_met=true`, with routed WNS of +0.565 ns and WHS of +0.284 ns.\n- Optimization objective: PASS \u2014 Both designs meet timing, and the candidate improves the `(LUTs, FFs)` tuple from `(6, 8)` to `(5, 8)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the counter\u2019s one-cycle registered behavior and passes the deterministic gates under the fixed implementation flow. Both designs meet setup and hold timing, and the candidate uses one fewer LUT with the same eight flip-flops, satisfying `minimize_luts`.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `spi_master_core`, replace `tx_shift[6:0]` and `rx_shift[7:0]` with one resettable eight-bit shift register that loads `cmd_data` on acceptance, while the existing registered MOSI presents `cmd_data[7]` on that edge. On each scheduled rising SCLK edge, shift toward the MSB and insert the pre-edge `miso` at bit 0, so each of the first seven falling edges can load MOSI from the shared register's MSB and the eighth sample leaves the complete response byte in the register. Drive `rsp_data` from that register, hold it throughout response validity, and preserve the existing divider, bit counter, final-fall completion and bus idle behavior, synchronous reset priority, and earliest command acceptance on the edge after response retirement. Keep `spi_master_core` live under `spi_master`, preserve the interfaces and defaults, and retain the top `// @latency 33` annotation and minimum accepted-transfer age of `16*HALF_PERIOD+1` cycles.",
+  "artifacts": {}
+}

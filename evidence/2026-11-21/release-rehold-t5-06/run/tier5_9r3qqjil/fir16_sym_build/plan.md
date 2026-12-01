@@ -1,0 +1,9 @@
+# PLAN — iteration 7
+## Current state assessment
+The verified incumbent uses 16 LUTs, 245 FFs, 10 DSP48E1s and no BRAM, with +0.167 ns setup WNS. Iteration 5 closed timing but tied the incumbent after removing the payload qualifiers for slots 2–4. Iteration 6 also closed timing and used 18 LUTs with a DSP-based clamp. Promotion requires fewer than 16 routed LUTs, or exactly 16 with fewer than 245 FFs, plus all verification and receipt gates and nonnegative routed setup and hold slack. The fixed 6.667 ns out-of-context flow times internal clocked paths and leaves data I/O paths unconstrained, as reflected in the TIMING-18 advisory.
+
+## Hypothesis
+Using readiness alone for slots 2–5 leaves six control outputs that can fit in three `LUT6_2` cells, with a measurable target of at most 15 total routed LUTs while preserving timing closure.
+
+## Instruction for generator
+In `fir16_sym_core`, remove `write2` through `write5` and use `ready2` through `ready5` directly as the enables for `product`, `partial_sum`, `biased_acc` and `result`, respectively, allowing payload updates when a destination becomes invalid. Explicitly pack `ready5` with `ready4` from `v5`, `v4` and `out_ready`, `ready3` with `ready2` from `ready5`, `v4`, `v3` and `v2`, and `ready1` with `write1` from `ready3`, `v2`, `v1`, `in_valid` and `rst`, using one `LUT6_2` per pair. Preserve `write1` as the reset-qualified acceptance enable for history and `pair_sum`, retain synchronous history and valid-bit reset priority, and preserve the signed FIR arithmetic, clamp, registered stall hold and top `// @latency 5`. Run the frozen independent integration ladder and fixed routed flow, and retain the candidate only with standalone `TEST PASSED`, successful tool receipts and `SYNTH_COMPLETE`, valid routed metrics, `timing_met=true` with WNS and WHS at least zero, strict objective improvement, and evaluator `ACCEPT` with zero failed criteria.

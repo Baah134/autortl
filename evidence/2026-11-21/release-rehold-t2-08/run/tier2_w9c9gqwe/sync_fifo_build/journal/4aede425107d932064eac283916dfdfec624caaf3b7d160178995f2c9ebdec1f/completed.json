@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace the circular storage, read and write pointers, and `storage[read_ptr]` output with `DEPTH` fixed, `WIDTH`-bit register slots ordered oldest first, with slot zero wired directly to `out_data` and serving as one of the existing capacity slots. On each non-reset edge, a pop shifts the surviving words toward slot zero, and a push writes the slot indexed by pre-edge occupancy minus the pop indicator, taking priority over any shift into that slot. Preserve the occupancy-based handshake equations and synchronous reset priority, and check that an empty push becomes visible only after capture, a stalled valid head holds, and a full simultaneous pop and push preserves capacity and ordering, including replacement of slot zero at `DEPTH=1`. Keep the unconditional `sync_fifo_core` instance live in the unchanged wrapper interface, retain the top `// @latency 1`, and preserve exact capacity and full-width payloads across `WIDTH=1..16` and `DEPTH=1..8`, with invalid payload left unspecified.",
+  "artifacts": {}
+}

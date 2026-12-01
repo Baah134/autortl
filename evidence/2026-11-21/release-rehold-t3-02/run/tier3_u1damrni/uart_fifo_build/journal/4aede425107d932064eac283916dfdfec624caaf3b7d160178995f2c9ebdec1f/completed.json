@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `byte_fifo`, replace the separate `count + 1` and `count - 1` branches with one `COUNT_WIDTH`-wide modulo addition enabled only when exactly one of `enqueue` and `dequeue` is asserted, using a delta whose low bit is one and whose upper bits replicate `dequeue` to encode +1 and \u22121, including at `DEPTH=1`. Keep synchronous reset dominant over the count update and preserve the existing ready/valid decodes, LUTRAM and pointer logic, empty output zeroing, earliest dequeue on the edge after an empty enqueue, and full-cycle input rejection even when a dequeue occurs. Keep `uart_tx` unmodified and live under `uart_fifo`, preserving registered `tx`, back-to-back frame timing across the supported parameter range, and the unannotated top. Check the count transition against the queue rule for enqueue-only, dequeue-only, simultaneous, idle, and reset cases at depth 1, non-power-of-two depths, and the default depth, then use the frozen cycle checker and routed reports to verify behavior and determine whether the shared arithmetic saves LUTs without failing setup or hold.",
+  "artifacts": {}
+}

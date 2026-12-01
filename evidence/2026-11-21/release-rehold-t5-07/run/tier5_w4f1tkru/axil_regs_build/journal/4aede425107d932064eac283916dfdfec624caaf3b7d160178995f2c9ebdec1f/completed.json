@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace `word_offset`, the variable 32-bit slice of `regs_flat`, and the outer read-data range mux with eight shared one-hot selects decoded from `araddr[5:2]`, so every select is zero for out-of-range addresses and bits `[1:0]` remain ignored. Mask the eight fixed word slices with their respective selects and OR the results, using the IRQ words\u2019 zero upper bits and the fixed ID value so Vivado can eliminate constant terms and pack the remaining logic into LUT6s. Feed the result into the existing `rdata_q` on the same AR acceptance edge, preserving the pre-edge bank snapshot even on a simultaneous write, zero data with SLVERR for out-of-range reads, synchronous reset priority, and response hold during stalls and after retirement. Keep the existing channel state and bank updates, and check the read decode against the typed map for all eight indexes, unaligned aliases, out-of-range addresses, and full-width readback.",
+  "artifacts": {}
+}

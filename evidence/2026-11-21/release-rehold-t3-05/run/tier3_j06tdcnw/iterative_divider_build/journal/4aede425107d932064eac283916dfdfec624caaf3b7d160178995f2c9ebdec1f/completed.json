@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `iterative_divider_core`, replace `busy` and `iterations_left_minus_one` with one unsigned remaining-step counter sized to represent `0` through `WIDTH` for every supported width from 1 through 16. Load `WIDTH` only on acceptance, decrement once per compute edge, and use a pre-edge count of one to commit the final restoring step and set the separate registered `result_valid` as the count reaches zero. Derive `in_ready` from a zero count and a clear `result_valid`, independent of `rst` and `out_ready`, and preserve synchronous reset priority, the registered and stall-stable result tuple, the retirement-edge bubble, and the existing unsigned datapath and divide-by-zero behavior. Keep `iterative_divider_core` live under the unchanged `iterative_divider` interface and retain the top `// @latency 9` annotation, with availability after `WIDTH` compute edges and earliest retirement at age `WIDTH+1`.",
+  "artifacts": {}
+}

@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `spi_master_core`, derive the half-period tick directly for `HALF_PERIOD=1` with no divider storage, and for `HALF_PERIOD=2..8` replace `half_count` with a countdown of width `ceil(log2(HALF_PERIOD))` that resets synchronously to `HALF_PERIOD-1`, decrements each busy edge, and issues a tick and reloads when its pre-edge value is zero. For power-of-two periods, use natural wrap on the tick edge, and hold the countdown while idle so the final tick leaves it ready for the next command without an acceptance-time load. Keep the seed\u2019s separate TX/RX registers and modulo-eight `bit_index`, and pr",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `spi_master_core`, derive the half-period tick directly for `HALF_PERIOD=1` with no divider storage, and for `HALF_PERIOD=2..8` replace `half_count` with a countdown of width `ceil(log2(HALF_PERIOD))` that resets synchronously to `HALF_PERIOD-1`, decrements each busy edge, and issues a tick and reloads when its pre-edge value is zero. For power-of-two periods, use natural wrap on the tick edge, and hold the countdown while idle so the final tick leaves it ready for the next command without an acceptance-time load. Keep the seed\u2019s separate TX/RX registers and modulo-eight `bit_index`, and pr",
+        "generated_source_sha256": "e3ac57b943f77bd17020d068e790761434ceb2c803a59b6e3f99a5e72c819e87",
+        "final_source_sha256": "e3ac57b943f77bd17020d068e790761434ceb2c803a59b6e3f99a5e72c819e87",
+        "generated_code_hash": "93cc39241dd83bc3",
+        "final_code_hash": "93cc39241dd83bc3",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.111,
+          "whs_ns": 0.09,
+          "lut_used": 17,
+          "ff_used": 29,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.015,
+          "total_power_w": 0.085
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\spi_master_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\spi_master_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "d0820e81904891f0bb50ac9b49a34599e022c91c91a3a512df1bd30fde828a8d"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\spi_master_build\\iter_003\\cand_standard\\spi_master.v",
+          "sha256": "9d39a500a6be7adf96a3b32a5e24314370162c03da5be0f332d741039a29a7fd"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "e3ac57b943f77bd17020d068e790761434ceb2c803a59b6e3f99a5e72c819e87"
+  },
+  "artifacts": {}
+}

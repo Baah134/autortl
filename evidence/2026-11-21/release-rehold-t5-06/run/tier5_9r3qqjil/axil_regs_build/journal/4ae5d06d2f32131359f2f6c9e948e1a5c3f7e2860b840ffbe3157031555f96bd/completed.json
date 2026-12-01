@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `axil_regbank`, replace the `write_count_reg + 32'd1` next-value expression with eight cascaded CARRY4 blocks, using each four-bit count slice directly on the propagate inputs, tying the data inputs low, seeding a carry of one at bit zero, and taking the XOR outputs as the incremented word. Keep the existing 32 count FFs, synchronous reset priority, and `wr_en` clock enable so the full count wraps modulo 2\u00b3\u00b2, holds on idle and out-of-range writes, and advances on every in-range commit including zero-strobe and read-only writes. Keep the seed\u2019s indexed read mux and the existing AXI handshake and response registers, preserving the pre-edge count snapshot on a simultaneous read and commit. Use the frozen integration checker unchanged and independently review carry across every nibble boundary, full-width rollover, and reset coincident with a write before comparing routed utilization and timing.",
+  "artifacts": {}
+}

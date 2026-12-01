@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `axil_regs` with the required ports, widths, signedness, and parameter signature.\n- Latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- Observable behavior: PASS \u2014 The read-data refactor preserves synchronous reset priority, pre-edge register sampling, zero data on out-of-range reads, and payload hold. Write, register-bank, and handshake behavior are preserved.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, required tools, and out-of-context flow for `xc7a35tcpg236-1` with the 10 ns `clk` constraint.\n- Compilation and simulation: PASS \u2014 The authoritative ladder passed all five rungs. Compilation, elaboration, and simulation exited successfully, and the independent integration checker emitted standalone `TEST PASSED`.\n- Synthesis and metric integrity: PASS \u2014 Vivado exited successfully with `SYNTH_COMPLETE`, and the retained routed reports support the structured metrics.\n- Timing closure: PASS \u2014 `timing_met=true`, with setup WNS of +5.559 ns and hold WHS of +0.154 ns.\n- Objective improvement: FAIL \u2014 Both timing-feasible designs use 95 LUTs and 254 FFs. The lexicographic objective ties, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes timing. The previous best already closes timing, so promotion requires a strict reduction in `(LUTs, FFs)`. The measured pair remains `(95, 254)`, which fails that requirement.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

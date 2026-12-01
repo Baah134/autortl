@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n// @latency 0\nmodule debouncer_top (\n    input  wire clk,\n    input  wire rst,\n    input  wire noisy,\n    output wire clean\n);\n    (* shreg_extract = \"no\", extract_reset = \"yes\" *)\n    reg [2:0] state;\n    (* extract_enable = \"yes\", extract_reset = \"yes\" *)\n    reg clean_reg;\n\n    wire state_reset;\n    wire shift_feedback;\n    wire terminal_state;\n\n    assign clean = clean_reg;\n    assign state_reset = rst | (noisy == clean_reg);\n\n    // Both functions share the same three inputs for dual-output LUT packing.\n    // State sequence: 000 -> 001 -> 011 -> 111 -> 110 -> 101 -> 010 -> 100 -> 000.\n    assign shift_feedback = state[2] ^ (~state[1] | state[0]);\n    assign terminal_state = (state == 3'b100);\n\n    always @(posedge clk) begin\n        if (state_reset)\n            state <= 3'b000;\n        else\n            state <= {state[1:0], shift_feedback};\n\n        if (rst)\n            clean_reg <= 1'b0;\n        else if (terminal_state)\n            clean_reg <= noisy;\n    end\nendmodule",
+  "artifacts": {}
+}

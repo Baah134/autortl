@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete unit defines `fir16_sym` last and preserves its port names, directions, widths, signedness, and parameter-free interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and reset: PASS \u2014 Five elastic slots preserve the minimum transfer age of five cycles, one-sample-per-cycle throughput, and registered output stability under backpressure. Synchronous active-high reset clears history and valid bits and overrides acceptance.\n- FIR arithmetic: PASS \u2014 Moving the rounding bias before the slot-4 register preserves the signed rounded value. The slot-5 sign-bit check produces the required saturation rails.\n- Fixed implementation flow: PASS \u2014 The retained script uses `xc7a35tcpg236-1`, out-of-context implementation, the fixed 6.667 ns `clk` constraint, and the prescribed severity promotions.\n- Compilation, elaboration, and independent simulation: PASS \u2014 The authoritative ladder survived all five rungs. The frozen integration testbench emitted the standalone `TEST PASSED` verdict, and the tool exit gate passed.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The retained candidate reports support the structured routed metrics.\n- Setup timing: FAIL \u2014 Routed WNS is \u22121.824 ns, below the required 0 ns. The previous best is timing-feasible, so the timing-progress exception is inapplicable.\n- Hold timing: PASS \u2014 Routed WHS is +0.047 ns.\n- Improvement eligibility: FAIL \u2014 The candidate uses 17 LUTs and 273 FFs versus 18 LUTs and 301 FFs for the timing-feasible incumbent. The candidate is timing-infeasible, and the harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 2 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes the functional checks and reduces LUT and FF usage, but its \u22121.824 ns routed setup slack blocks promotion over the previous best, which meets both setup and hold timing. The stall count is 1, below the restart threshold.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 2
+    }
+  },
+  "artifacts": {}
+}

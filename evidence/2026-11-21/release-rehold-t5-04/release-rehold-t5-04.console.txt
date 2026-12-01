@@ -1,0 +1,50 @@
+{"source_files": 364, "freeze": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04-source-freeze.json"}
+{"exit_code": 0, "seconds": 570.2886569000548, "summary": "2385 passed, 1 skipped in 566.76s (0:09:26)", "source_unchanged": true, "source_files": 364, "source_freeze_sha256": "cf6bb94ac5edd1a1d626ac4484587a680689af7a4a0ebd1bd46ab178199339da"}
+{"prelaunch": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04-prelaunch.json", "budgets_per_entry": {"iterations": null, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60, "infra_retries": 1}}
+[bench] fir16_sym_build: meta.yaml sets max_vivado_minutes = 100.0; the bench value 40.0 does not apply to it
+[bench] fir16_sym_build: meta.yaml sets max_wall_minutes = 160.0; the bench value 60.0 does not apply to it
+[bench] axil_regs_build: finished (1/3)
+[bench] uart_rx_fifo_build: finished (2/3)
+[bench] fir16_sym_build: finished (3/3)
+[module axil_wr_if] golden model + testbench...
+[module axil_wr_if] tb qualification: detected flip && to ||
+[module axil_regbank] golden model + testbench...
+[module axil_regbank] tb qualification: detected flip < to >
+[module axil_rd_if] golden model + testbench...
+[module axil_rd_if] tb qualification: detected flip && to ||
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: axil_wr_if, axil_regbank, axil_rd_if + axil_regs; verified by the trusted integration testbench
+[iter 0] baseline LUTs=95 FFs=254 WNS=5.716
+[iter 1] REJECT LUTs=136 (best iter 0, stall 1)
+[iter 2] REJECT LUTs=102 (best iter 0, stall 2)
+[iter 3] REJECT LUTs=95 (best iter 0, stall 3)
+
+DONE — best from iter 0: LUTs=95 FFs=254 WNS=5.716
+[module uart_rx_core] golden model + testbench...
+[module uart_rx_core] tb qualification: detected stuck-one outputs; missed: flip == to !=, stuck-zero outputs
+[module rx_fifo] golden model + testbench...
+[module rx_fifo] tb qualification: detected flip < to >
+[module rx_err_count] golden model + testbench...
+[module rx_err_count] tb qualification: detected flip && to ||
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: uart_rx_core, rx_fifo, rx_err_count + uart_rx_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=59 FFs=55 WNS=-1.284
+[doctor] wns=-0.027 category=port_path action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=64 FFs=63 WNS=0.472
+[module fir16_sym_core] golden model + testbench...
+[module fir16_sym_core] tb qualification: detected flip < to >
+[module fir16_sym_core] independent tb qualification: detected flip < to >
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: fir16_sym_core + fir16_sym; verified by the trusted integration testbench
+[iter 0] baseline LUTs=33 FFs=301 WNS=0.269
+[doctor] wns=-1.768 category=high_fanout action=rtl_surgery
+[iter 1] REJECT LUTs=21 (best iter 0, stall 1)
+[iter 2] *** NEW BEST *** LUTs=17 FFs=269 WNS=0.358
+[iter 3] REJECT LUTs=19 (best iter 2, stall 1)
+[iter 4] REJECT LUTs=17 (best iter 2, stall 2)
+[iter 5] *** NEW BEST *** LUTs=16 FFs=269 WNS=0.425
+[bench] axil_regs_build: PASS (mandatory gates passed)
+[bench] fir16_sym_build: FAIL (run did not complete successfully)
+[bench] uart_rx_fifo_build: FAIL (run did not complete successfully)
+[bench] tier 5: no verdict; infrastructure-blocked: fir16_sym_build, uart_rx_fifo_build; record kept in C:\Users\prince.baah\ar\logs\release-rehold-t5-04\tier5_hg7mktas\summary.json
+{"exit_code": 3, "wall_seconds": 1505.4845860999776, "source_unchanged": true, "router_stats_prefix_unchanged": true, "history_prefix_unchanged": true, "ended_utc": "2026-11-30T18:36:01.250765+00:00"}

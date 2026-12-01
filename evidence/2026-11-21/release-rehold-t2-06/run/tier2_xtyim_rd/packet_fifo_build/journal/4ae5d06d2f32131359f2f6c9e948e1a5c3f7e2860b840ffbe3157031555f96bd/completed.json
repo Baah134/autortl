@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace the binary occupancy counter and its comparisons with `DEPTH` registered occupied bits representing a contiguous prefix of live slots, using the first bit for `out_valid` and ORing the inverse of the last bit with `out_ready` for `in_ready`. Clear all occupied bits on synchronous reset, shift them toward the tail on push-only with an occupied bit entering at the head, shift them toward the head on pop-only with an empty bit entering at the tail, and hold them on simultaneous transfers or idle cycles. Keep the seed\u2019s registered payload slots and replace the `load_input` and `shift_down` count comparisons with adjacent occupied-bit tests so a pop moves each surviving successor forward and a push appends at the first free slot after any pop, including full replacement at `DEPTH=1`. Preserve the live core instance, exact interfaces, top `// @latency 1`, minimum transfer age, throughput, stall stability, reset priority, and every data and marker bit across `WIDTH=1..16` and `DEPTH=1..8`, with invalid payload remaining unspecified.",
+  "artifacts": {}
+}

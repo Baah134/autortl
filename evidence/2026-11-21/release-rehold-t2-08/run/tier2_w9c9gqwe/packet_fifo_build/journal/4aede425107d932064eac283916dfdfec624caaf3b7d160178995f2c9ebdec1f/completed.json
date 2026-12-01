@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace `storage[read_ptr]` and both circular pointers with `DEPTH` compacted slots, each holding a `WIDTH+1`-bit tuple, and drive `out_data` and `out_last` directly from slot zero\u2019s FFs. On a pop, shift the surviving tuples toward slot zero, then place any simultaneously accepted tuple at the index given by occupancy after the pop, with the append taking priority at that slot so an empty push or a depth-one replacement captures directly into slot zero on the accepting edge. Keep occupancy-derived valid and combinational ready, exact capacity, full simultaneous pop/push, stalled-head stability and synchronous active-high reset priority, leaving invalid payload unspecified and preserving all data and marker bits for `WIDTH=1..16` and `DEPTH=1..8`. Keep the top interface and unconditional live core instance, retain the top `// @latency 1` annotation, and preserve the one-edge minimum transfer age and one-tuple-per-cycle throughput without adding a pipeline stage.",
+  "artifacts": {}
+}

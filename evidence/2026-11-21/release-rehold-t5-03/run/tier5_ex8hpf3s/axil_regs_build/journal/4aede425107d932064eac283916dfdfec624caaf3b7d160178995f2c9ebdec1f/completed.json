@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace `reg_base`, the variable part-select of `regs_flat`, and the separate out-of-range data selection with eight shared word selects decoded from `araddr[5:2]`, each asserted only for its in-range index, and OR together the selected fixed slices. For bits 31:8, omit the two zero IRQ terms and fold the ID select into the OR only where `0x52544C35` has a one, targeting a LUT6 for three masked data terms and a second LUT6 to combine that result with the other two masked terms and the optional ID select. Feed the result into the existing `rdata_q` on the original AR handshake edge using pre-edge bank state, including during simultaneous writes, and preserve SLVERR with zero data for out-of-range reads, low-bit address aliases, synchronous reset priority, payload hold during and after stalls, and the existing read acceptance spacing. Keep the write interface and bank logic intact so this trial isolates the read selector.",
+  "artifacts": {}
+}

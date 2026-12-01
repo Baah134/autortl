@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The self-contained unit defines `crc16_stream` last and preserves its port names, directions, widths, signedness, and parameter-free interface.\n- Top latency annotation: PASS \u2014 `crc16_stream` declares `// @latency 1`, matching the authoritative value.\n- CRC and frame state: PASS \u2014 The CRC update preserves the specified polynomial and bit order. The last accepted CRC and frame-end flag reconstruct the running state across idle cycles and retirement.\n- Reset, handshakes, and registered outputs: PASS \u2014 Synchronous active-high reset overrides capture, clears the slot, and seeds the next frame with `0xFFFF`. The single registered slot holds valid payload under backpressure, supports one transfer per cycle, and preserves minimum transfer age 1.\n- Fixed verification and implementation context: PASS \u2014 The retained run uses the supplied testbench, tools, and `xc7a35tcpg236-1` chip-top flow with a 10 ns `clk` and zero I/O delays.\n- Compile, elaboration, and independent simulation: PASS \u2014 The required tools exited successfully, the frozen checker emitted standalone `TEST PASSED`, and all five standard ladder rungs survived.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The retained routed reports support the structured metrics.\n- Setup and hold closure: PASS \u2014 `timing_met=true`, with routed WNS of +0.087 ns and WHS of +0.086 ns.\n- Objective improvement: FAIL \u2014 Both designs meet timing. The candidate's `(15 LUTs, 18 FFs)` ranks worse than the previous best's `(14 LUTs, 34 FFs)` under `minimize_luts`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate clears verification and timing, but promotion requires a strict lexicographic improvement over the timing-feasible previous best. The extra LUT makes the candidate worse on the primary metric, so the reduction of 16 FFs cannot qualify it for promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

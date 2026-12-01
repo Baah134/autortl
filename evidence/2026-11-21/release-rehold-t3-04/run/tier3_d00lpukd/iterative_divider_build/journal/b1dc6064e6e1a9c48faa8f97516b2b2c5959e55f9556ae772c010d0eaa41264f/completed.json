@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `iterative_divider_core`, use the low `WIDTH` bits of `trial_remainder` and `divisor_reg` as unsigned operands, zero-extend both to `WIDTH+1` for `trial_difference`, and derive `quotient_bit` from the inverse of the new borrow bit at index `WIDTH` while retaining the existing low-bit remainder selection. Justify the narrowing for `WIDTH=1..16` by showing that the trial on compute step `j` is bounded by the first `j` captured dividend bits interpreted as an unsigned prefix, so it fits in `WIDTH` bits even on the final step and for a zero divisor. Keep the live core and top interfaces, top `// @latency 9`, synchronous reset priority, and registered work/result storage, with capture at edge `k`, first valid after `k+WIDTH`, earliest retirement at `k+WIDTH+1`, stable stalled payload, and the retirement-edge acceptance bubble. Review borrow polarity, unsigned high-bit operands, equality, and divide-by-zero against the frozen arithmetic and temporal checks, and preserve failure evidence if any gate fails.",
+  "artifacts": {}
+}

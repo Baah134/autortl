@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `axil_regbank`, replace the `write_ctrl`, `write_scratch`, `write_config`, and `write_irq_mask` decode-and-strobe network with two `LUT6_2` cells per byte lane, using `wr_en`, all three `wr_idx` bits, and that lane\u2019s `wr_strb` bit as the five shared inputs and tying `I5` high for independent five-input truth tables. Pair the CTRL and SCRATCH enables on `O5` and `O6`, respectively, of the first cell, use the second cell for CONFIG, and use its other output in lane 0 for IRQ_MASK. Drive the existing register enables with these outputs, preserving synchronous reset priority and values, disabled-byte hold, the separate IRQ clear path with set priority, and the full 32-bit modulo write counter enabled by `wr_en` even for zero-strobe and read-only writes. Keep the seed\u2019s write commit and response edges, independent AW/W capture, and registered read sampling and payload hold through stalls and after transfer.",
+  "artifacts": {}
+}

@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "e361e329960ada2d",
+      "final_source_sha256": "c5aec6f735f5dab1f1641b855faba6d031ec2cd56e842dbd60cb298c63a1de21",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "0275d95d44683d7797d3eb7b07635bd58c4fc61e542e597305eeb20b52cde351"
+      },
+      "generated_code_hash": "e361e329960ada2d",
+      "generated_source_sha256": "c5aec6f735f5dab1f1641b855faba6d031ec2cd56e842dbd60cb298c63a1de21",
+      "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both circular pointers with `DEPTH` compacted slots, each holding a `WIDTH+1`-bit tuple, and drive `out_data` and `out_last` directly from slot zero\u2019s FFs. On a pop, shift the surviving tuples toward slot zero, then place any simultaneously accepted tuple at the index given by occupancy after the pop, with the append taking priority at that slot so an empty push or a depth-one replacement captures directly into slot zero on the accepting edge. Keep occupancy-derived valid and combinational ready, exact capacity, full simultaneous pop/push,",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.014,
+        "ff_used": 29,
+        "lut_used": 23,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.085,
+        "whs_ns": 0.167,
+        "wns_ns": -0.363
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+        "sha256": "b5ea0f06f808b54cf242f91d45b285794224c5cea420e46dbae74d83a6754857"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": true,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+      "sha256": "b5ea0f06f808b54cf242f91d45b285794224c5cea420e46dbae74d83a6754857"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.014,
+      "ff_used": 30,
+      "lut_used": 18,
+      "sim_passed": true,
+      "timing_met": true,
+      "total_power_w": 0.084,
+      "whs_ns": 0.165,
+      "wns_ns": 0.159
+    },
+    "proposed_source_text_sha256": "c7f5b9919cfa3dc357e9c7d92b24c3b3d4bb5c1438507e1cb32fcc29a01024a0",
+    "reason": "policy_improvement",
+    "status": "ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "74835ba0671e9da9a9cad37bbbd45ec127017a7eda7b609d298ba272d25cceaa"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\packet_fifo.v",
+      "sha256": "845d717ed18ac51b1f0409cd497f886c7cc3372c6863a89e0115060027c189c3"
+    }
+  },
+  "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both circular pointers with `DEPTH` compacted slots, each holding a `WIDTH+1`-bit tuple, and drive `out_data` and `out_last` directly from slot zero\u2019s FFs. On a pop, shift the surviving tuples toward slot zero, then place any simultaneously accepted tuple at the index given by occupancy after the pop, with the append taking priority at that slot so an empty push or a depth-one replacement captures directly into slot zero on the accepting edge. Keep occupancy-derived valid and combinational ready, exact capacity, full simultaneous pop/push,",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "c7f5b9919cfa3dc357e9c7d92b24c3b3d4bb5c1438507e1cb32fcc29a01024a0"
+}

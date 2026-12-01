@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `spi_master_core`, replace the three-bit `half_count` up-counter with a countdown of `max(1, ceil(log2(HALF_PERIOD)))` bits, synchronously loaded with `HALF_PERIOD-1` on reset. On each busy edge, tick when the pre-edge count is zero and reload `HALF_PERIOD-1` on that same edge, including the final falling edge, otherwise decrement once, and hold the count outside busy so command acceptance needs no divider write. Specialize `HALF_PERIOD=1` to tick on every busy edge, and preserve the seed\u2019s bit-counter update, shared shift register, SPI outputs, handshake and reset priority. Keep the live c",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `spi_master_core`, replace the three-bit `half_count` up-counter with a countdown of `max(1, ceil(log2(HALF_PERIOD)))` bits, synchronously loaded with `HALF_PERIOD-1` on reset. On each busy edge, tick when the pre-edge count is zero and reload `HALF_PERIOD-1` on that same edge, including the final falling edge, otherwise decrement once, and hold the count outside busy so command acceptance needs no divider write. Specialize `HALF_PERIOD=1` to tick on every busy edge, and preserve the seed\u2019s bit-counter update, shared shift register, SPI outputs, handshake and reset priority. Keep the live c",
+        "generated_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f",
+        "final_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f",
+        "generated_code_hash": "ff19c76d14573237",
+        "final_code_hash": "ff19c76d14573237",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.317,
+          "whs_ns": 0.153,
+          "lut_used": 17,
+          "ff_used": 24,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.016,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "005a7634b805dbdf0cfe7b4ba420885adf61bb8d7de4f51aec85061b63a6c07d"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_003\\cand_standard\\spi_master.v",
+          "sha256": "2a2920ee142f38e90093b1c665f5f24d3a529887fef5f00303217b355a6fd33d"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "9ca44855e29c48118a0148db35f0517d0b94ee7d86b790c308c7d71fdd49a43f"
+  },
+  "artifacts": {}
+}

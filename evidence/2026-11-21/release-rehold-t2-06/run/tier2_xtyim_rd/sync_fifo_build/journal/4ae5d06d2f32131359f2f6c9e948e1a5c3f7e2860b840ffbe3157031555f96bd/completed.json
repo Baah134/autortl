@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace `storage[0:DEPTH-1]`, the all-push storage write and the `storage[read_successor]` refill with a `DEPTH-1`-entry tail ring whose read pointer addresses the oldest waiting word and whose write pointer addresses the next insertion slot. Write and advance the tail only for a push that does not load `head` directly, and read and advance the tail only on a pop with pre-edge occupancy greater than one, capturing the pre-edge tail word on a full simultaneous pop and push even when both addresses coincide. Elaborate depth one without tail storage, keep the tail addresses constant for depth two, and wrap larger tails explicitly at `DEPTH-2` while retaining full `WIDTH` and capacity `DEPTH`. Preserve the registered head and valid, combinational ready, synchronous reset priority, stall stability, full-rate simultaneous transfers and minimum transfer age of one, leave invalid payload unspecified, and keep `sync_fifo_core` live beneath the unchanged `sync_fifo` interface with top `// @latency 1`.",
+  "artifacts": {}
+}

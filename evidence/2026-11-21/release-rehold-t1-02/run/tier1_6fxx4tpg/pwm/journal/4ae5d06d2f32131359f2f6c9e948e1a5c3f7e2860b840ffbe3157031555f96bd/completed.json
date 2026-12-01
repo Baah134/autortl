@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "Keep the seed\u2019s 32-bit counter, explicit wrap at 255, and active-high synchronous reset, and replace the registered comparison with a DSP48E1 configured to subtract zero-extended `duty` on A:B from the zero-extended pre-edge `counter` on C. Enable only the DSP\u2019s P register, drive its synchronous reset from `rst`, and use the registered difference\u2019s sign bit as `pwm_out`, preserving the original sampling edge and strict unsigned comparison without adding initialization or a pipeline stage. Check the result cycle by cycle against an independent reference across all 256 reachable count values and all 256 duty values, including changing duty at wrap and reasserting reset mid-period, with off-by-one and reset-priority mutants to qualify the check. Keep the frozen testbench and chip-top flow, require verified tool exits, the standalone `TEST PASSED` verdict and `SYNTH_COMPLETE`, and confirm the DSP mapping, area gain, and nonnegative full setup and hold slack in the retained routed reports.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the separate `ready1`\u2013`ready5` equations and repeated payload-write conditions with five `LUT6_2` instances, each producing the slot\u2019s ready signal on O5 and its reset-qualified payload enable on O6 from at most five shared inputs, with I5 tied high. Form slot 5 readiness from `v5` and `out_ready`, slots 4 and 3 from `ready5` and their respective intervening valid bits, and slots 2 and 1 from `ready3` and their respective intervening valid bits, limiting readiness to three LUT levels. Define each payload enable as slot ready AND predecessor valid AND reset low, using `in_valid` for slot 1 and sharing its enable between `history` and `pair_sum`; retain the synchronous history clear, valid-bit reset priority, and ready-only valid-bit updates. Keep the seed\u2019s arithmetic and clamp, registered output and stall hold, five-cycle minimum transfer age, one-sample-per-cycle throughput, and exact `fir16_sym` interface with `// @latency 5`.",
+  "artifacts": {}
+}

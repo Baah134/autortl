@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "76d7cc61a6b5f381",
+      "final_source_sha256": "e3308fc5e82a073e65d9a201fc9962d18fc0fd2bdaf4758ce87fd46aac6e6ab6",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "bda03edf7dfd6085bef465cdd7ee0ba16c36aa1d6d5f2fc95337a6038f6d8ee3"
+      },
+      "generated_code_hash": "76d7cc61a6b5f381",
+      "generated_source_sha256": "e3308fc5e82a073e65d9a201fc9962d18fc0fd2bdaf4758ce87fd46aac6e6ab6",
+      "instruction": "In `byte_fifo`, replace the separate `count + 1` and `count - 1` branches with one `COUNT_WIDTH`-wide modulo addition enabled only when exactly one of `enqueue` and `dequeue` is asserted, using a delta whose low bit is one and whose upper bits replicate `dequeue` to encode +1 and \u22121, including at `DEPTH=1`. Keep synchronous reset dominant over the count update and preserve the existing ready/valid decodes, LUTRAM and pointer logic, empty output zeroing, earliest dequeue on the edge after an empty enqueue, and full-cycle input rejection even when a dequeue occurs. Keep `uart_tx` unmodified and ",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.011,
+        "ff_used": 28,
+        "lut_used": 35,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.082,
+        "whs_ns": 0.059,
+        "wns_ns": 0.26
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_001\\cand_standard\\uart_fifo.v",
+        "sha256": "23c6ac947ddf99be8d4baca03e2c829446c79f6ad5289ad62d1b4654c9f0914d"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `byte_fifo`, replace the separate `count + 1` and `count - 1` branches with one `COUNT_WIDTH`-wide modulo addition enabled only when exactly one of `enqueue` and `dequeue` is asserted, using a delta whose low bit is one and whose upper bits replicate `dequeue` to encode +1 and \u22121, including at `DEPTH=1`. Keep synchronous reset dominant over the count update and preserve the existing ready/valid decodes, LUTRAM and pointer logic, empty output zeroing, earliest dequeue on the edge after an empty enqueue, and full-cycle input rejection even when a dequeue occurs. Keep `uart_tx` unmodified and ",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "e3308fc5e82a073e65d9a201fc9962d18fc0fd2bdaf4758ce87fd46aac6e6ab6"
+}

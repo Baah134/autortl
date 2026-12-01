@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Editable unit and top interface: PASS \u2014 The complete unit defines `axil_regs` last and preserves its port names, directions, widths, signedness and parameter interface.\n- Top latency annotation: PASS \u2014 Authoritative latency is UNKNOWN, so the unannotated top satisfies the annotation rule.\n- Observable behavior and RTL rules: PASS \u2014 The write path and register bank retain their behavior. The read decoder selects the same pre-edge register value, returns zero with SLVERR for out-of-range reads, and preserves registered outputs, transfer cycles, backpressure holds and synchronous reset priority.\n- Fixed verification and implementation context: PASS \u2014 The candidate used the frozen integration testbench, specified Vivado tools and `xc7a35tcpg236-1` out-of-context flow with the unchanged 10 ns `clk` constraint and clock source setting.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE. The required process exits are verified as zero, the independent integration checker reports standalone `TEST PASSED`, and Vivado reports `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The candidate manifest identifies the retained routed reports, and the routed utilization excerpt agrees with the structured counts of 136 LUTs and 254 FFs.\n- Setup timing: PASS \u2014 Routed WNS is +6.090 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.132 ns. Both slacks agree with `timing_met=true`.\n- Strict `minimize_luts` improvement: FAIL \u2014 Both designs are timing-feasible, and the candidate\u2019s `(136 LUTs, 254 FFs)` is worse than the previous best\u2019s `(95 LUTs, 254 FFs)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The previous best already met timing, so the strict LUT objective governs promotion. The candidate uses 41 more LUTs with the same FF count, which fails that objective despite the higher setup slack.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

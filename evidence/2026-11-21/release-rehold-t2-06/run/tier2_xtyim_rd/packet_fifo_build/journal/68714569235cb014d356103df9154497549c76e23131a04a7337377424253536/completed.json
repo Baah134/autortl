@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `packet_fifo` preserves its fixed unsigned ports and has no top-level parameters. It unconditionally instantiates `packet_fifo_core`, whose outputs drive the top outputs.\n- Top latency and cycle behavior: PASS \u2014 `// @latency 1` matches the authoritative declaration. The registered head captures an empty-queue push on the clock edge, with earliest retirement on the following edge.\n- FIFO behavior and parameter range: PASS \u2014 Slot indexing and occupancy preserve exact capacity for `DEPTH` 1\u20138 and all payload and marker bits for `WIDTH` 1\u201316. Push appends, pop shifts surviving tuples in order, and full simultaneous pop and push preserve occupancy. The head holds during output stalls.\n- Reset and RTL rules: PASS \u2014 Active-high synchronous reset clears occupancy and blocks payload updates, overriding transfers. Sequential assignments are nonblocking, each signal has one driver, and the source contains no synthesis initial blocks.\n- Compilation, elaboration and independent simulation: PASS \u2014 The five-rung ladder is ALIVE. Verified `xvlog`, `xelab` and `xsim` exits are zero, and the frozen integration testbench emitted standalone `TEST PASSED`.\n- Implementation flow and metric integrity: PASS \u2014 The retained flow preserves `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays and severity promotions. Vivado exited zero, emitted `SYNTH_COMPLETE`, and retained the routed reports supporting the structured metrics.\n- Improvement over previous best: PASS \u2014 Both designs remain timing-infeasible. Setup WNS improved from \u22121.028 ns to \u22120.163 ns and hold WHS improved from +0.089 ns to +0.167 ns, satisfying the recorded `timing_progress` classification.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate passes the mandatory checks and qualifies for promotion as `timing_progress`. Setup WNS improved by 0.865 ns and hold WHS improved by 0.078 ns. The increase from 15 to 23 LUTs and from 6 to 29 FFs is permitted under the timing-progress rule. Setup timing remains open at \u22120.163 ns.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

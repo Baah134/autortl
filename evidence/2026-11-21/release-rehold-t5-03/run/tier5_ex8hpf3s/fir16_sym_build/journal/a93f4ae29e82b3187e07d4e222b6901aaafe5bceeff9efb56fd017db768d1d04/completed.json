@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete editable unit defines `fir16_sym` last and preserves all port names, directions, widths, signedness and the parameterless interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and handshakes: PASS \u2014 The five elastic slots, ready chain, stall holds and registered output preserve the minimum transfer age of five cycles and throughput of one sample per cycle.\n- Reset and history: PASS \u2014 Synchronous active-high reset overrides acceptance, empties all five slots and clears the sample history. History shifts only on accepted samples.\n- FIR arithmetic: PASS \u2014 The candidate preserves the signed accumulation and round-half-up scaling. The 17-bit quotient retains the shifted result, and the saturation tables pass through in-range values and clamp both overflow cases.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed flow and constraints: PASS \u2014 The retained evidence identifies the frozen integration testbench, the required Vivado tools, the fixed device and the matching `clk` constraints. The synthesis script preserves out-of-context mode and the required severity promotions.\n- Tool execution and independent reference: PASS \u2014 All five ladder rungs survived. The required tool exits were verified, simulation produced the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the candidate\u2019s routed timing and utilization reports, and the routed utilization excerpt agrees with the structured counts of 17 LUTs and 245 FFs.\n- Timing closure: PASS \u2014 `timing_met=true`, setup WNS is +1.174 ns, and hold WHS is +0.167 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and use exactly 17 LUTs and 245 FFs. The lexicographic objective is unchanged, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 10 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes behavioral verification and closes setup and hold timing. It ties the timing-feasible previous best on both LUTs and FFs, so it fails the strict improvement required for promotion.",
+      "recommendation": "REJECT",
+      "passed": 10,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

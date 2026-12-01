@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `elastic_dot4_core`, replace the four `product0` through `product3` fabric multiply assignments with one combinational DSP48E1 multiplier per lane, zero-extending each unsigned 8-bit operand into the signed multiplier inputs, selecting the multiply-only result, and preserving all 16 product bits. Disable all DSP datapath and control pipeline registers, and feed the full products into the existing 17-bit pair sums and 18-bit registered final sum. Preserve the exact top interface and `// @latency 2`, both slots and their enables, synchronous active-high reset priority, stalled valid payload, and simultaneous retire/advance/replace behavior, so an input captured at edge k first becomes output-valid after k+1 when stage 2 can advance and can retire at k+2 at the earliest. Use the frozen independent slot-and-queue checker to verify unsigned high bits and carry extrema, including the all-255 result of 260100, along with bubbles, full stalls, replacement, reset aborts and off-edge reset pulses.",
+  "artifacts": {}
+}

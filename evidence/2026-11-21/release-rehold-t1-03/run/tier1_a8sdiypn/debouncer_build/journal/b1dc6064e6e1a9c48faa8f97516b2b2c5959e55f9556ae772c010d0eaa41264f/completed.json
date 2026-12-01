@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace `u_debouncer` inside `debouncer_top` with three always-enabled `FDRE` state bits that follow `000 \u2192 001 \u2192 011 \u2192 111 \u2192 110 \u2192 101 \u2192 010 \u2192 100 \u2192 000` on consecutive mismatches, shifting toward the most significant bit with direct wiring for the two upper D inputs. Use one LUT to drive the three state registers\u2019 synchronous reset pins with `rst` OR `noisy == clean`, and one `LUT6_2` with its sixth input tied high to generate the shift feedback and the registered `clean` next value from the three state bits, `noisy` and `clean`. Drive the always-enabled `clean` register\u2019s synchronous reset directly with `rst`, update `clean` to `noisy` only on a mismatch from state `100`, and preserve the exact top interface, `clk`, `// @latency 0` and the frozen companion. Check all 64 encoded-state and input transitions against the typed binary-count rule, then use the unchanged testbench and require successful tool receipts, standalone `TEST PASSED`, `SYNTH_COMPLETE`, valid retained routed metrics and final `ACCEPT` before promotion.",
+  "artifacts": {}
+}

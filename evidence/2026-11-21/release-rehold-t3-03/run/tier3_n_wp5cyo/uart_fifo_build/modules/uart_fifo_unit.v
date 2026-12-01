@@ -1,0 +1,149 @@
+`timescale 1ns/1ps
+// @latency 1
+module byte_fifo #(
+    parameter DEPTH = 8
+) (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [7:0] in_data,
+    input  wire       in_valid,
+    output wire       in_ready,
+    output wire [7:0] out_data,
+    output wire       out_valid,
+    input  wire       out_ready
+);
+
+    localparam PTR_WIDTH = (DEPTH > 1) ? $clog2(DEPTH) : 1;
+    localparam COUNT_WIDTH = $clog2(DEPTH) + 1;
+    localparam [PTR_WIDTH-1:0] LAST_ADDR = DEPTH - 1;
+    localparam [COUNT_WIDTH-1:0] FULL_COUNT = DEPTH;
+
+    (* ram_style = "distributed" *) reg [7:0] storage [0:DEPTH-1];
+    reg [PTR_WIDTH-1:0] read_ptr;
+    reg [PTR_WIDTH-1:0] write_ptr;
+    reg [COUNT_WIDTH-1:0] occupancy;
+
+    wire push;
+    wire pop;
+
+    assign in_ready = (occupancy < FULL_COUNT);
+    assign out_valid = (occupancy != 0);
+    assign out_data = out_valid ? storage[read_ptr] : 8'h00;
+
+    assign push = in_valid && in_ready;
+    assign pop = out_valid && out_ready;
+
+    always @(posedge clk) begin
+        if (!rst && push)
+            storage[write_ptr] <= in_data;
+    end
+
+    always @(posedge clk) begin
+        if (rst) begin
+            read_ptr  <= 0;
+            write_ptr <= 0;
+            occupancy <= 0;
+        end else begin
+            if (push)
+                write_ptr <= (write_ptr == LAST_ADDR) ? 0 : write_ptr + 1'b1;
+
+            if (pop)
+                read_ptr <= (read_ptr == LAST_ADDR) ? 0 : read_ptr + 1'b1;
+
+            if (push && !pop)
+                occupancy <= occupancy + 1'b1;
+            else if (pop && !push)
+                occupancy <= occupancy - 1'b1;
+        end
+    end
+
+endmodule
+`timescale 1ns/1ps
+// @latency 1
+module uart_tx #(
+    parameter CLKS_PER_BIT = 16
+) (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [7:0] tx_data,
+    input  wire       tx_valid,
+    output wire       tx_ready,
+    output wire       tx
+);
+
+    localparam TIMER_WIDTH = $clog2(CLKS_PER_BIT);
+    localparam [TIMER_WIDTH-1:0] LAST_CYCLE = CLKS_PER_BIT - 1;
+    localparam [TIMER_WIDTH-1:0] NEXT_TO_LAST_CYCLE = CLKS_PER_BIT - 2;
+
+    reg [TIMER_WIDTH-1:0] elapsed;
+    reg [3:0] frame_position;
+    reg [7:0] shift_data;
+    reg ready_reg;
+    reg tx_reg;
+
+    assign tx_ready = ready_reg;
+    assign tx = tx_reg;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            elapsed        <= {TIMER_WIDTH{1'b0}};
+            frame_position <= 4'd0;
+            shift_data     <= 8'd0;
+            ready_reg      <= 1'b1;
+            tx_reg         <= 1'b1;
+        end else if (ready_reg) begin
+            // Ready covers both idle and the final cycle of the stop bit.
+            elapsed        <= {TIMER_WIDTH{1'b0}};
+            frame_position <= 4'd0;
+            ready_reg      <= !tx_valid;
+            tx_reg         <= !tx_valid;
+            if (tx_valid)
+                shift_data <= tx_data;
+        end else if (elapsed == LAST_CYCLE) begin
+            elapsed        <= {TIMER_WIDTH{1'b0}};
+            frame_position <= frame_position + 4'd1;
+            if (frame_position == 4'd8) begin
+                tx_reg <= 1'b1;
+            end else begin
+                tx_reg     <= shift_data[0];
+                shift_data <= {1'b0, shift_data[7:1]};
+            end
+        end else begin
+            elapsed <= elapsed + 1'b1;
+            if (frame_position == 4'd9 && elapsed == NEXT_TO_LAST_CYCLE)
+                ready_reg <= 1'b1;
+        end
+    end
+
+endmodule
+`timescale 1ns/1ps
+module uart_fifo (
+    input wire clk,
+    input wire rst,
+    input wire [7:0] in_data,
+    input wire in_valid,
+    output wire in_ready,
+    output wire tx
+);
+    wire [7:0] w_byte_fifo_out_data;
+    wire w_byte_fifo_out_valid;
+    wire w_uart_tx_tx_ready;
+    byte_fifo #( .DEPTH(8) ) u_byte_fifo (
+        .clk(clk),
+        .rst(rst),
+        .in_data(in_data),
+        .in_valid(in_valid),
+        .in_ready(in_ready),
+        .out_data(w_byte_fifo_out_data),
+        .out_valid(w_byte_fifo_out_valid),
+        .out_ready(w_uart_tx_tx_ready)
+    );
+    uart_tx #( .CLKS_PER_BIT(16) ) u_uart_tx (
+        .clk(clk),
+        .rst(rst),
+        .tx_data(w_byte_fifo_out_data),
+        .tx_valid(w_byte_fifo_out_valid),
+        .tx_ready(w_uart_tx_tx_ready),
+        .tx(tx)
+    );
+endmodule

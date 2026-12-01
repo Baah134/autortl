@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `axil_regs` last and preserves its ports, widths, signedness, and parameter interface.\n- Top latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- Observable behavior: PASS \u2014 The RTL preserves synchronous reset priority, handshake and response cycles, registered outputs, and pre-edge read sampling. The widened accumulator exposes only its low 32 bits, preserving modulo-2\u00b3\u00b2 counting and idle hold behavior.\n- Fixed implementation flow: PASS \u2014 The retained script uses out-of-context implementation on `xc7a35tcpg236-1` with the fixed 10 ns `clk` constraint and prescribed severity promotions.\n- Deterministic verification and tool receipts: PASS \u2014 All five ladder rungs survived. The frozen integration testbench produced standalone `TEST PASSED`, and verified tool receipts record zero exits with `SYNTH_COMPLETE` in the Vivado log.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the routed reports, and the routed utilization excerpt confirms 102 LUTs and 222 FFs.\n- Setup and hold timing: PASS \u2014 `timing_met=true` agrees with WNS of +6.034 ns and WHS of +0.103 ns.\n- Objective improvement: FAIL \u2014 Both designs meet timing. Under `minimize_luts`, the candidate\u2019s (102 LUTs, 222 FFs) ranks below the previous best\u2019s (95 LUTs, 254 FFs). The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes verification and closes setup and hold timing, but uses seven more routed LUTs than the timing-feasible incumbent. The fixed objective uses FF count only to break a LUT tie, so the reduction of 32 FFs cannot qualify the candidate for promotion.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

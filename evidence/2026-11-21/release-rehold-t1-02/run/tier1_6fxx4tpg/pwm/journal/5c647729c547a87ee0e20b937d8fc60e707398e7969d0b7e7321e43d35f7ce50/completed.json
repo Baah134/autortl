@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "Replace `pwm_out_reg` with a second DSP48E1 configured to pass its C input through the ALU into `PREG=1`, with all input and control registers bypassed, the P clock enable asserted, the existing `clk` and synchronous active-high `rst` connected to `CLK` and `RSTP`, and `P[0]` driving `pwm_out`. Feed `less[4]` into `C[0]`, tie the remaining C bits low, select C on the Z mux with X and Y zero and arithmetic in add mode, and retain the seed\u2019s accumulator and four `LESS_TABLE` stages so the DSP samples the unsigned comparison of the pre-edge phase and current duty on the original edge. Independently check all 65,536 phase/duty pairs and edge-by-edge traces across reset, release, duty changes, and 255-to-0 wrap, qualifying the checks against equality, extra-cycle, and reset-priority mutants. Leave the numeric top latency unannotated and verify from the retained routed reports that the DSP register survives mapping, the design strictly improves on `(4, 1)`, and `timing_met=true` with WNS and WHS both nonnegative.",
+  "artifacts": {}
+}

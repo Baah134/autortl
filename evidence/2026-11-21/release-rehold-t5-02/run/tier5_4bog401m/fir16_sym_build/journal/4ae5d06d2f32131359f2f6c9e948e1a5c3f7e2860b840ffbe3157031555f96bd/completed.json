@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `biased_accumulator`, `rounded`, and the slot-5 signed comparisons with a signed 17-bit quotient from `accumulator[27:11]`, a round-up bit from `accumulator[10]`, and a 16-bit conditional increment of the quotient\u2019s low bits. Decode positive saturation when the quotient exceeds 32767 or equals 32767 with round-up set, and decode negative saturation when the quotient is below \u221232768, since rounding \u221232769 up also yields the negative rail. Keep the seed\u2019s `lower_sum`, `upper_sum`, and slot-4 accumulator logic so the rounding bias stays out of the DSP sum that failed setup in iteration 1. Keep the top interface and `// @latency 5`, the registered slot-5 result and its update enable, all five elastic slots, accepted-sample history and synchronous reset priority, with invalid output payload unspecified.",
+  "artifacts": {}
+}

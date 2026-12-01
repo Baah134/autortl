@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n\n## Contract check\n\n- Interface and module boundary: PASS \u2014 `pwm` retains the exact port names, directions, widths, and signedness. Neither source declares parameters or companion modules.\n- Reset and registered output: PASS \u2014 Active-high synchronous reset takes priority and clears both the phase state and output. On every other rising edge, the output register captures the comparison using the pre-edge phase and sampled duty.\n- Cycle behavior and arithmetic: PASS \u2014 After reset, the accumulator\u2019s low eight bits follow the frozen counter\u2019s 0\u2013255 sequence on every clock. The lookup table passes the lower-pair result on equality and selects the more significant pair\u2019s result on inequality, preserving the unsigned comparison across all eight duty bits.\n- Declared latency: PASS \u2014 Authoritative metadata marks numeric top latency unknown, so no annotation is required.\n- RTL conventions: PASS \u2014 Signals have single drivers, sequential state uses nonblocking assignments, and the source contains no synthesis initial block.\n- Fixed implementation flow: PASS \u2014 The retained scripts preserve `chip_top`, device `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays, and the required diagnostic promotions.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. The frozen testbench produced the standalone `TEST PASSED` verdict, the required tool exits were verified, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity and timing: PASS \u2014 Retained routed evidence supports `timing_met=true`, setup WNS of +0.414 ns, and hold WHS of +0.273 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The `(LUTs, FFs)` tuple improves from `(7, 1)` to `(4, 1)`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the frozen PWM\u2019s reset and per-cycle registered output while using three fewer LUTs than the timing-feasible previous best. Setup and hold both close under the fixed constraints, and all deterministic gates pass.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

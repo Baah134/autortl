@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "Replace `d[0]` and the inferred `d[0] * COEFFICIENT + next_tap` registers with eight DSP48E1s that multiply the current signed `x_in` by each independent signed coefficient, using `AREG=0`, `BREG=0`, `MREG=1`, and `PREG=1` to capture the product on the original sample edge and accumulate it on the following edge. Feed each lower tap from the next tap\u2019s registered `PCOUT` through `PCIN`, use zero at tap 7, synchronously clear both register banks with active-high `rst` priority, and drive `y_out` from tap 0\u2019s low 32 registered bits. Confirm from retained iteration 3 evidence that this changes the DSP register configuration before repeating an equivalent trial, and preserve the exact interface, parameter defaults, `// @latency 1`, one sample per `clk`, and modulo-\\(2^{32}\\) arithmetic for every signed coefficient override. Check the result cycle by cycle against an independent direct-form reference using asymmetric overrides, signed extrema, overflow, and reset during a populated stream, and retain qualified mutant results and failing cases.",
+  "artifacts": {}
+}

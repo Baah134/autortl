@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace `reg_offset`, `regs_flat[reg_offset +: 32]`, and the outer `araddr[5]` data-zeroing mux with eight shared word selects decoded from `araddr[5:2]` and a bitwise OR of the selected fixed 32-bit slices. For each output bit, group up to three select-and-data terms per LUT6 before the final OR, omitting constant-zero terms and using the ID select directly for constant-one bits. Feed the result into the existing `rdata_reg` on the same AR acceptance edge, preserving pre-edge bank sampling, zero data with SLVERR for out-of-range reads, ignored low address bits, synchronous reset priority, and payload hold through stalls and after transfer. Keep the seed\u2019s fabric counter and write logic, and use the frozen top-level checker to verify every read index, out-of-range and unaligned accesses, coincident reads and writes, and reset and backpressure behavior.",
+  "artifacts": {}
+}

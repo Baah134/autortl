@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `debouncer_top`, replace the seed\u2019s `count_next` equations with a `CARRY4` configured to add one to the three-bit count, using its low three sum outputs as the inputs to three always-enabled `FDRE`s and clearing them synchronously when `rst` is high or `noisy` equals `clean`. Replace `clean_next` with a fourth `FDRE` that takes `noisy` on its data input, uses the carry out of the third bit as its enable, and gives synchronous `rst` priority, so a matching sample at count seven merely reloads the current value. Keep the exact interface and `// @latency 0`, and check all 64 combinations of count, `clean`, `noisy`, and `rst` against the typed transition rules, including both update directions and the eighth and ninth pre-edge observations. Use the frozen testbench and fixed flow, and promote only if all deterministic gates pass, verified logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE`, and retained routed reports confirm fewer than 2 LUTs with `timing_met=true` and nonnegative WNS and WHS.",
+  "artifacts": {}
+}

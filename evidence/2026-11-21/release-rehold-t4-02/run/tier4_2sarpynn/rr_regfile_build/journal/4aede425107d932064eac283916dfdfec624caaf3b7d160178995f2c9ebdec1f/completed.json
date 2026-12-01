@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `regfile8x8`, replace the reset-cleared `mem[0:7]` array and its reset loop with an 8\u00d78 distributed RAM that uses a synchronous write port and an independently addressed asynchronous read feeding the existing `rd_data_reg`. Represent each logical word with RAM payload plus a validity bit: synchronously clear all eight validity bits and `rd_data_reg` on `rst`, block the pending write on that edge, and otherwise set only the written word\u2019s validity bit when the arbiter\u2019s registered `wr_en` is asserted. At each non-reset rising edge, capture the addressed pre-edge payload when its pre-edge validity bit is set, and zero otherwise, so both first writes and overwrites return the old logical value on a same-edge collision. Preserve the arbiter\u2019s registered grant and write stage, the top interface, and one write per cycle, and use the frozen checker to exercise all addresses and payload bits, idle traffic, reset with a pending write, read-first collisions, and between-edge reset pulses.",
+  "artifacts": {}
+}

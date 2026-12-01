@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_5:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 5\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `fir16_sym` last and preserves its ports, widths, signedness, and parameter list.\n- Top latency annotation: PASS \u2014 `// @latency 5` matches the authoritative top declaration.\n- Observable cycle behavior: PASS \u2014 The candidate preserves the five elastic slots, minimum transfer age of five cycles, one-sample-per-cycle throughput, registered output, stall hold, and synchronous reset priority.\n- FIR arithmetic: PASS \u2014 The coefficient and accumulation stages are unchanged. Incrementing bits `[27:10]` before slicing implements round-half-up scaling, and the upper-bit checks select the correct saturation rails.\n- Fixed verification flow: PASS \u2014 The candidate uses the frozen testbench, required Vivado tools, `xc7a35tcpg236-1`, and the fixed out-of-context `clk` constraint.\n- Tool exits and verification verdicts: PASS \u2014 The process-exit gate passed, the independent integration simulation emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest and authoritative structured metrics establish 19 LUTs and 301 FFs.\n- Setup and hold closure: PASS \u2014 `timing_met=true` with setup WNS of +0.308 ns and hold WHS of +0.034 ns.\n- Strict objective improvement: FAIL \u2014 Both timing-feasible designs use 19 LUTs and 301 FFs. The objective tuple ties, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 5 passes the verification and timing gates but ties the timing-feasible incumbent on both counts in the `minimize_luts` objective. Setup WNS improves from +0.256 ns to +0.308 ns, which does not break the LUT and FF tie.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

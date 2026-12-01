@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves port names, directions, widths, and signedness, as well as the order, signed 16-bit types, and defaults of `C0` through `C7`.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top latency.\n- Cycle behavior and arithmetic: PASS \u2014 The registered tap recurrence preserves each coefficient\u2019s sample age, one-cycle first-tap latency, one sample per clock, and signed accumulation modulo 2\u00b3\u00b2. `y_out` is driven directly by the first tap register.\n- Reset behavior: PASS \u2014 Active-high synchronous reset takes priority on the rising edge of `clk`, clears the input and tap state, and drives the registered output to zero.\n- Fixed implementation flow: PASS \u2014 The retained script and XDC preserve the device, out-of-context mode, `clk` period, clock source constraint, and diagnostic severity policy.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. Compile, elaboration, simulation, and Vivado process exits were verified. The frozen testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports and authoritative structured metrics are consistent. The zero slice LUT and FF counts are consistent with the reported DSP implementation.\n- Timing closure: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +4.725 ns and hold WHS of +0.479 ns.\n- Improvement over previous best: PASS \u2014 The previous best was timing-infeasible at \u22121.994 ns WNS and +0.111 ns WHS. The candidate closes setup and hold, confirming the recorded `timing_recovery`.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the frozen FIR\u2019s interface, signed arithmetic, reset, and registered cycle behavior. The verification and routed timing gates pass at the fixed clock period, establishing timing recovery over the previous best. DSP usage increased from 2 to 8, which is permitted for timing recovery.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

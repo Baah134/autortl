@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `sync_fifo` retains its fixed unsigned ports and unconditional live `sync_fifo_core` instance. The core retains symbolic payload widths and its parameter defaults.\n- FIFO behavior: PASS \u2014 The occupancy thresholds and slot updates preserve capacity, full-width FIFO order, stall stability, and simultaneous push and pop across the supported parameter range.\n- Reset: PASS \u2014 Active-high reset clears occupancy on the rising edge, overrides transfers, and leaves only unspecified invalid payloads in storage.\n- Latency and registered outputs: PASS \u2014 The top declares `// @latency 1`. The registered head and validity preserve a minimum transfer age of one cycle without empty bypass.\n- Frozen testbench and tool exits: PASS \u2014 The authoritative ladder and matching receipts establish successful compilation, elaboration, and simulation. The frozen independent testbench emitted the standalone `TEST PASSED` verdict.\n- Implementation and metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. Retained routed reports support the metrics under the fixed `xc7a35tcpg236-1` chip-top flow, 10 ns `clk`, and zero I/O delays.\n- Setup and hold: PASS \u2014 Candidate `timing_met=true`, WNS is +0.308 ns, and WHS is +0.122 ns. The source comment describing timing as unverified predates the retained candidate results.\n- Improvement: PASS \u2014 The recorded `timing_recovery` is supported by the previous best\u2019s \u22120.127 ns WNS and +0.148 ns WHS and the candidate\u2019s verified closure.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 preserves the specified FIFO behavior and clears every mandatory gate. It qualifies for promotion as `timing_recovery` because it closes both setup and hold under the fixed constraints while the previous best fails setup.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

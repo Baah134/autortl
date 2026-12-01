@@ -1,0 +1,79 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Thu Nov 26 00:28:40 2026
+| Host         : Baah running 64-bit major release  (build 9200)
+| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-02/tier1_6fxx4tpg/pwm/iter_005/cand_standard/timing_reg2reg.rpt
+| Design       : pwm
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             5.598ns  (required time - arrival time)
+  Source:                 accumulator_reg/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            compare_result_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        4.335ns  (logic 0.930ns (21.455%)  route 3.405ns (78.545%))
+  Logic Levels:           4  (LUT4=1 LUT5=3)
+  Clock Path Skew:        -0.061ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.283ns = ( 14.283 - 10.000 ) 
+    Source Clock Delay      (SCD):    4.665ns
+    Clock Pessimism Removal (CPR):    0.322ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+    M18                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    M18                  IBUF (Prop_ibuf_I_O)         0.938     0.938 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     2.910    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.006 r  clk_IBUF_BUFG_inst/O
+                         net (fo=2, routed)           1.660     4.665    clk_IBUF_BUFG
+    DSP48_X0Y0           DSP48E1                                      r  accumulator_reg/CLK
+  -------------------------------------------------------------------    -------------------
+    DSP48_X0Y0           DSP48E1 (Prop_dsp48e1_CLK_P[0])
+                                                      0.434     5.099 f  accumulator_reg/P[0]
+                         net (fo=1, routed)           1.183     6.283    compare_group[0].table_index[3]
+    SLICE_X0Y0           LUT4 (Prop_lut4_I1_O)        0.124     6.407 r  compare_result[0]_i_4/O
+                         net (fo=1, routed)           0.677     7.084    compare_group[1].table_index__0[0]
+    SLICE_X0Y1           LUT5 (Prop_lut5_I1_O)        0.124     7.208 r  compare_result[0]_i_3/O
+                         net (fo=1, routed)           0.797     8.005    compare_group[2].table_index__0[0]
+    SLICE_X0Y4           LUT5 (Prop_lut5_I1_O)        0.124     8.129 r  compare_result[0]_i_2/O
+                         net (fo=1, routed)           0.747     8.876    compare_group[3].table_index__0[0]
+    SLICE_X0Y6           LUT5 (Prop_lut5_I1_O)        0.124     9.000 r  compare_result[0]_i_1/O
+                         net (fo=1, routed)           0.000     9.000    less_4
+    SLICE_X0Y6           FDRE                                         r  compare_result_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+    M18                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    M18                  IBUF (Prop_ibuf_I_O)         0.805    10.805 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    12.673    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    12.764 r  clk_IBUF_BUFG_inst/O
+                         net (fo=2, routed)           1.519    14.283    clk_IBUF_BUFG
+    SLICE_X0Y6           FDRE                                         r  compare_result_reg[0]/C
+                         clock pessimism              0.322    14.605    
+                         clock uncertainty           -0.035    14.570    
+    SLICE_X0Y6           FDRE (Setup_fdre_C_D)        0.029    14.599    compare_result_reg[0]
+  -------------------------------------------------------------------
+                         required time                         14.599    
+                         arrival time                          -9.000    
+  -------------------------------------------------------------------
+                         slack                                  5.598    
+
+
+
+

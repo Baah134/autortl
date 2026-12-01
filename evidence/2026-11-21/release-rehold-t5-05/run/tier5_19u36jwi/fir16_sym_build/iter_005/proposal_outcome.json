@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_005\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "02a048ce9f3e6728",
+      "final_source_sha256": "4c3cb717af00eb6170ad9a864b78c2fb5756ee07be44730ff20e637e4ac5dab8",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_005\\cand_standard\\synth.tcl",
+        "sha256": "e1ead1ef87aa27c2e983526a9fb75f0009f8c191c2d724b65fadbb80fbc1233b"
+      },
+      "generated_code_hash": "02a048ce9f3e6728",
+      "generated_source_sha256": "4c3cb717af00eb6170ad9a864b78c2fb5756ee07be44730ff20e637e4ac5dab8",
+      "instruction": "In `fir16_sym_core`, replace `low_sum`, `high_sum` and the slot-4 `accumulator` update with a two-DSP48E1 ALU cascade: sum `partial_sum[0]` and `[1]` through A:B and C in the first DSP with PREG bypassed, then add its PCOUT through PCIN to `partial_sum[2]` and `[3]` on A:B and C in the second DSP with PREG enabled. Sign-extend each partial sum to 48 bits, retain the 1024 bias in `partial_sum[0]`, and use final P bits 27 through 11 for the existing slot-5 saturation logic. Clock the final PREG on `clk` with the seed\u2019s `!rst && ready4 && valid[2]` enable and bypass operand and control registers ",
+      "iteration": 5,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 10,
+        "dynamic_power_w": 0.019,
+        "ff_used": 273,
+        "lut_used": 17,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.088,
+        "whs_ns": 0.104,
+        "wns_ns": 0.122
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_005\\cand_standard\\fir16_sym.v",
+        "sha256": "ecab9962e8f63447db0637282d6cd54c635575a7edb2fbdfcdaa480d34d19c74"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `fir16_sym_core`, replace `low_sum`, `high_sum` and the slot-4 `accumulator` update with a two-DSP48E1 ALU cascade: sum `partial_sum[0]` and `[1]` through A:B and C in the first DSP with PREG bypassed, then add its PCOUT through PCIN to `partial_sum[2]` and `[3]` on A:B and C in the second DSP with PREG enabled. Sign-extend each partial sum to 48 bits, retain the 1024 bias in `partial_sum[0]`, and use final P bits 27 through 11 for the existing slot-5 saturation logic. Clock the final PREG on `clk` with the seed\u2019s `!rst && ready4 && valid[2]` enable and bypass operand and control registers ",
+  "is_best": true,
+  "iteration": 5,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "4c3cb717af00eb6170ad9a864b78c2fb5756ee07be44730ff20e637e4ac5dab8"
+}

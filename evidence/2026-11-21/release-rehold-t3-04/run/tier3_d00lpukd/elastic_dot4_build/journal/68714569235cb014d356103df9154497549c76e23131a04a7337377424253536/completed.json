@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The self-contained unit defines `elastic_dot4` last and preserves the required port names, directions, widths, signedness, and parameter-free interface.\n- Top latency annotation: PASS \u2014 `// @latency 2` matches the authoritative declaration.\n- Arithmetic and registered outputs: PASS \u2014 The DSP mapping attributes preserve the unsigned 16-bit products, 17-bit pair sums, and registered 18-bit result.\n- Elastic cycle behavior: PASS \u2014 The two slots preserve exact readiness and validity, a minimum transfer age of two cycles, stall stability, and simultaneous retirement, advance, and replacement.\n- Reset: PASS \u2014 Active-high synchronous `rst` clears both valid slots with priority over transfers. Off-edge pulses leave state unchanged.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench and the fixed chip-top flow on `xc7a35tcpg236-1` with a 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Tool exits and synthesis completion: PASS \u2014 The process exit gate passed for all required tools, and the Vivado log contains `SYNTH_COMPLETE`.\n- Independent reference simulation: PASS \u2014 The authoritative ladder passed, and the integration simulation emitted the standalone `TEST PASSED` verdict.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the routed evidence, and the routed utilization excerpt agrees with the structured counts of 52 LUTs and 54 FFs.\n- Timing closure: PASS \u2014 The candidate reports `timing_met=true`, with routed setup WNS of +0.165 ns and hold WHS of +0.208 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and `(52 LUTs, 54 FFs)` is strictly better than `(328 LUTs, 54 FFs)` under `minimize_luts`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate passes all mandatory gates and preserves the two-stage elastic behavior. Mapping the multipliers to four DSPs saves 276 routed LUTs at the same FF count while meeting setup and hold timing under the fixed constraints.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

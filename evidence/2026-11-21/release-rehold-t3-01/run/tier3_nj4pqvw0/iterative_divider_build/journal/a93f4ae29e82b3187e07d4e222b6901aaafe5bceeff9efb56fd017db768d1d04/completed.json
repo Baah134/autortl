@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The top preserves its unsigned ports and unparameterized interface. The required `iterative_divider_core` remains defined and directly drives the top outputs.\n- Top latency annotation: PASS \u2014 The top declares `// @latency 9`, matching the authoritative value.\n- Parameterized arithmetic and iteration: PASS \u2014 For `WIDTH` 1 through 16, the counter represents the full iteration count and the datapath performs one restoring step per compute edge. The divide-by-zero path yields an all-ones quotient and the captured dividend as remainder.\n- Cycle behavior and registered outputs: PASS \u2014 Results become valid after exactly `WIDTH` compute edges, with earliest transfer at age `WIDTH+1`. The registered result holds under backpressure and a new request cannot be accepted on the retirement edge.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset overrides computation and transfers. The RTL uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The candidate retains the frozen testbench and tools, the `xc7a35tcpg236-1` device, the 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Compilation, elaboration, and simulation: PASS \u2014 Required tool exits are verified as zero, and the frozen integration testbench reports standalone `TEST PASSED`.\n- Synthesis and metric integrity: PASS \u2014 Vivado exited successfully with standalone `SYNTH_COMPLETE`, and the retained routed report evidence supports the structured metrics.\n- Setup and hold: PASS \u2014 `timing_met=true`, with routed WNS of +0.450 ns and WHS of +0.110 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(30 LUTs, 38 FFs)` is worse than the previous best\u2019s `(24 LUTs, 37 FFs)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold at 10 ns. The previous best also closes timing, so promotion requires a strict improvement in the LUT-first objective. The candidate uses six more LUTs and one more FF, which fails that requirement.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

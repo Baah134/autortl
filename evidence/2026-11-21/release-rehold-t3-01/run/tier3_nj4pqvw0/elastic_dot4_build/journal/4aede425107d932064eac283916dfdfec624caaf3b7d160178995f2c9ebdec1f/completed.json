@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `elastic_dot4_core`, replace `product0` through `product3` and the additions feeding `partial01` and `partial23` with two DSP48E1 cascades, one per operand pair, zero-extending each unsigned 8-bit operand at the multiplier inputs. For each pair, forward the first unregistered product over `PCOUT` to `PCIN`, add it to the second unregistered product, and use only the second DSP\u2019s P register as the existing stage-1 payload register, enabled by `!rst && in_ready && in_valid`, with all 17 pair-sum bits retained. Keep the 18-bit stage-2 adder and registered result, the existing valid and ready logic, synchronous reset priority on `clk`, and the top interface and `// @latency 2` annotation, preserving two-slot capacity, full-rate simultaneous retire/advance/replace, stall stability, and minimum transfer age of two edges. Use the frozen independent scoreboard to check unsigned high bits and carries through 260100, exact availability, stalls, and edge-sampled reset including off-edge pulses, while leaving invalid `out_data` unspecified.",
+  "artifacts": {}
+}

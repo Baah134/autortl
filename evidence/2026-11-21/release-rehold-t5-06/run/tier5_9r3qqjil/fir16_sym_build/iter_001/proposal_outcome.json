@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-06\\tier5_9r3qqjil\\fir16_sym_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "dfa8e9fb72b79eaf",
+      "final_source_sha256": "fc654a3d9be64a5d9f62168e5db6a416a7d59538fea74011271e5f82ac19f656",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-06\\tier5_9r3qqjil\\fir16_sym_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "06d0b30ef1f594004efa30ee8d2842e33082b30f3dae9ac8c35960b931790bbb"
+      },
+      "generated_code_hash": "dfa8e9fb72b79eaf",
+      "generated_source_sha256": "fc654a3d9be64a5d9f62168e5db6a416a7d59538fea74011271e5f82ac19f656",
+      "instruction": "In `fir16_sym_core`, replace the slot-5 comparisons on `rounded` and the three-way assignment to `result` with a bitwise clamp derived from the existing signed 28-bit `biased_acc`. Use bit 27 as the result sign and detect overflow when bits 27 and 26 differ, since the arithmetic shift by 11 leaves a signed 17-bit value. For each of the lower 15 result bits, select the corresponding bit from `biased_acc[25:11]` when it fits and the inverse of bit 27 on overflow, so each selection can fit in one LUT. Keep the existing `result` register and its reset override and update enable, preserve accepted-",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 10,
+        "dynamic_power_w": 0.019,
+        "ff_used": 245,
+        "lut_used": 17,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.087,
+        "whs_ns": 0.17,
+        "wns_ns": 0.24
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-06\\tier5_9r3qqjil\\fir16_sym_build\\iter_001\\cand_standard\\fir16_sym.v",
+        "sha256": "5eeb0cd4a42e809b3a575a381af32dfc5248f2b69123ebcc31d89263ad32c2f4"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `fir16_sym_core`, replace the slot-5 comparisons on `rounded` and the three-way assignment to `result` with a bitwise clamp derived from the existing signed 28-bit `biased_acc`. Use bit 27 as the result sign and detect overflow when bits 27 and 26 differ, since the arithmetic shift by 11 leaves a signed 17-bit value. For each of the lower 15 result bits, select the corresponding bit from `biased_acc[25:11]` when it fits and the inverse of bit 27 on overflow, so each selection can fit in one LUT. Keep the existing `result` register and its reset override and update enable, preserve accepted-",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "fc654a3d9be64a5d9f62168e5db6a416a7d59538fea74011271e5f82ac19f656"
+}

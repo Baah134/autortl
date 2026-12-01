@@ -1,0 +1,5 @@
+{
+  "stage": "module_elastic_dot4_core:model:generator.golden_model:0",
+  "result": "def init():\n    return dict()\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        return init(), {\"out_data\": 0}\n\n    product0 = (inputs.get(\"a0\", 0) & 255) * (inputs.get(\"b0\", 0) & 255)\n    product1 = (inputs.get(\"a1\", 0) & 255) * (inputs.get(\"b1\", 0) & 255)\n    product2 = (inputs.get(\"a2\", 0) & 255) * (inputs.get(\"b2\", 0) & 255)\n    product3 = (inputs.get(\"a3\", 0) & 255) * (inputs.get(\"b3\", 0) & 255)\n    out_data = (product0 + product1 + product2 + product3) & 0x3FFFF\n    return state, {\"out_data\": out_data}",
+  "artifacts": {}
+}

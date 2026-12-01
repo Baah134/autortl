@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete RTL unit defines the child before `fir16_sym` and preserves all top ports, widths, signedness, and the parameter-free interface.\n- Declared latency: PASS \u2014 The top\u2019s `// @latency 5` matches the authoritative declaration.\n- Cycle behavior and handshakes: PASS \u2014 The five elastic slots preserve the minimum transfer age of five cycles, one-sample-per-cycle throughput, bubble collapse, and registered output stability under backpressure.\n- Reset and history: PASS \u2014 Synchronous active-high reset overrides acceptance and clears slot validity and sample history. History advances only on accepted inputs.\n- FIR arithmetic: PASS \u2014 The candidate adds the rounding bias exactly once within the existing signed widths. The accumulator\u2019s two high bits correctly detect both saturation limits, and the output slice implements the required scaling for in-range values.\n- RTL coding rules: PASS \u2014 The source uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed verification and implementation flow: PASS \u2014 The retained evidence records the supplied integration testbench, fixed Vivado flow, `xc7a35tcpg236-1`, and the same 6.667 ns `clk` constraint and clock source.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived, the process exit gate passed, and the retained logs contain the standalone `TEST PASSED` verdict and `SYNTH_COMPLETE` marker.\n- Routed metric integrity: PASS \u2014 The candidate\u2019s retained routed reports support the structured timing and utilization metrics, including 17 LUTs and 269 FFs.\n- Timing feasibility: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.358 ns and hold WHS of +0.155 ns. The previous best is also timing-feasible.\n- Objective improvement: PASS \u2014 The routed `(LUTs, FFs)` pair improves from `(33, 301)` to `(17, 269)`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the specified FIR arithmetic and five-slot stream behavior, passes the authoritative verification ladder, and meets routed setup and hold timing under the fixed constraints. It uses 16 fewer LUTs than the timing-feasible previous best, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

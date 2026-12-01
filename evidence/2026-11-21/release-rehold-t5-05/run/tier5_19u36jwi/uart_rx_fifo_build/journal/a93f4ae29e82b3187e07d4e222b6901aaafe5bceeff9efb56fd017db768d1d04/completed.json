@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The single source unit preserves the `uart_rx_fifo` interface and keeps all three required child modules live under the top.\n- Top latency annotation: PASS \u2014 Authoritative top latency is unknown, so the unannotated top complies.\n- UART behavior: PASS \u2014 Phase sizing and wrap preserve the vote and decision edges for `OVERSAMPLE_DIV` 1 through 64, including false starts and framing errors.\n- FIFO behavior and transfer age: PASS \u2014 The head register preserves first-word visibility, byte order, backpressure behavior, full simultaneous pop and push, and zero data when empty for `ADDR_BITS` 1 through 4.\n- Reset and event counters: PASS \u2014 Synchronous active-high reset retains priority, and the registered event pulses and saturating counters retain their cycle behavior.\n- Fixed implementation flow: PASS \u2014 The retained flow uses `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays, and the prescribed severity promotions.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. The frozen independent checker emitted standalone `TEST PASSED`, all required tool exits were verified, and the synthesis log contains `SYNTH_COMPLETE`.\n- Metric integrity: PASS \u2014 The retained routed reports support the structured metrics, including 52 routed LUTs.\n- Timing closure: PASS \u2014 The candidate records `timing_met=true`, with setup WNS of +0.105 ns and hold WHS of +0.095 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing, and `(52 LUTs, 58 FFs)` strictly improves on `(55 LUTs, 58 FFs)`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 3 preserves the required observable behavior, passes the deterministic gates, and meets routed setup and hold timing. It uses three fewer LUTs than the timing-feasible previous best with the same FF count, satisfying `minimize_luts`.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

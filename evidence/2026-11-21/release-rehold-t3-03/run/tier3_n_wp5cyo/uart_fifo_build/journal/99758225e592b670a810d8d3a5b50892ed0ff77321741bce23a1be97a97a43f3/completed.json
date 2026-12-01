@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_5:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 5\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit preserves `uart_fifo` and its ports. The unconditional `uart_tx` instance drives the top-level `tx` output.\n- Top latency annotation: PASS \u2014 Authoritative top latency is unknown, so no numeric annotation is required.\n- FIFO behavior: PASS \u2014 The registered ready flag tracks whether post-edge occupancy is below depth. The FIFO preserves byte order, simultaneous transfers, the one-edge minimum age before dequeue, and rejection of a push on a full dequeue edge.\n- UART behavior: PASS \u2014 The timer preserves bit duration for every supported `CLKS_PER_BIT` from 2 through 255. The shift register emits the sampled byte LSB-first and supplies the high stop bit. Ready asserts on the final stop-bit cycle, and `tx` remains registered.\n- Reset and RTL rules: PASS \u2014 Active-high synchronous reset takes priority over transfers and frame progress. State uses nonblocking assignments with a single driver per elaborated signal.\n- Fixed flow and constraints: PASS \u2014 The retained flow uses `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays, and the required severity promotions. Compilation includes the frozen testbench.\n- Tool completion and independent simulation: PASS \u2014 The process-exit gate passed, Vivado emitted `SYNTH_COMPLETE`, and the frozen integration checker emitted the standalone `TEST PASSED` verdict.\n- Routed metric integrity: PASS \u2014 The retained report manifest supports the structured metrics, and the routed utilization excerpt confirms 33 LUTs.\n- Setup and hold timing: PASS \u2014 `timing_met=true` agrees with setup WNS of +0.484 ns and hold WHS of +0.058 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The candidate improves `(LUTs, FFs)` from `(34, 29)` to `(33, 29)`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 5 passes the mandatory gates and uses one fewer LUT than the timing-feasible previous best, with the same FF count. The source comments describing the metrics as unmeasured are stale. The retained routed evidence establishes the improvement.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

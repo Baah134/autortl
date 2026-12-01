@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the `positive_saturation`, `negative_saturation` and `saturated_low` logic with seven LUT6_2 instances for `saturated_low[13:0]` and one single-output LUT for bit 14. For each pair, use `rounded[16:15]` and the two payload bits as shared inputs, tie I5 high to select the independent O6 truth-table half, and program each output to pass its payload bit when the high bits agree, drive one for `01`, and drive zero for `10`. Keep the signed slot-5 addition of 1024, the arithmetic shift, and `rounded[16]` as the registered result sign, and check both saturation transitions and positive and negative rounding ties against the direct-form reference. Preserve the existing register enables, five-slot ready/valid and stall behavior, accepted-sample history, synchronous reset priority, top interface, and top `// @latency 5` annotation.",
+  "artifacts": {}
+}
