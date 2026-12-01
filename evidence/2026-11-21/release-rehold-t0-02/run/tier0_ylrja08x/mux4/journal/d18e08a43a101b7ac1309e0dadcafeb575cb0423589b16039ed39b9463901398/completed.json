@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\nmodule mux4 (\n    input  wire       clk,\n    input  wire       rst,\n    input  wire [7:0] a, b, c, d,\n    input  wire [1:0] sel,\n    output wire [7:0] y\n);\n    reg [2:0] replace_stage;\n    reg [7:0] y_reg;\n    wire [7:0] stage_a;\n    wire [7:0] stage_b;\n    wire [7:0] stage_c;\n\n    always @(*) begin\n        replace_stage = 3'b000;\n        case (sel)\n            2'd0: replace_stage = 3'b001;\n            2'd1: replace_stage = 3'b010;\n            2'd2: replace_stage = 3'b100;\n            default: replace_stage = 3'b000;\n        endcase\n    end\n\n    // Model the three carry mux stages in behavioral RTL.\n    // Device mapping and candidate acceptance are unverified.\n    assign stage_a = replace_stage[0] ? a : d;\n    assign stage_b = replace_stage[1] ? b : stage_a;\n    assign stage_c = replace_stage[2] ? c : stage_b;\n\n    always @(posedge clk) begin\n        if (rst)\n            y_reg <= 8'd0;\n        else\n            y_reg <= stage_c;\n    end\n\n    assign y = y_reg;\nendmodule",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n## Contract check\n\n- Interface and edit scope: PASS \u2014 `debouncer_top` preserves the exact ports, widths, signedness, and clock. The equivalent logic is inlined within the editable top, and the frozen child remains a separate companion.\n- Reset and cycle behavior: PASS \u2014 Synchronous active-high reset clears both registers with priority. A matching sample clears the counter and preserves `clean`, including when it reloads the same value at count seven. The eighth consecutive mismatch updates the registered output and wraps the counter to zero.\n- Declared latency: PASS \u2014 The top declares `// @latency 0` as required. The eighth pre-edge sample sees the old output, and the ninth sees the updated output.\n- RTL and resource constraints: PASS \u2014 The RTL uses single drivers and nonblocking sequential assignments, with no synthesis initialization. The routed design uses four FFs, zero DSPs, and zero BRAM.\n- Fixed flow and testbench: PASS \u2014 The retained run uses the frozen testbench, specified Vivado tools, `xc7a35tcpg236-1`, a 10 ns `clk`, and zero chip-top I/O delays.\n- Verification and tool receipts: PASS \u2014 The authoritative five-rung ladder is ALIVE. All required tools have verified zero exits, simulation emits standalone `TEST PASSED`, and Vivado emits `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The structured candidate metrics come from the retained reports, with routed timing and utilization taking precedence.\n- Setup and hold: PASS \u2014 `timing_met=true`, with routed WNS of +0.568 ns and WHS of +0.052 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(3 LUTs, 4 FFs)` is worse than the previous best\u2019s `(2 LUTs, 4 FFs)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes the behavioral and timing gates, but promotion requires a strict lexicographic improvement over the timing-feasible incumbent. Iteration 4 uses one more LUT with the same FF count, so the previous best remains in place.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

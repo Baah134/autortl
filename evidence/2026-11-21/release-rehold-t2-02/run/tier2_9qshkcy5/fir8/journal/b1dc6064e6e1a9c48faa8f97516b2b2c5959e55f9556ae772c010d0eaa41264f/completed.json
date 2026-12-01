@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `default_coefficients`, replace only the final `exact_sum` addition of `sum_row` and `carry` with three blocks covering bits 7\u20130, 15\u20138, and 22\u201316, each with a local sum mapped to CARRY4. Compute each lower block\u2019s generate from its carry-out with carry-in zero and its propagate from the AND of its bitwise XOR propagates, then compute the upper block\u2019s carry-in directly from both lower blocks\u2019 generate and propagate signals. Preserve the signed 23-bit result and its 32-bit sign extension, the override branch\u2019s full-width signed products and modulo-\\(2^{32}\\) reduction, the interface and parameter defaults, and `// @latency 1` with one sample per non-reset edge, a registered result from pre-edge history, and priority synchronous reset of history and output. Use the independent reference checks to cover signed extrema, mixed-sign samples that exercise both carry boundaries, reset during a populated history, and coefficient overrides that exercise 32-bit wraparound, and retain any failing cases.",
+  "artifacts": {}
+}

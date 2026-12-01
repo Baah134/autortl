@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and static checks: PASS \u2014 The standard ladder passed all five rungs. `pwm` retains the frozen port names, directions, widths, and signedness, and has no parameters.\n- Reset and initialization: PASS \u2014 The active-high synchronous reset retains priority and clears both the phase state and the output register.\n- Observable cycle and arithmetic behavior: PASS \u2014 After reset, the frozen counter stays within 0\u2013255, so the 8-bit phase wraps on the same edge. Bit 47 of the zero-extended subtraction is set exactly when the pre-edge phase is below `duty`. The result is registered on the same `clk` edge and drives `pwm_out` from that register.\n- Declared latency: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- Fixed implementation flow: PASS \u2014 The retained flow uses `xc7a35tcpg236-1` in chip-top mode with a 10 ns `clk`, zero I/O delays, and the fixed tools and severity promotions.\n- Compilation, elaboration, and simulation: PASS \u2014 Verified tool exits were zero, and the frozen testbench produced the standalone `TEST PASSED` verdict under `xsim -runall`.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully, emitted `SYNTH_COMPLETE`, and the retained report manifest supports the routed metrics.\n- Setup and hold: PASS \u2014 `timing_met=true`, with routed WNS of +0.140 ns and WHS of +0.189 ns.\n- Optimization objective: PASS \u2014 Both designs are timing-feasible. The routed `(LUTs, FFs)` pair improved from `(7, 9)` to `(6, 8)`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the frozen PWM\u2019s reset and registered cycle behavior, passes the authoritative verification gates, and meets setup and hold timing under the fixed constraints. It reduces routed LUT usage from 7 to 6 against the timing-feasible previous best. The additional DSP is outside the specified objective.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

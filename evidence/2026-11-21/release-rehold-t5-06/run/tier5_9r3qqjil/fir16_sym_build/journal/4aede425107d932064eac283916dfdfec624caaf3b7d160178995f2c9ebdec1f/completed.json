@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-5 comparisons on `rounded` and the three-way assignment to `result` with a bitwise clamp derived from the existing signed 28-bit `biased_acc`. Use bit 27 as the result sign and detect overflow when bits 27 and 26 differ, since the arithmetic shift by 11 leaves a signed 17-bit value. For each of the lower 15 result bits, select the corresponding bit from `biased_acc[25:11]` when it fits and the inverse of bit 27 on overflow, so each selection can fit in one LUT. Keep the existing `result` register and its reset override and update enable, preserve accepted-sample history and all five slots and handshakes, and retain `// @latency 5` on `fir16_sym` with transfer age five in the absence of stalls.",
+  "artifacts": {}
+}

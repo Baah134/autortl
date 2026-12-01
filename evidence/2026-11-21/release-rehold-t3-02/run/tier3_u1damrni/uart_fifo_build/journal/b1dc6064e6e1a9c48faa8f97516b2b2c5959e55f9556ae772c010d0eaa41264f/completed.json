@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `byte_fifo`, specialize the `count + count_delta` update for `DEPTH=8`: retain the `enqueue ^ dequeue` enable, toggle bit 0 on each enabled update, and toggle each higher bit when all lower bits are ones for enqueue or all lower bits are zeros for dequeue. Use the pre-edge count for every toggle, retain synchronous reset priority, and keep the seed\u2019s width-sized shared adder for other positive depths, including depth one. Preserve the FIFO\u2019s LUTRAM, pointer wrap, empty-zero output, stalled-head stability, full-edge rejection, and earliest dequeue on the edge after an empty enqueue, along with the live `uart_tx` instance and its registered frame timing. Check the toggle equations against the legal occupancy transitions from 0 through 8, including `7\u21928`, `8\u21927`, simultaneous transfers, and reset with a pending transfer.",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `uart_rx_fifo` preserves its ports, widths, signedness and parameter interface. All three required children are defined in the same source unit and unconditionally instantiated with live paths to top outputs.\n- Top latency annotation: PASS \u2014 Authoritative top latency is unknown, so no numeric annotation is required.\n- UART cycle behavior and parameter range: PASS \u2014 The phase counter can represent every phase through `16D \u2212 1` for all supported divisors. The two-flop synchronizer, vote edges, stop-bit decision, registered outputs and rearm behavior are preserved.\n- FIFO ordering, handshakes and transfer age: PASS \u2014 The registered head exposes the first byte immediately after its write edge, holds the oldest byte under backpressure and clears to zero when empty. Full pop-and-push captures the old tail entry before replacing it, preserving order and capacity for all supported depths.\n- Reset, event counters and RTL rules: PASS \u2014 Active-high synchronous reset takes priority. The overflow and framing-error pulses reach the saturating counters on the specified edges. State updates use nonblocking assignments, with a single driver per signal and no synthesis initial blocks.\n- Deterministic verification: PASS \u2014 All five standard ladder rungs survived. Required tool exits were verified, the frozen independent checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Fixed flow and metric integrity: PASS \u2014 The retained evidence matches the fixed chip-top device, 10 ns `clk`, zero I/O delays and prescribed severity promotions. Routed metrics take precedence and report 57 LUTs and 59 FFs.\n- Setup and hold closure: PASS \u2014 The candidate reports `timing_met=true`, routed setup WNS of +0.538 ns and hold WHS of +0.051 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and the candidate improves the `(LUTs, FFs)` pair from `(67, 64)` to `(57, 59)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 satisfies the fixed behavioral and verification contract and closes setup and hold at the specified clock period. It uses 10 fewer LUTs and 5 fewer FFs than the timing-feasible previous best, meeting the `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

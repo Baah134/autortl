@@ -1,0 +1,13 @@
+# PLAN — iteration 5
+
+## Current state assessment
+
+Iteration 4 is the timing-feasible incumbent at 22 routed LUTs, 285 FFs, 11 DSP48E1s, and zero BRAM, with setup WNS of +0.365 ns and hold WHS of +0.163 ns. The supplied generation seed describes an inferred slot-5 DSP adder and output register, and its physical mapping is unverified. Under the fixed Vivado 2025.2 out-of-context flow on `xc7a35tcpg236-1` with a 6.667 ns `clk` constraint, promotion requires fewer than 22 routed LUTs or 22 LUTs with fewer than 285 FFs. Require the static, interface, and latency checks, successful `xvlog`, `xelab`, `xsim`, and Vivado exits, standalone `TEST PASSED` from the unchanged independent integration testbench, `SYNTH_COMPLETE`, valid receipts and retained routed metrics, `timing_met=true` with nonnegative setup and hold slack, and evaluator `ACCEPT` with zero failed criteria. The advisory TIMING-18 reflects the unconstrained data ports in this flow. Routed slack covers internal clocked paths.
+
+## Hypothesis
+
+Packing pairs of slot-5 clamp bits into `LUT6_2` primitives and wiring the clamped sign bit directly from the quotient sign can reduce routed LUTs below 22, with no additional DSP48E1s or BRAM expected and setup and hold subject to route verification.
+
+## Instruction for generator
+
+In `fir16_sym_core`, replace the ternary assignment to `clamped_quotient` with `clamped_quotient[15]` wired directly to `quotient[16]` and pack bits 0 through 13 into seven `LUT6_2` primitives, using the two corresponding quotient payload bits and the two quotient sign bits as the four shared truth-table inputs, with `I5` tied high for independent `O5` and `O6` functions. Implement bit 14 with the same truth table in one LUT, passing the original payload bit when `quotient[16:15]` is `00` or `11`, forcing one for `01`, and forcing zero for `10`; preserve the existing `round_carry` guard and the enabled slot-5 DSP adder and register. Preserve the signed FIR widths, accepted-sample history, reset priority, five elastic slots, and `// @latency 5` on the parameterless `fir16_sym` top, with payload unspecified when invalid. Review both clamp rails, the 32767 increment guard, −32769 rounding to the negative rail, and −1 rounding to zero, then verify the packed LUTs and registered DSP output in the retained implementation and use the frozen integration checker for ties, extrema, stalls, bubbles, and reset.

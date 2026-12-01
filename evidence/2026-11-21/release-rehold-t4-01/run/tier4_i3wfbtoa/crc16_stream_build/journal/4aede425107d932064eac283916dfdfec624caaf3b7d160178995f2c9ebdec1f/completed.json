@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `crc16_stream_core`, remove `frame_crc` and its reset and frame-end assignments, and feed the existing full-width, MSB-first `update_crc` from `0xFFFF` when registered `slot_last` is set and from `slot_crc` otherwise. Set `slot_last` on synchronous active-high reset while clearing `slot_valid`, capture `next_crc` and `in_last` on acceptance, and hold both payload registers through retire-only cycles so the next byte uses the correct frame state even after the slot empties. Preserve reset priority, combinational `in_ready = !out_valid || out_ready`, stalled valid payloads, simultaneous retire-and-replace, and the one-edge minimum transfer age, with invalid payloads left unspecified. Keep the exact `crc16_stream` interface and top `// @latency 1` annotation.",
+  "artifacts": {}
+}

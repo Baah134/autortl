@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "1b1a8904e2eeb1d6",
+      "final_source_sha256": "b1f206fde9ca57f670f78353dbe7b4e9064a958c2a9108742e4db6640c1b1a09",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "9eeb004f5e3129b90765c22242f91d0da110797a7fdedfa664ccf5e12981d0c2"
+      },
+      "generated_code_hash": "1b1a8904e2eeb1d6",
+      "generated_source_sha256": "b1f206fde9ca57f670f78353dbe7b4e9064a958c2a9108742e4db6640c1b1a09",
+      "instruction": "In `crc16_stream_core`, replace `frame_crc` and the loop-based `crc_update` with feedback from `slot_crc`, using retained `slot_last` to select the `0xFFFF` seed after frame end and setting `slot_last` on synchronous reset while clearing `slot_valid`. Let `x` be the input byte XOR the effective CRC high byte, let `t` be the 8-bit value `x XOR (x >> 4)`, and derive the 16-bit result as `(effective CRC low byte << 8) XOR (t << 12) XOR (t << 5) XOR t`, widening before the left shifts. Use explicit `LUT6_2` packing to distinguish this trial from iteration 2\u2019s factored equations, pairing `t` bits `",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.017,
+        "ff_used": 18,
+        "lut_used": 16,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.087,
+        "whs_ns": 0.021,
+        "wns_ns": 0.449
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_003\\cand_standard\\crc16_stream.v",
+        "sha256": "94949997615a2ce032c6051e7b330ff193c2604400411a6d7e2cd8a29edd0848"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `crc16_stream_core`, replace `frame_crc` and the loop-based `crc_update` with feedback from `slot_crc`, using retained `slot_last` to select the `0xFFFF` seed after frame end and setting `slot_last` on synchronous reset while clearing `slot_valid`. Let `x` be the input byte XOR the effective CRC high byte, let `t` be the 8-bit value `x XOR (x >> 4)`, and derive the 16-bit result as `(effective CRC low byte << 8) XOR (t << 12) XOR (t << 5) XOR t`, widening before the left shifts. Use explicit `LUT6_2` packing to distinguish this trial from iteration 2\u2019s factored equations, pairing `t` bits `",
+  "is_best": false,
+  "iteration": 3,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "b1f206fde9ca57f670f78353dbe7b4e9064a958c2a9108742e4db6640c1b1a09"
+}

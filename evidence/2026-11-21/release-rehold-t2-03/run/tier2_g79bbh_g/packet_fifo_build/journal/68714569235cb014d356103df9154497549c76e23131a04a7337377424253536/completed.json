@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Interface and compilation boundary: PASS \u2014 `packet_fifo` preserves the fixed port signature and unconditionally instantiates the testbench-visible `packet_fifo_core`, which drives the top outputs.\n- Parameterized FIFO behavior: PASS \u2014 The core preserves symbolic payload width, exact capacity, explicit pointer wrap and oldest-first delivery of data and packet markers across the supported parameter range.\n- Reset and handshakes: PASS \u2014 Synchronous active-high reset clears occupancy and overrides transfers. The ready path remains combinational, full simultaneous push and pop preserve occupancy, and a stalled valid tuple holds its value.\n- Latency and output behavior: PASS \u2014 The top declares `// @latency 1`. The registered head preserves the one-cycle minimum transfer age without empty bypass or added cycles.\n- RTL coding rules: PASS \u2014 The elaborated branches have a single driver per register, use nonblocking sequential assignments and contain no synthesis initialization blocks.\n- Compilation, elaboration and independent simulation: PASS \u2014 The required tools exited successfully, and the frozen integration testbench produced the standalone `TEST PASSED` verdict.\n- Implementation and metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The retained flow preserves the fixed device, 10 ns `clk`, zero I/O delays and severity promotions. The routed evidence supports the authoritative candidate metrics.\n- Timing progress: PASS \u2014 Setup WNS improved by 0.639 ns, from \u22121.028 ns to \u22120.389 ns. Hold WHS remains positive at 0.075 ns after a 0.014 ns decrease, within the tolerance reflected in the recorded `timing_progress` result.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate qualifies for promotion as recorded `timing_progress`. Both designs remain setup-infeasible, so the increase from 15 to 23 LUTs and from 6 to 13 FFs does not block promotion. Timing closure remains outstanding at \u22120.389 ns routed setup WNS.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

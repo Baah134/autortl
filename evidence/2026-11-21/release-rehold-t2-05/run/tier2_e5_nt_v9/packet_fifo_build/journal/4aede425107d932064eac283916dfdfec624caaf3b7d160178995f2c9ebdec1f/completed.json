@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the direct `entries[read_ptr]` output in `packet_fifo_core` with a `WIDTH+1`-bit head register that drives `out_data` and `out_last`, backed by a circular tail of `DEPTH-1` entries with explicit wrap at its last slot and no tail storage at `DEPTH=1`. On the accepting edge, load the input directly into the head when empty or when the sole tuple retires alongside a push, otherwise append accepted input to the tail, and on a pop with pre-edge occupancy greater than one promote the old tail front into the head even when a push also appends at full capacity. Hold the valid head through stalls, keep the exact occupancy-based ready and valid equations, and give synchronous active-high reset priority over transfers, leaving invalid payload unspecified and preserving full-width tuples, capacity, throughput, and minimum transfer age one across `WIDTH=1..16` and `DEPTH=1..8`. Keep the testbench-compatible core live under the unchanged top interface and retain the top\u2019s `// @latency 1` annotation.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In `fir16_sym_core`, retain the seed\u2019s signed rounding and overflow predicates, but replace `saturated_low` and the slot-5 `result` assignment with a DSP48E1 add using fifteen adjacent two-bit fields, each holding one rounded payload bit in its low position. Add a repeated field value of 0 for negative saturation, 1 for an in-range result, or 2 for positive saturation, and extract each field\u2019s high bit because every field sum is at most 3 and therefore cannot carry into its neighbor. Put `rounded[16]` in bit 30 with a zero addend at that position, use only the DSP\u2019s output register, and drive its enable with `!rst && ready5 && v4` so it replaces the existing slot-5 payload register on the same edge. Preserve the top interface and `// @latency 5`, the five elastic slots, synchronous reset priority and accepted-sample history, and check both saturation rails, signed rounding ties, full-rate traffic, and stalled-output hold with the frozen integration bench.",
+  "artifacts": {}
+}

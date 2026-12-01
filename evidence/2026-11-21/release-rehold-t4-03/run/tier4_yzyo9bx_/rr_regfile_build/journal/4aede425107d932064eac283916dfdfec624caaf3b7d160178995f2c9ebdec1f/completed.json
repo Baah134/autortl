@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `regfile8x8`, replace the reset loop and resettable payload array with an 8\u00d78 distributed RAM inference pattern using a synchronous write and an independent asynchronous read feeding the existing `rd_data` register. Implement the synchronous clear of all eight logical words by clearing an eight-bit validity vector, block writes during reset, and on each enabled write mark only the addressed entry valid while preserving the explicit synchronous reset of `rd_data`. At each non-reset edge, capture the pre-edge payload if the pre-edge validity bit is set and capture zero otherwise, so a first-write collision returns zero, an overwrite collision returns the old byte, and a read sampled on the following edge can see the new byte. Preserve the existing arbiter, registered write handoff, exact top interface and unannotated top, and check the change against the frozen integration model for all eight addresses, full-width data, idle traffic, back-to-back collisions, reset with a pending write and reset pulses between rising edges.",
+  "artifacts": {}
+}

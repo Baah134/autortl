@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The complete editable unit defines `elastic_dot4` last and preserves its port names, directions, widths, signedness, and parameterless interface.\n- Declared top latency: PASS \u2014 The top declares `// @latency 2`, matching the authoritative requirement.\n- Defined behavior: PASS \u2014 The candidate preserves full-width unsigned arithmetic, two elastic slots, a registered result, minimum transfer age of two cycles, full-rate replacement, and stable valid output under backpressure.\n- Reset and RTL rules: PASS \u2014 Active-high synchronous reset clears both valid bits and overrides captures without combinationally gating ready or valid. Sequential assignments are nonblocking, each signal has one driver, and the source contains no synthesis initial blocks.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen integration testbench and the prescribed Vivado chip-top flow on `xc7a35tcpg236-1`, with a 10 ns `clk` and zero I/O delays.\n- Deterministic verification and tool exits: PASS \u2014 The standard ladder is ALIVE across five rungs. The process-exit gate passed, and the retained logs show standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed reports are identified by hash, and the routed utilization excerpt corroborates 3 LUTs and 20 FFs.\n- Timing closure: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +0.134 ns, and hold WHS of +0.156 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible and tie at (3 LUTs, 20 FFs). The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes verification and closes timing. Hold slack rises from +0.119 ns to +0.156 ns, while the routed LUT and FF counts tie the timing-feasible previous best. The contract requires a strict lexicographic reduction in those counts for promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

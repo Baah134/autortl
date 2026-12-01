@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n\n## Contract check\n\n- Interface and parameter declarations: PASS \u2014 `fir8` preserves port names, directions, widths, signedness, and all eight coefficient parameter defaults.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top declaration.\n- Reset and cycle behavior: PASS \u2014 The rising-edge shift and output updates preserve one-cycle latency and one sample per cycle. Active-high synchronous reset retains priority and clears all delay registers and the output register.\n- Signed arithmetic: PASS \u2014 The signed-digit terms and correction preserve the parameterized products modulo 2\u00b3\u00b2. The compressor tree preserves bit weights through the final 32-bit sum.\n- Fixed implementation flow: PASS \u2014 The retained script and XDC preserve the out-of-context flow, device, `clk` constraint, and diagnostic severity promotions.\n- Compilation, elaboration, and simulation: PASS \u2014 The authoritative process-exit gate passed, and the frozen testbench produced the exact standalone `TEST PASSED` verdict.\n- Synthesis completion: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed evidence supports the structured timing and utilization metrics.\n- Timing closure: PASS \u2014 `timing_met=true`, with setup WNS of +0.149 ns and hold WHS of +0.203 ns.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence contains no independent reference result.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible, and register-to-register WNS fell from +0.377 ns to +0.149 ns. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 6 closes timing and reduces LUT use from 346 to 274, but the fixed objective requires strictly higher register-to-register setup slack once both designs are timing-feasible. The candidate loses 0.228 ns against the previous best and fails the promotion criterion.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

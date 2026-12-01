@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n\n## Contract check\n\n- Static and interface checks: PASS \u2014 The authoritative ladder is ALIVE, and `debouncer_top` preserves all port names, directions, widths, and signedness.\n- Declared latency: PASS \u2014 The candidate\u2019s `// @latency 0` matches the authoritative top latency.\n- Defined behavior: PASS \u2014 The state encoding preserves all eight count states and wraps on the eighth consecutive mismatch. A matching sample clears the count and holds `clean`. Active-high synchronous reset takes priority and clears both registers. `clean` remains registered.\n- Edit boundary: PASS \u2014 The equivalent logic is inlined inside `debouncer_top`, and the retained flow uses the frozen companion file.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench, prescribed tools and device, 10 ns `clk`, and unchanged chip-top I/O timing constraints.\n- Compilation and elaboration: PASS \u2014 `xvlog` and `xelab` exited with code zero and have verified logs.\n- Simulation: PASS \u2014 `xsim -runall` exited with code zero and emitted the standalone `TEST PASSED` verdict.\n- Synthesis: PASS \u2014 Vivado exited with code zero and emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed timing and utilization reports are identified by hash, and the process-exit gate passed.\n- Timing closure: PASS \u2014 `timing_met=true`, setup WNS is +0.568 ns, and hold WHS is +0.144 ns.\n- Optimization objective: FAIL \u2014 Both designs are timing-feasible and use 3 LUTs and 4 FFs. The resource counts tie, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 10 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 preserves the required behavior and closes timing. The timing-feasible incumbent retains its position because `minimize_luts` requires a strict lexicographic improvement in LUT and FF counts, and both counts are unchanged.",
+      "recommendation": "REJECT",
+      "passed": 10,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

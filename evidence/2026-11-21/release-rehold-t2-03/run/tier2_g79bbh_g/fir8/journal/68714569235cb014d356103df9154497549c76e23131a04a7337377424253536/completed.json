@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and parameter declarations: PASS \u2014 Module and port names, directions, widths, signedness, and all eight coefficient declarations and defaults match the frozen contract.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top-level latency.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset clears all tap registers and the output register with the original priority. The tap history advances on each non-reset rising edge, and `y_out` is driven directly by the output register with the original one-cycle latency.\n- Signed arithmetic and parameter behavior: PASS \u2014 The eight signed 16\u00d716 products retain all 32 bits. The carry-save tree preserves their sum modulo 2\u00b3\u00b2 for every signed coefficient setting.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. The required tools exited successfully, the frozen testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Fixed flow and metric integrity: PASS \u2014 The retained evidence confirms the same device, out-of-context flow, and 6.667 ns `clk` constraint. The candidate metrics are backed by the retained routed reports.\n- Timing progress: PASS \u2014 Both designs remain timing-infeasible. Setup WNS improved from \u22129.981 ns to \u22121.796 ns, and hold WHS improved from +0.171 ns to +0.172 ns, supporting the recorded `timing_progress` classification.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the FIR contract and qualifies for promotion as `timing_progress`. Setup slack improved by 8.185 ns and hold slack also improved. Timing closure remains unmet at the fixed clock period. The increases in LUTs, FFs, and power do not disqualify this timing progress.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

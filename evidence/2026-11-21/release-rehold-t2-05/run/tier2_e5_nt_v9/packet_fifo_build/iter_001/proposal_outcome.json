@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "1eda35dbfb644469",
+      "final_source_sha256": "ed55c3e19cf21ec93f12d3efbf17bd6fea0e27068320677acfee7e6b78dcd8e6",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "cb536a5af79afe262bc43895da6a2951820097b49cb6a6bc3fa53033ca1160b0"
+      },
+      "generated_code_hash": "1eda35dbfb644469",
+      "generated_source_sha256": "ed55c3e19cf21ec93f12d3efbf17bd6fea0e27068320677acfee7e6b78dcd8e6",
+      "instruction": "Replace the direct `entries[read_ptr]` output in `packet_fifo_core` with a `WIDTH+1`-bit head register that drives `out_data` and `out_last`, backed by a circular tail of `DEPTH-1` entries with explicit wrap at its last slot and no tail storage at `DEPTH=1`. On the accepting edge, load the input directly into the head when empty or when the sole tuple retires alongside a push, otherwise append accepted input to the tail, and on a pop with pre-edge occupancy greater than one promote the old tail front into the head even when a push also appends at full capacity. Hold the valid head through stal",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.014,
+        "ff_used": 13,
+        "lut_used": 23,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.084,
+        "whs_ns": 0.063,
+        "wns_ns": -0.295
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+        "sha256": "61b64d37487beaf8437a5cffdae63b11946dddbe89f658978a8c1c23436b61cc"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": false,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+      "sha256": "61b64d37487beaf8437a5cffdae63b11946dddbe89f658978a8c1c23436b61cc"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.015,
+      "ff_used": 14,
+      "lut_used": 24,
+      "sim_passed": true,
+      "timing_met": false,
+      "total_power_w": 0.085,
+      "whs_ns": 0.078,
+      "wns_ns": -0.057
+    },
+    "proposed_source_text_sha256": "8ff9923ebd7d29e23e5559255daa102f48184e1355e18b1abe9c627a4667550b",
+    "reason": "timing_not_closed",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "247f6e462812908d083439558edbc2f55f1176b0d08bf80a62ca892c69d592d7"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\packet_fifo.v",
+      "sha256": "c12f8ec2c18ffadee7fdf6bff45c804334e9b880c2469862865a4a9e93c44292"
+    }
+  },
+  "instruction": "Replace the direct `entries[read_ptr]` output in `packet_fifo_core` with a `WIDTH+1`-bit head register that drives `out_data` and `out_last`, backed by a circular tail of `DEPTH-1` entries with explicit wrap at its last slot and no tail storage at `DEPTH=1`. On the accepting edge, load the input directly into the head when empty or when the sole tuple retires alongside a push, otherwise append accepted input to the tail, and on a pop with pre-edge occupancy greater than one promote the old tail front into the head even when a push also appends at full capacity. Hold the valid head through stal",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "ed55c3e19cf21ec93f12d3efbf17bd6fea0e27068320677acfee7e6b78dcd8e6"
+}

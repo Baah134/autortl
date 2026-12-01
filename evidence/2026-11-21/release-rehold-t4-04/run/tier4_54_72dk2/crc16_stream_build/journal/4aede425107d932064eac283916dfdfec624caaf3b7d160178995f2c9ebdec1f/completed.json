@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Remove the separate `frame_crc` register and its accepted-last reload, and feed `update_crc` from `slot_crc` when `slot_last` is clear or from `0xFFFF` when it is set. Synchronously set `slot_last` on reset to encode a fresh frame while clearing `slot_valid` and `slot_crc`, then update `slot_last` and `slot_crc` only on accepted bytes and retain both through stalls and empty cycles so a drained slot still carries the history needed by the next byte. Preserve the unsigned, MSB-first `0x1021` update across all 16 bits, and allow Vivado to optimize the seed selection together with the XOR network. Keep the exact top interface and `// @latency 1`, combinational readiness from slot occupancy and `out_ready`, synchronous reset priority without combinational reset gating, and registered one-slot delivery with same-edge retirement and replacement and minimum transfer age one.",
+  "artifacts": {}
+}

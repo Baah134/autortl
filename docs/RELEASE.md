@@ -35,6 +35,10 @@ commands once it finishes. Text in `<angle brackets>` comes from the
    where `<notes>` holds the "Release notes: v1.0.0" section below, with a
    line for the re-hold result added.
 
+Steps 6 and 7 are done: every tier held in the re-hold (evidence in
+`evidence/2026-11-21/release-rehold-summary`, PR Baah134/autortl#7, audit
+PASS), and `v1.0.0` was tagged on `b5017b43e` and published on December 1.
+
 ## Pull request: `codex/contract-context` → `main`
 
 **Title:** AutoRTL v1.0.0: verified harness, hardware evidence and a registered benchmark

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, specialize only the `product2[0]` assignment in the `ready2` and `v1` branch to compute the signed `pair1[0] \u00d7 \u22126 + 1024` in the existing 27-bit register, targeting the DSP48E1 multiplier and post-adder with 1024 on its constant C input and using the existing stage-2 enable. Keep the seed\u2019s `sum3` and `acc4` adder expressions, treat their propagated values as biased by 1024, and replace the `rounded4` increment with the signed upper 17 bits of `acc4` while retaining the overflow XOR and saturation mux. The biased product and accumulator fit their existing signed widths, and the signed slice computes the required floor for negative inputs and exact half ties. Preserve the `fir16_sym` interface and `// @latency 5`, all five elastic slots, the registered output and stall hold, and synchronous reset priority with logically zero history after reset and history advance only on acceptance.",
+  "artifacts": {}
+}

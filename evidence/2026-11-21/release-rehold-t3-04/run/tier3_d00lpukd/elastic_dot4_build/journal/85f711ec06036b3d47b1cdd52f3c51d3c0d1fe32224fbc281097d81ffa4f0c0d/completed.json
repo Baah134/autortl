@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete compilation unit defines `elastic_dot4` last and preserves its exact ports, widths, signedness, and parameterless interface.\n- Declared top latency: PASS \u2014 The top declares `// @latency 2`, matching the authoritative value.\n- Arithmetic and registered payload: PASS \u2014 The unsigned 16-bit products and 17-bit pair sums preserve all carries. The registered result retains all 18 required bits.\n- Cycle behavior and reset: PASS \u2014 The RTL preserves two slots, immediate backpressure propagation, stalled output stability, simultaneous retire/advance/replace, and a two-edge minimum transfer age. Synchronous active-high reset clears both valid slots and overrides transfers.\n- Coding rules: PASS \u2014 State has single drivers, uses nonblocking sequential assignments, and has no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The retained script uses the required part, 10 ns `clk`, zero I/O delays, and severity promotions.\n- Deterministic verification: PASS \u2014 The standard ladder reports five surviving rungs. The frozen independent testbench produced the standalone `TEST PASSED` verdict, all required tool exit receipts passed, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained candidate report manifest supports the structured metrics. Routed utilization confirms 52 LUTs and 54 FFs.\n- Setup timing: FAIL \u2014 Routed WNS is \u22120.017 ns and `timing_met=false`, versus +0.165 ns for the timing-feasible previous best.\n- Hold timing: PASS \u2014 Routed WHS is +0.101 ns, meeting the nonnegative hold requirement.\n- Promotion objective: FAIL \u2014 Both designs report `(52 LUTs, 54 FFs)`. The timing-feasible incumbent also rules out timing recovery and timing progress. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 11\n- Failed: 2 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passed functional verification, but its routed setup violation on the path to `in_ready` prevents it from replacing the timing-feasible incumbent. The LUT and FF counts also tie the incumbent, so the candidate delivers no strict `minimize_luts` improvement.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 2
+    }
+  },
+  "artifacts": {}
+}

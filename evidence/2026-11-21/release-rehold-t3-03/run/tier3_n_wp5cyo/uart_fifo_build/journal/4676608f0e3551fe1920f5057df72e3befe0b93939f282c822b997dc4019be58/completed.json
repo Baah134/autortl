@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In the seed\u2019s `byte_fifo`, expose the raw asynchronous `storage[read_ptr]` value on an additional internal output and keep the existing `out_data` zero-on-empty behavior through its `out_valid` mask. In `uart_fifo`, feed only the raw head to the unconditional live `uart_tx` instance\u2019s `tx_data`, retain `out_valid` as `tx_valid`, and leave the masked output unused in the wrapper so synthesis can prune its logic. Preserve the UART\u2019s reset-priority, ready-and-valid-qualified byte load, registered `tx`, and timing across `CLKS_PER_BIT` 2\u2013255, along with the FIFO\u2019s pointer and count updates, full-edge backpressure, and one-edge minimum wait before dequeue. Check that an empty FIFO with stale RAM data cannot start a frame, that the first accepted byte becomes eligible on the following edge, and that simultaneous transfers and reset preserve byte order and the specified outputs.",
+  "artifacts": {}
+}

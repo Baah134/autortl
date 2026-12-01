@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "6ee2be42b479f366",
+      "final_source_sha256": "bf782eb30cba9f6be7dcd2c6bd925aee106fabf9296b7aaa6149d6be6475569e",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "059c864e30581905e253fbdde9e8ad4cb1b56bfc0e51186948a1093e4991f2ff"
+      },
+      "generated_code_hash": "6ee2be42b479f366",
+      "generated_source_sha256": "bf782eb30cba9f6be7dcd2c6bd925aee106fabf9296b7aaa6149d6be6475569e",
+      "instruction": "In `skid_buffer_core`, replace the per-bit data selection implied by the two `head_data` assignments with four explicit `LUT6_2` mux pairs, each using four payload inputs and the shared full-and-pop select on `I0`\u2013`I4`, with `I5` tied high so `O5` and `O6` can implement independent mux functions. Feed the existing head register from these muxes and preserve its write enable and synchronous reset priority, so a full pop copies the pre-edge tail while an empty push or a one-word pop/push captures `in_data`. Preserve the top interface and `// @latency 1`, combinational readiness, registered paylo",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.013,
+        "ff_used": 18,
+        "lut_used": 12,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.083,
+        "whs_ns": 0.15,
+        "wns_ns": -0.052
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\cand_standard\\skid_buffer.v",
+        "sha256": "744d4070ba679daa5893bcba9da4f39e4d9628832b4315192b8bd3ff43b1369b"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": true,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\cand_standard\\skid_buffer.v",
+      "sha256": "744d4070ba679daa5893bcba9da4f39e4d9628832b4315192b8bd3ff43b1369b"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.013,
+      "ff_used": 18,
+      "lut_used": 11,
+      "sim_passed": true,
+      "timing_met": true,
+      "total_power_w": 0.083,
+      "whs_ns": 0.008,
+      "wns_ns": 0.146
+    },
+    "proposed_source_text_sha256": "9e1fb4ffa88e6bc2d077190e2f6bec947d3d1519fa8e9b99111a2ba54be16886",
+    "reason": "policy_improvement",
+    "status": "ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "5b304d8e0d4b75a2bc6cfb34393e77d48f81725c8be101e8a0217efc00c15832"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\skid_buffer_build\\iter_001\\doctor_rtl_surgery_trial\\skid_buffer.v",
+      "sha256": "ed8b34f8fb4a1e43388caf2c204e47dd003d4cbb0316451b12c3fc5f4467e506"
+    }
+  },
+  "instruction": "In `skid_buffer_core`, replace the per-bit data selection implied by the two `head_data` assignments with four explicit `LUT6_2` mux pairs, each using four payload inputs and the shared full-and-pop select on `I0`\u2013`I4`, with `I5` tied high so `O5` and `O6` can implement independent mux functions. Feed the existing head register from these muxes and preserve its write enable and synchronous reset priority, so a full pop copies the pre-edge tail while an empty push or a one-word pop/push captures `in_data`. Preserve the top interface and `// @latency 1`, combinational readiness, registered paylo",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "9e1fb4ffa88e6bc2d077190e2f6bec947d3d1519fa8e9b99111a2ba54be16886"
+}

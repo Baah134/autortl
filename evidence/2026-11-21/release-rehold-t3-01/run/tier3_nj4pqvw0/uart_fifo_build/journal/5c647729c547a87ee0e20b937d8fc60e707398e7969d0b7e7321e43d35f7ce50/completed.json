@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In the seed\u2019s `byte_fifo`, replace the enqueue-only and dequeue-only `ready_reg` update branches with one next-state assignment after the synchronous reset branch. Define `would_fill` by comparing the existing advanced write address and wrap bit against the current read address and wrap bit, then set next readiness when a dequeue occurs or when current readiness is high and the conjunction of `in_valid` and `would_fill` is false. Check the four transfer cases explicitly, including a full dequeue reopening readiness on that edge, a simultaneous transfer preserving readiness, and wraparound for the existing power-of-two and explicit-rollover paths, including `DEPTH=1`. Preserve the direct registered `in_ready` output, synchronous reset priority, circular distributed RAM and raw-head handoff, the earliest UART start on the edge after an empty enqueue, and the live `uart_tx` with its existing registered frame timing across `CLKS_PER_BIT=2..255`.",
+  "artifacts": {}
+}

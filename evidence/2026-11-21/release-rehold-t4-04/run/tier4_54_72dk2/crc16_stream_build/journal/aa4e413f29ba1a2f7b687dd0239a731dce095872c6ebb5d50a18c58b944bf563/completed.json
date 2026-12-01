@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "Remove the separate `frame_crc` register and its accepted-last reload, and feed `update_crc` from `slot_crc` when `slot_last` is clear or from `0xFFFF` when it is set. Synchronously set `slot_last` on reset to encode a fresh frame while clearing `slot_valid` and `slot_crc`, then update `slot_last` and `slot_crc` only on accepted bytes and retain both through stalls and empty cycles so a drained slot still carries the history needed by the next byte. Preserve the unsigned, MSB-first `0x1021` update across all 16 bits, and allow Vivado to optimize the seed selection together with the XOR network",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "Remove the separate `frame_crc` register and its accepted-last reload, and feed `update_crc` from `slot_crc` when `slot_last` is clear or from `0xFFFF` when it is set. Synchronously set `slot_last` on reset to encode a fresh frame while clearing `slot_valid` and `slot_crc`, then update `slot_last` and `slot_crc` only on accepted bytes and retain both through stalls and empty cycles so a drained slot still carries the history needed by the next byte. Preserve the unsigned, MSB-first `0x1021` update across all 16 bits, and allow Vivado to optimize the seed selection together with the XOR network",
+        "generated_source_sha256": "a70cb3a1b3a46f33f15a0753e92789d0f4bbcd5295bd3adaf8d43121fee79135",
+        "final_source_sha256": "a70cb3a1b3a46f33f15a0753e92789d0f4bbcd5295bd3adaf8d43121fee79135",
+        "generated_code_hash": "65c987e8657aa044",
+        "final_code_hash": "65c987e8657aa044",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.087,
+          "whs_ns": 0.086,
+          "lut_used": 15,
+          "ff_used": 18,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.017,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "d94384346bbccb7a190dd0aa9a2b4cb19e04efda5e1b894e70fc150c6fc95808"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_001\\cand_standard\\crc16_stream.v",
+          "sha256": "795b23d9f9b3f9c28fe77e2aa869c9f8af4ede055556157c202b8fa956d33a2a"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "a70cb3a1b3a46f33f15a0753e92789d0f4bbcd5295bd3adaf8d43121fee79135"
+  },
+  "artifacts": {}
+}

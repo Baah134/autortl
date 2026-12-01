@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `skid_buffer_core`, replace the nested `head_data` source-selection branches with a shared clock enable and four `LUT6_2` instances, each implementing two independent 2:1 muxes from four payload inputs and the shared tail-promotion select on `I0`\u2013`I4`, with `I5` tied high so `O5` and `O6` use separate truth-table halves. Select `tail_data` on a pop with a valid tail and `in_data` otherwise, and enable the head register only outside reset when promoting the tail or when accepting directly into an empty or retiring head. Preserve the existing tail writes, occupancy and ready logic, synchronous reset priority, directly registered head payload and valid outputs, and one-cycle minimum transfer age, with invalid payload left unspecified. Keep the top interface and `// @latency 1` declaration, and verify the four dual-output mux LUTs in the mapped design before judging the gain from routed utilization.",
+  "artifacts": {}
+}

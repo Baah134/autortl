@@ -50,11 +50,10 @@ tagged release exists on `main` with a licence.
 
 - Release PR Baah134/autortl#1 merged into `main` on November 28 as
   `b5017b43e` (merge commit, so the commits evidence cites stay in `main`'s
-  history); `v1.0.0` is tagged on it once the release re-hold has held every
-  tier. The re-hold runs on the release runtime from `codex/contract-context`:
-  tiers 0 and 1 held; tier 2 has two qualifying campaigns in a row (t2-05,
-  t2-06, 4/4 each) of the three it needs; tiers 3 to 5 remain
-  (`docs/SESSION_HANDOFF.md`).
+  history). **`v1.0.0` released December 1** on it, after the release re-hold
+  held every tier (0 to 5) on the release runtime; evidence in
+  `evidence/2026-11-21/release-rehold-summary` (PR Baah134/autortl#7, audit
+  PASS).
 - Post-release work (`claude/v1.1-integration`) merged into `main` on
   November 28 as `85b939a31` (PR Baah134/autortl#2, CI green). It does not
   change the runtime the re-hold uses.
@@ -215,8 +214,9 @@ tag: the re-hold must hold every tier.
 recording of one build and the UART echo. Board access needs the owner's
 explicit authorisation (no JTAG/programming by agents without it).
 
-**P5. Release** — `blocked(re-hold)`: tag `v1.0.0` on the PR #1 merge commit
-`b5017b43e` once the re-hold has held every tier; release notes from `docs/RELEASE.md`.
+**P5. Release** — `done` (December 1): `v1.0.0` tagged on the PR #1 merge commit
+`b5017b43e` after the re-hold held every tier; notes from `docs/RELEASE.md`
+published as the GitHub release.
 
 ### Track D — documentation and process
 
@@ -294,8 +294,8 @@ idioms and parallel paths:
    compares every rebuilt file (see [USAGE](USAGE.md)). The release re-hold
    run and 13 runs recorded since October 30 replay byte-identical on their
    own code, so the refactor can be checked by replaying the re-hold's runs
-   on the old and the new code. It stays deferred until the re-hold and the
-   v1.0.0 tag are done.
+   on the old and the new code. The re-hold and the v1.0.0 tag are done
+   (December 1), so it is no longer blocked by them.
 5. `scripts/check_*.py`: five scripts that each parse Vivado paths, build a
    RunConfig and hash outputs. Fold the shared part into one module or into
    `run.py doctor --live`.
@@ -354,8 +354,8 @@ fast quality item that can run beside it, or post-release work.
 3. **P3** paste the README row `benchmark.finish` prints (done); release text
    is drafted in `docs/RELEASE.md`.
 4. **Merge** `c6-dedupe` (done, `1d841a53e`), **P2** PRs to `main` (done,
-   `b5017b43e` and `85b939a31`), the release re-hold (running), then **P5** tag
-   `v1.0.0`.
+   `b5017b43e` and `85b939a31`), the release re-hold (done, every tier held),
+   then **P5** tag `v1.0.0` (done December 1).
 
 ### Beside the critical path (safe while B1 runs)
 

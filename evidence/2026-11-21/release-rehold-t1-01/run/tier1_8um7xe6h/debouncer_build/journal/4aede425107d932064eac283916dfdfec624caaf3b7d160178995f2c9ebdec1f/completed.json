@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the direct `u_debouncer` instance inside `debouncer_top` with four `FDRE` registers and two `LUT6_2` primitives, preserving the exact ports and `// @latency 0` and leaving the companion source frozen. Pack the two low count next-state bits into the first LUT and the high count next-state bit and `clean` clock enable into the second, using the shared five-input mode with `I5` tied high, and drive `clean` register data directly from `noisy`. Use `rst` on all four synchronous reset pins, keep the count enables asserted, clear the count on a matching sample, and use three-bit increment wraparound to clear it on the eighth mismatch while enabling the registered `clean` update on that same edge. Independently check all 64 state/input transitions against the typed rule, including the seventh and eighth samples in both directions, an interrupted streak, and reset on the would-be update edge, then require static and latency checks, successful frozen `xvlog`/`xelab`/`xsim -runall` with standalone `TEST PASSED`, `SYNTH_COMPLETE`, and valid routed reports before promotion.",
+  "artifacts": {}
+}

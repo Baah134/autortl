@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The complete RTL unit preserves `fir16_sym`, its ports, widths, signedness, and parameter-free interface.\n- Top latency annotation: PASS \u2014 The top declares `// @latency 5`, matching the authoritative five-cycle value.\n- Cycle behavior and reset: PASS \u2014 The five elastic slots preserve minimum transfer age, one-sample-per-cycle throughput, backpressure, and registered output hold. Synchronous active-high reset retains priority and clears valid bits and sample history.\n- FIR arithmetic: PASS \u2014 The 17-bit quotient retains all bits of the biased accumulator shifted right by 11. Its two highest bits differ exactly when the quotient exceeds the signed 16-bit range, and the clamp selects the correct saturation rail.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers, nonblocking sequential assignments, and fully specified combinational assignments, with no synthesis initial blocks.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tool exits were verified, the frozen independent checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Flow and metric integrity: PASS \u2014 The retained evidence shows the fixed out-of-context flow, device, and 6.667 ns `clk` constraint. Routed utilization agrees with the structured metrics.\n- Timing feasibility: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +1.265 ns, and hold WHS of +0.178 ns. The previous best also meets setup and hold.\n- Objective improvement: PASS \u2014 The routed (LUTs, FFs) tuple improves from (30, 273) to (17, 245), consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the specified FIR arithmetic and five-slot stream behavior, passes the deterministic gates, and meets routed setup and hold on the fixed constraints. It uses 13 fewer LUTs than the timing-feasible previous best, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_5:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 5\n\n## Contract check\n\n- Top interface and compilation boundary: PASS \u2014 `pwm` preserves all port names, directions, widths, and signedness. The output wire is driven by the registered `pwm_q`.\n- Reset and observable cycle behavior: PASS \u2014 Active-high synchronous reset clears the phase and output with priority. The low byte advances modulo 256, and the output registers the comparison of the pre-edge phase against the current duty on each rising edge.\n- Numeric latency annotation: PASS \u2014 Authoritative top latency is unknown, so no numeric annotation is required.\n- RTL coding rules: PASS \u2014 The source uses single drivers and nonblocking sequential assignments, with no synthesis initial block or added pipeline stage.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, device `xc7a35tcpg236-1`, 10 ns `clk`, and zero I/O delays under the fixed chip-top flow.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. The required tool exits were verified, simulation printed standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The authoritative structured metrics are backed by retained routed timing and utilization reports.\n- Timing closure: PASS \u2014 `timing_met=true` with setup WNS of +0.140 ns and hold WHS of +0.316 ns.\n- Strict objective improvement: FAIL \u2014 The candidate and the timing-feasible previous best both report `(0 LUTs, 0 FFs)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 5 passes verification and closes setup and hold timing. Its `(0 LUTs, 0 FFs)` result ties the timing-feasible previous best, so it fails the strict lexicographic improvement required for promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

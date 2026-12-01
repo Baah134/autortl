@@ -4,13 +4,15 @@ One current section only. History lives in `docs/PROGRESS.md` and Git. The plan
 of record is `docs/ROADMAP.md`; the review behind it is
 `docs/REVIEW_2026-11-15.md`.
 
-## Current — November 28, 2026: release and v1.1 merged; re-hold running
+## Current — December 1, 2026: v1.0.0 released
 
-Coordinator: Claude. Release PR Baah134/autortl#1 merged into `main` as
+Coordinator: Claude. **`v1.0.0` is tagged on `b5017b43e` and published**
+(GitHub release, December 1, owner approval) after the release re-hold held
+every tier. Release PR Baah134/autortl#1 merged into `main` as
 `b5017b43e`, and the v1.1 work as PR Baah134/autortl#2 (`85b939a31`), both
 on November 28 with CI green, as merge commits so the commits evidence cites
-stay in `main`'s history. `codex/contract-context` is kept: the re-hold runs
-from it.
+stay in `main`'s history. `codex/contract-context` is kept: it is the release
+runtime the re-hold evidence names.
 
 **final-02 done.** All 360 cells attempted November 21 11:28; graded by
 `benchmark.finish`, audit PASS, archived in
@@ -45,7 +47,11 @@ audit PASS. `docs/WALKTHROUGH.md` line references replaced by symbol names.
 
 **Release re-hold** (curriculum tiers re-held once on the release runtime,
 `1c341f798`, by `tools/signoff.py` through a driver that counts only verdict
-campaigns toward the cap of 6): tiers 0 and 1 held. Tier 2 campaign 2 scored
+campaigns toward the cap of 6): **done, every tier 0 to 5 held** (December 1;
+qualifying campaigns t0-01..03, t1-03/05/06, t2-05/06/08, t3-02/03/05,
+t4-01/03/04, t5-03/05/07; 12 quota no-verdict campaigns archived, not
+counted). Evidence committed as `a47b30a47` on `claude/release-rehold`, audit
+PASS, PR Baah134/autortl#7. History of the pass: Tier 2 campaign 2 scored
 2/4 because two designs failed xelab with [XSIM 43-3409]: in that worktree
 xelab's object path was exactly 260 characters (Windows MAX_PATH). The pass
 continues on the same commit from a short-path worktree (`C:/Users/<user>/ar`;
@@ -55,8 +61,7 @@ quota); t2-04 confirmed the short path builds. On November 28 t2-05 and t2-06
 each passed 4/4 with no 43-3409 (two of the three qualifying campaigns in a
 row tier 2 needs); t2-07 gave no verdict (Codex quota) and the driver starts
 t2-08 when the quota resets. Three of the six counted campaigns are used
-(t2-02, t2-05, t2-06). Tiers 3 to 5 remain. Evidence is committed on
-`claude/release-rehold` when the pass ends. The machine must stay awake with
+(t2-02, t2-05, t2-06); t2-08 then held tier 2. The machine must stay awake with
 the lid open: on the night of November 27 a closed lid suspended it for 16 h.
 
 **v1.1 work** (merged, PR #2): post-release fixes (signoff verdict-only cap; dispute rule
@@ -68,14 +73,14 @@ Also `tools/replay_run.py`, the offline replay that is the acceptance test
 for the deferred evidence-register refactor (ROADMAP C6.4). CI green on the
 merge.
 
-**Exact next action:** let the re-hold finish tiers 2 to 5; then tag `v1.0.0`
-on `b5017b43e` (owner approval) and publish the notes from `docs/RELEASE.md`.
-Optional next work (v1.1): a planner rule
+**Exact next action:** merge PR Baah134/autortl#7 (re-hold evidence, owner
+approval); v1.2 work continues on PRs Baah134/autortl#5 and #6.
+Optional next work: a planner rule
 against unstated behaviour, measured on a fresh task set (results on the
 final-02 tasks are labelled tuned, `docs/DECISIONS.md` 2026-11-21).
 `flash-02` stays withdrawn; a Flash run needs a new registration with Flash-low.
 
-**Open:** owner decisions (the `v1.0.0` tag, B3 registration freeze: task source and
+**Open:** owner decisions (B3 registration freeze: task source and
 pinned model, board authorisation); research risk
 `planner_spec_error_shared_by_oracle_and_rtl` (ROADMAP V1); Codex's parked
 November 13 candidate-export stage in

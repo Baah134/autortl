@@ -1,0 +1,298 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.011,
+    "ff_pct": 0.06490384615384616,
+    "ff_total": 41600,
+    "ff_used": 27,
+    "lut_pct": 0.14903846153846154,
+    "lut_total": 20800,
+    "lut_used": 31,
+    "reg2reg_wns_ns": 4.021,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.082,
+    "whs_ns": 0.086,
+    "wns_ns": 0.261
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\uart_fifo.v",
+    "sha256": "2546b21ed4d34e7bd339a4cb88220079c47835e4554c1e4b82f99a97c25051b2",
+    "text": "`timescale 1ns/1ps\r\n// @latency 1\r\nmodule byte_fifo #(\r\n    parameter DEPTH = 8,\r\n    parameter ZERO_ON_EMPTY = 1'b1\r\n) (\r\n    input  wire       clk,\r\n    input  wire       rst,\r\n    input  wire [7:0] in_data,\r\n    input  wire       in_valid,\r\n    output wire       in_ready,\r\n    output wire [7:0] out_data,\r\n    output wire       out_valid,\r\n    input  wire       out_ready\r\n);\r\n\r\n    localparam PTR_WIDTH = (DEPTH > 1) ? $clog2(DEPTH) : 1;\r\n    localparam COUNT_WIDTH = $clog2(DEPTH) +\r\n                             (((DEPTH & (DEPTH - 1)) == 0) ? 1 : 0);\r\n    localparam [PTR_WIDTH-1:0] LAST_ADDR = DEPTH - 1;\r\n    localparam [COUNT_WIDTH-1:0] FULL_COUNT = DEPTH;\r\n\r\n    reg [PTR_WIDTH-1:0] read_ptr;\r\n    reg [PTR_WIDTH-1:0] write_ptr;\r\n    reg [COUNT_WIDTH-1:0] count;\r\n\r\n    (* ram_style = \"distributed\" *) reg [7:0] storage [0:DEPTH-1];\r\n\r\n    wire enqueue;\r\n    wire dequeue;\r\n    wire [COUNT_WIDTH-1:0] count_delta;\r\n\r\n    assign in_ready = (count < FULL_COUNT);\r\n    assign out_valid = (count != 0);\r\n\r\n    generate\r\n        if (ZERO_ON_EMPTY) begin : mask_empty\r\n            assign out_data = out_valid ? storage[read_ptr] : 8'b0;\r\n        end else begin : direct_head\r\n            assign out_data = storage[read_ptr];\r\n        end\r\n    endgenerate\r\n\r\n    assign enqueue = in_valid && in_ready;\r\n    assign dequeue = out_valid && out_ready;\r\n\r\n    // The enabled add uses +1 for enqueue and -1 for dequeue.\r\n    // At depth one, both deltas are 1 modulo 2.\r\n    assign count_delta = {{(COUNT_WIDTH-1){dequeue}}, 1'b1};\r\n\r\n    always @(posedge clk) begin\r\n        if (!rst && enqueue)\r\n            storage[write_ptr] <= in_data;\r\n    end\r\n\r\n    always @(posedge clk) begin\r\n        if (rst) begin\r\n            read_ptr  <= {PTR_WIDTH{1'b0}};\r\n            write_ptr <= {PTR_WIDTH{1'b0}};\r\n            count     <= {COUNT_WIDTH{1'b0}};\r\n        end else begin\r\n            if (enqueue) begin\r\n                if (write_ptr == LAST_ADDR)\r\n                    write_ptr <= {PTR_WIDTH{1'b0}};\r\n                else\r\n                    write_ptr <= write_ptr + 1'b1;\r\n            end\r\n\r\n            if (dequeue) begin\r\n                if (read_ptr == LAST_ADDR)\r\n                    read_ptr <= {PTR_WIDTH{1'b0}};\r\n                else\r\n                    read_ptr <= read_ptr + 1'b1;\r\n            end\r\n\r\n            if (enqueue ^ dequeue)\r\n                count <= count + count_delta;\r\n        end\r\n    end\r\n\r\nendmodule\r\n\r\n`timescale 1ns/1ps\r\n// @latency 1\r\nmodule uart_tx #(\r\n    parameter CLKS_PER_BIT = 16\r\n) (\r\n    input  wire       clk,\r\n    input  wire       rst,\r\n    input  wire [7:0] tx_data,\r\n    input  wire       tx_valid,\r\n    output wire       tx_ready,\r\n    output wire       tx\r\n);\r\n\r\n    function integer phase_width;\r\n        input integer clocks_per_bit;\r\n        integer remaining;\r\n        begin\r\n            phase_width = 0;\r\n            for (remaining = clocks_per_bit - 1; remaining > 0;\r\n                 remaining = remaining >> 1)\r\n                phase_width = phase_width + 1;\r\n        end\r\n    endfunction\r\n\r\n    localparam PHASE_WIDTH = phase_width(CLKS_PER_BIT);\r\n    localparam [PHASE_WIDTH-1:0] LAST_PHASE = CLKS_PER_BIT - 1;\r\n    localparam [3:0] IDLE_INDEX = 4'd10;\r\n\r\n    reg [PHASE_WIDTH-1:0] phase;\r\n    reg [3:0] bit_index;\r\n    reg [7:0] payload;\r\n    reg tx_reg;\r\n\r\n    wire idle;\r\n    wire last_phase;\r\n    wire last_bit;\r\n\r\n    assign idle = (bit_index == IDLE_INDEX);\r\n    assign last_phase = (phase == LAST_PHASE);\r\n    assign last_bit = (bit_index == 4'd9);\r\n    assign tx_ready = idle || (last_bit && last_phase);\r\n    assign tx = tx_reg;\r\n\r\n    always @(posedge clk) begin\r\n        if (rst) begin\r\n            phase     <= {PHASE_WIDTH{1'b0}};\r\n            bit_index <= IDLE_INDEX;\r\n            payload   <= 8'd0;\r\n            tx_reg    <= 1'b1;\r\n        end else if (tx_valid && tx_ready) begin\r\n            phase     <= {PHASE_WIDTH{1'b0}};\r\n            bit_index <= 4'd0;\r\n            payload   <= tx_data;\r\n            tx_reg    <= 1'b0;\r\n        end else if (!idle) begin\r\n            if (last_phase) begin\r\n                phase <= {PHASE_WIDTH{1'b0}};\r\n                // The stop bit advances from index 9 to idle.\r\n                bit_index <= bit_index + 4'd1;\r\n                if (!last_bit) begin\r\n                    if (bit_index == 4'd8) begin\r\n                        tx_reg <= 1'b1;\r\n                    end else begin\r\n                        tx_reg  <= payload[0];\r\n                        payload <= {1'b0, payload[7:1]};\r\n                    end\r\n                end\r\n            end else begin\r\n                phase <= phase + 1'b1;\r\n            end\r\n        end\r\n    end\r\n\r\nendmodule\r\n\r\n`timescale 1ns/1ps\r\nmodule uart_fifo (\r\n    input  wire       clk,\r\n    input  wire       rst,\r\n    input  wire [7:0] in_data,\r\n    input  wire       in_valid,\r\n    output wire       in_ready,\r\n    output wire       tx\r\n);\r\n\r\n    wire [7:0] w_byte_fifo_out_data;\r\n    wire w_byte_fifo_out_valid;\r\n    wire w_uart_tx_tx_ready;\r\n\r\n    // An empty enqueue makes the head valid after the edge.\r\n    // At frame start, the UART samples the pre-edge head before\r\n    // the FIFO updates its pointers or writes a concurrent enqueue.\r\n    byte_fifo #(\r\n        .DEPTH(8),\r\n        .ZERO_ON_EMPTY(1'b0)\r\n    ) u_byte_fifo (\r\n        .clk(clk),\r\n        .rst(rst),\r\n        .in_data(in_data),\r\n        .in_valid(in_valid),\r\n        .in_ready(in_ready),\r\n        .out_data(w_byte_fifo_out_data),\r\n        .out_valid(w_byte_fifo_out_valid),\r\n        .out_ready(w_uart_tx_tx_ready)\r\n    );\r\n\r\n    uart_tx #(.CLKS_PER_BIT(16)) u_uart_tx (\r\n        .clk(clk),\r\n        .rst(rst),\r\n        .tx_data(w_byte_fifo_out_data),\r\n        .tx_valid(w_byte_fifo_out_valid),\r\n        .tx_ready(w_uart_tx_tx_ready),\r\n        .tx(tx)\r\n    );\r\n\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": true,
+  "first_violated_path_excerpt": null,
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\synth.tcl",
+      "sha256": "14409a520767b5827b2de326065ae62124deb191790ba9b3d43d50582260229c",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/uart_fifo.v\"\r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing.xdc\"\r\nsynth_design -top uart_fifo -flatten_hierarchy rebuilt \r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_io.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}}\r\nputs $fp {set data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]}\r\nputs $fp {if {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}}\r\nputs $fp {if {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_io.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing.rpt\"\r\nopt_design\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/methodology.rpt\" }\r\ncatch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/qor_suggestions.rpt\" }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing.xdc",
+      "sha256": "fa142c09f0fadb5e303ca9fea08c02bc353451533e44aeee9cd9a0231cc8bede",
+      "text": "create_clock -period 10.000 -name clk [get_ports clk]\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing_io.tcl",
+      "sha256": "21944c8a03b5932dc6d657933f15366f39ff79742a789d7a691793f9473a71d3",
+      "text": "if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}\r\nset data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]\r\nif {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}\r\nif {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": "objective",
+  "measured_improvement": true,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "minimize_luts",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.011,
+    "ff_pct": 0.06490384615384616,
+    "ff_total": 41600,
+    "ff_used": 27,
+    "lut_pct": 0.16346153846153846,
+    "lut_total": 20800,
+    "lut_used": 34,
+    "reg2reg_wns_ns": 3.832,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.082,
+    "whs_ns": 0.179,
+    "wns_ns": 0.315
+  },
+  "previous_best_timing_feasible": true,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\power.rpt",
+      "sha256": "52861529695b3841ead1cf93ebd04dff4ebc1c9b1834a0270ad6adec6e977843",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Sun Nov 29 01:34:25 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/power.rpt\r\n| Design           : uart_fifo\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.082        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.011        |\r\n| Device Static (W)        | 0.070        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.6         |\r\n| Junction Temperature (C) | 25.4         |\r\n| Confidence Level         | Low          |\r\n| Setting File             | ---          |\r\n| Simulation Activity File | ---    ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing.rpt",
+      "sha256": "2d76dba15cf8855229459f0fbff324ab4f121235b8e7570a8ec3388c1ac8d9cf",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sun Nov 29 01:33:21 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing.rpt\r\n| Design       : uart_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                     :  Conserva",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "12e8c2016a43ab963b97b7ce7c562bb35352892fd1d06fe36ea99ea5c40d718a",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sun Nov 29 01:34:25 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_reg2reg.rpt\r\n| Design       : uart_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (MET) :             4.021ns  (required time - arrival time)\r\n  Source:                 u_uart_tx/bit_index_reg[2]/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            u_uart_tx/phase_reg[0]/R\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)\r\n  Data Path Delay:        5.489ns  (logic 1.294ns (23.574%)  route 4.195ns (76.426%))\r\n  ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing_routed.rpt",
+      "sha256": "02f09cceca0812e8a821a2ca48a85e3f2f21169fdf6e9ea8b1c26b321451f74b",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sun Nov 29 01:34:25 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing_routed.rpt\r\n| Design       : uart_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\utilization.rpt",
+      "sha256": "ba4778d5ec962a51c92cd4dcb87f6cb519b986a2ab7317d98fd4ba1c71eb9afb",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Sun Nov 29 01:33:21 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/utilization.rpt\n| Design       : uart_fifo\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+----------------------------+------+-------+------------+-----------+-------+\n|          Site Type         | Used | Fixed | Prohibited | Available | Util% |\n+----------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*                |   34 |     0 |          0 |     20800 |  0.16 |\n|   LUT as Logic             |   26 |     0 |          0 |     20800 |  0.13 |\n|   LUT as Memory            |    8 |     0 |          0 |      9600 |  0.08 |\n|     LUT as Distributed RAM |    8 |     0 |            |           |       |\n|     LUT as Shift Register  |    0 |     0 |            |   ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\utilization_routed.rpt",
+      "sha256": "0dbf3b91fcbe54ac86cb174dd02d8c98c2796f76040bbf5d35092bc2fe97fd93",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Sun Nov 29 01:34:24 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/utilization_routed.rpt\n| Design       : uart_fifo\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+----------------------------+------+-------+------------+-----------+-------+\n|          Site Type         | Used | Fixed | Prohibited | Available | Util% |\n+----------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs                 |   31 |     0 |          0 |     20800 |  0.15 |\n|   LUT as Logic             |   25 |     0 |          0 |     20800 |  0.12 |\n|   LUT as Memory            |    6 |     0 |          0 |      9600 |  0.06 |\n|     LUT as Distributed RAM |    6 |     0 |            |           |       |\n|     LUT as Shi",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\power.rpt",
+      "sha256": "52861529695b3841ead1cf93ebd04dff4ebc1c9b1834a0270ad6adec6e977843"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing.rpt",
+      "sha256": "2d76dba15cf8855229459f0fbff324ab4f121235b8e7570a8ec3388c1ac8d9cf"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "12e8c2016a43ab963b97b7ce7c562bb35352892fd1d06fe36ea99ea5c40d718a"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\timing_routed.rpt",
+      "sha256": "02f09cceca0812e8a821a2ca48a85e3f2f21169fdf6e9ea8b1c26b321451f74b"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\utilization.rpt",
+      "sha256": "ba4778d5ec962a51c92cd4dcb87f6cb519b986a2ab7317d98fd4ba1c71eb9afb"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\utilization_routed.rpt",
+      "sha256": "0dbf3b91fcbe54ac86cb174dd02d8c98c2796f76040bbf5d35092bc2fe97fd93"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "263e7b685a92ced3a8333b982ad6a2a315b99dda4005f5fbeb69661b12c3fe39",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xelab.log",
+        "output_log_sha256": "369916aaeb75604d72c555ab1a3cf65a614a68853f5faa4d61c62deb83e70950",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xsim.log",
+        "output_log_sha256": "106f87b699fb1b4f6c3ef42efa1bc7ca05f9617cbca0d852216d279532b268d6",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xvlog.log",
+        "output_log_sha256": "dc83567b4a208dbb4b28d66d1932fc462d006031f9c5a2311c40187057a5f61d",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.7259425000229385,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xvlog.log",
+        "output_log_sha256": "210c8737b55b2b3d10f074a56a3dadebad0bcc5c98795b147b3e189ba1fd446f",
+        "pid": 5164,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.7482896000146866,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xvlog.log",
+        "output_log_sha256": "dc83567b4a208dbb4b28d66d1932fc462d006031f9c5a2311c40187057a5f61d",
+        "pid": 6928,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 7.959906300005969,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xelab.log",
+        "output_log_sha256": "369916aaeb75604d72c555ab1a3cf65a614a68853f5faa4d61c62deb83e70950",
+        "pid": 27276,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 5.146925499982899,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xsim.log",
+        "output_log_sha256": "106f87b699fb1b4f6c3ef42efa1bc7ca05f9617cbca0d852216d279532b268d6",
+        "pid": 19748,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 196.15430560000823,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "263e7b685a92ced3a8333b982ad6a2a315b99dda4005f5fbeb69661b12c3fe39",
+        "pid": 17684,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "639731378e985d7b641fc439f2489f8aa2d8248a2049414311c60d4bbbba0b89",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/uart_fifo.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module byte_fifo\r\nINFO: [VRFC 10-311] analyzing module uart_tx\r\nINFO: [VRFC 10-311] analyzing module uart_fifo\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/inputs/testbench_path.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module uart_fifo_case\r\nINFO: [VRFC 10-311] analyzing module uart_fifo_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "dc83567b4a208dbb4b28d66d1932fc462d006031f9c5a2311c40187057a5f61d",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe uart_fifo_tb -s uart_fifo_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.byte_fifo(ZERO_ON_EMPTY=1'b0)\r\nCompiling module work.uart_tx_default\r\nCompiling module work.uart_fifo\r\nCompiling module work.uart_fifo_case_default\r\nCompiling module work.uart_tx(CLKS_PER_BIT=2)\r\nCompiling module work.uart_fifo_case(CPB=2,USE_TOP=0)\r\nCompiling module work.uart_tx(CLKS_PER_BIT=3)\r\nCompiling module work.uart_fifo_case(CPB=3,USE_TOP=0)\r\nCompiling module work.uart_tx(CLKS_PER_BIT=7)\r\nCompiling module work.uart_fifo_case(CPB=7,USE_TOP=0)\r\nCompiling module work.uart_fifo_tb\r\nBuilt simulation snapshot uart_fifo_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "369916aaeb75604d72c555ab1a3cf65a614a68853f5faa4d61c62deb83e70950",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Sun Nov 29 01:31:08 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/uart_fifo_tb_snap/xsim_script.tcl\r\n# xsim {uart_fifo_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\nCOVERAGE case=1 CPB=2 steps=2722 accepted=98 received=78 flushed=20 frames=98 aborted=21 back_to_back=40 idle_starts=58 full=0 blocked=927 joint=0 pulses=5 random=60\r\nCOVERAGE case=2 CPB=3 steps=3302 accepted=108 received=79 flushed=29 frames=108 aborted=31 back_to_back=40 idle_starts=68 full=0 blocked=1644 joint=0 pulses=5 random=60\r\nCOVERAGE case=3 CPB=7 steps=9596 accepted=148 received=81 flushed=67 frames=148 aborted=71 back_to_back=30 idle_starts=118 full=0 blocked=4852 joint=0 pulses=6 random=60\r\nCOVERAGE case=0 CPB=16 steps=40442 accepted=1590 received=177 flushed=1413 frames=330 aborted=161 back_to_back=159 idle_starts=171 full=31562 blocked=20758 joint=164 pulses=16 random=150\r\nTEST PASSED\r\n$finish called at time : 404427 ns : File \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/inputs/testbench_path.v\" Line 282\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Sun Nov 29 01:31:11 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "106f87b699fb1b4f6c3ef42efa1bc7ca05f9617cbca0d852216d279532b268d6",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Sun Nov 29 01:31:14 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:30 ; elapsed = 00:00:21 . Memory (MB): peak = 542.051 ; gain = 224.469\r\n# read_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/uart_fifo.v\"\r\n# set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/timing.xdc\" w]\r\n# puts $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\n# close $fp\r\n# read_xdc \"C:/Users/pr",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "263e7b685a92ced3a8333b982ad6a2a315b99dda4005f5fbeb69661b12c3fe39",
+      "tail": "ssfully\r\n# catch { report_methodology -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/methodology.rpt\" }\r\nCommand: report_methodology -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/methodology.rpt\r\nINFO: [Timing 38-35] Done setting XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# catch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/qor_suggestions.rpt\" }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 2001.547 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 1:46.97:53.03\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.072 . Memory (MB): peak = 2001.547 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t3-02/tier3_u1damrni/uart_fifo_build/iter_004/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Sun Nov 29 01:34:27 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

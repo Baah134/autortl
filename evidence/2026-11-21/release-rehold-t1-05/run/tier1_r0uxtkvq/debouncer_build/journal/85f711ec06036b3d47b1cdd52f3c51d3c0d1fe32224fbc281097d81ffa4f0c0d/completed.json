@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Interface and static checks: PASS \u2014 `debouncer_top` preserves the required unsigned one-bit ports, uses `clk`, and has no parameters. The standard ladder survived all five rungs.\n- Declared latency: PASS \u2014 The top declares `// @latency 0`, matching the authoritative value.\n- Reset and cycle behavior: PASS \u2014 Active-high synchronous reset clears both registers with priority. A matching sample clears the count and holds `clean`. The eighth consecutive mismatch updates registered `clean` and clears the count, so the ninth pre-edge sample sees the update in either direction.\n- Edit boundary and reference coverage: PASS \u2014 The candidate inlines equivalent logic inside the editable top and leaves the frozen child and testbench in the recorded compilation inputs.\n- Fixed implementation flow: PASS \u2014 The retained flow uses `xc7a35tcpg236-1`, a 10 ns `clk`, zero I/O delays, and the prescribed severity promotions.\n- Compilation, elaboration, and simulation: PASS \u2014 The required processes exited successfully with verified logs, and `xsim -runall` emitted the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The retained report manifest supports the routed metrics.\n- Setup and hold: PASS \u2014 `timing_met=true` with setup WNS of +0.556 ns and hold WHS of +0.227 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate uses 3 LUTs and 4 FFs versus the previous best\u2019s 2 LUTs and 4 FFs. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate preserves the defined debouncer behavior and closes setup and hold timing. With both designs timing-feasible, `minimize_luts` requires a strict lexicographic improvement in LUTs and FFs. The candidate adds one LUT at the same FF count. Its lower total power and higher register-to-register slack do not satisfy the selected objective.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

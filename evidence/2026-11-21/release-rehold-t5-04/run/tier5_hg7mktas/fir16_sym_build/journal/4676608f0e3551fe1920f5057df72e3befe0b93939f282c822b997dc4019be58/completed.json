@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the `payload_en[2]` through `payload_en[5]` guards on `product`, `subtotal`, `accumulator` and `result` with the corresponding `ready[2]` through `ready[5]` guards, and remove the unused payload-enable terms. These registers may capture data on bubbles or reset edges because their associated valid bits qualify the data, and `ready[5]` remains low during a valid output stall so the registered result holds. Keep the slot-1 acceptance guard, synchronous history clear, valid-bit updates, ready equations, signed FIR arithmetic and top interface with `// @latency 5`, preserving one-sample-per-cycle throughput and the five-cycle minimum transfer age. Use the frozen checker\u2019s bubble, stall, reset, signed-extreme, rounding-tie and saturation cases, retain any qualified mutant failures, and check routed ready-net fanout and DSP48 register mapping when comparing the candidate with the incumbent.",
+  "artifacts": {}
+}

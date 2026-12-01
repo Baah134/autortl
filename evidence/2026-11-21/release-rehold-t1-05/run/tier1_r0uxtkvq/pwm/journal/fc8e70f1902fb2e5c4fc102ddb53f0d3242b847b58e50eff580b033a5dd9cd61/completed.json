@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n\nmodule pwm (\n    input  wire       clk,\n    input  wire       rst,\n    input  wire [7:0] duty,\n    output wire       pwm_out\n);\n    // Request DSP inference for the registered accumulator.\n    (* use_dsp = \"yes\" *) reg [47:0] accumulator;\n    reg pwm_out_reg;\n\n    assign pwm_out = pwm_out_reg;\n\n    always @(posedge clk) begin\n        if (rst)\n            accumulator <= 48'd0;\n        else\n            accumulator <= accumulator + 48'd1;\n    end\n\n    always @(posedge clk) begin\n        if (rst)\n            pwm_out_reg <= 1'b0;\n        else\n            pwm_out_reg <= (accumulator[7:0] < duty);\n    end\nendmodule",
+  "artifacts": {}
+}

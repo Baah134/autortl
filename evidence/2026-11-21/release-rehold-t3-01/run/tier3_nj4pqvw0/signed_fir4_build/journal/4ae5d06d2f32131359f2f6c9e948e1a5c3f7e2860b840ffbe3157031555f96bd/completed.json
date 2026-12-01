@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the uniform 13-bit extensions and tap expressions with signed taps sized to 10, 11, 11, and 9 bits for the existing terms `3*x`, `5*x_prev1`, `7*x_prev2`, and `2*x_prev3`, extending inputs to the tap width before shifting. Compute `tap0 - tap1` in signed 11 bits (\u22121019 to +1021) and `tap2 - tap3` in signed 12 bits (\u22121150 to +1145), then sign-extend both differences to 13 bits before adding them at the existing `data1` capture point. Preserve the top interface and `// @latency 3`, the registered `full` decode, accepted-only history, and all three elastic slots with their synchronous reset priority, blocked-output hold, full-rate replacement, and minimum transfer age of three edges. Use the frozen scoreboard to check both signed extrema, impulse tails, stalls, full replacement, and edge versus off-edge reset behavior while leaving invalid payloads unspecified.",
+  "artifacts": {}
+}

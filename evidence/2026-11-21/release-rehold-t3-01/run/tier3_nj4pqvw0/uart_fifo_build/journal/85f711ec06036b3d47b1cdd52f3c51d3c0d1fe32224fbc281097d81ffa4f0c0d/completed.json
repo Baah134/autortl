@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `uart_fifo` preserves its ports, widths, signedness, and parameterless interface. The complete source unit includes a live `uart_tx` instance that drives `tx`.\n- Top latency annotation: PASS \u2014 Authoritative top latency is UNKNOWN, so no numeric annotation is required.\n- FIFO behavior: PASS \u2014 The readiness register tracks whether occupancy is below capacity after each edge. Enqueue-only checks the advanced write pointer, dequeue-only reopens readiness, and simultaneous transfers preserve occupancy. The asynchronous head read preserves FIFO order and the one-edge minimum from an empty enqueue to UART acceptance.\n- UART behavior: PASS \u2014 The unchanged UART logic preserves registered output, LSB-first framing, final-stop-cycle readiness, and back-to-back transmission for the supported `CLKS_PER_BIT` range of 2 through 255.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset takes priority, empties the FIFO, and restores UART idle. Sequential assignments are nonblocking, each signal has one driver, and there are no synthesis initial blocks.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen integration testbench and the fixed chip-top flow on `xc7a35tcpg236-1` with a 10.000 ns `clk`, zero I/O delays, and the required severity promotions.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE. Required tool exits are verified as zero, the independent integration checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity and timing: PASS \u2014 Retained routed reports support the structured metrics. The candidate has `timing_met=true`, setup WNS of +0.561 ns, and hold WHS of +0.073 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The routed `(LUTs, FFs)` count improves from `(37, 27)` to `(35, 27)`, consistent with the recorded `objective` classification.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 preserves the required FIFO and UART cycle behavior and passes the deterministic verification and routed timing gates. It uses two fewer LUTs than the timing-feasible previous best with the same FF count, satisfying `minimize_luts`.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

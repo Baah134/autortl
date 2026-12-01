@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n\nmodule pwm (\n    input  wire       clk,\n    input  wire       rst,\n    input  wire [7:0] duty,\n    output wire       pwm_out\n);\n    reg [7:0] counter;\n    reg       pwm_out_reg;\n\n    // The difference is in [-255, 255], so bit 47 is set exactly\n    // when the pre-edge count is less than the duty sampled at that edge.\n    (* use_dsp = \"yes\" *) wire [47:0] difference;\n    assign difference = {40'd0, counter} - {40'd0, duty};\n    assign pwm_out = pwm_out_reg;\n\n    always @(posedge clk) begin\n        if (rst) begin\n            counter     <= 8'd0;\n            pwm_out_reg <= 1'b0;\n        end else begin\n            counter     <= counter + 8'd1;\n            pwm_out_reg <= difference[47];\n        end\n    end\n\n    // Equality at count = duty = 0 distinguishes an inclusive comparison.\n    // Count = 255 and duty = 1 distinguishes sampling the incremented count.\n    // Reset at count = 255 clears both registers on that edge.\n    // Candidate DSP mapping, simulation, and routed acceptance are unverified.\nendmodule",
+  "artifacts": {}
+}

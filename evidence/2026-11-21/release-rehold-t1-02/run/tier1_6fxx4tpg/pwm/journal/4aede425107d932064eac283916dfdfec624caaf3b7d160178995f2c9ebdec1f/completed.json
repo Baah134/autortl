@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `pwm`, narrow `counter` to eight unsigned bits and replace the `counter == 32'd255` branch and 32-bit increment with an unconditional eight-bit increment on each non-reset rising edge of `clk`, allowing 255 to wrap naturally to 0. Preserve the exact ports, the synchronous active-high reset that clears both registers with priority, and the registered strict unsigned comparison of the pre-edge counter against the current eight-bit `duty` on every non-reset edge, with startup state still uninitialized and no numeric latency annotation. Justify the narrowing with the invariant that reset establishes count zero and the original counter stays in 0\u2013255 thereafter, then check cycle-by-cycle against an independent phase model across all phase and duty values, duty changes at wrap, and mid-period reset. Qualify the reference check with next-count, inclusive-compare, and displaced-wrap mutants, and retain any failing traces.",
+  "artifacts": {}
+}

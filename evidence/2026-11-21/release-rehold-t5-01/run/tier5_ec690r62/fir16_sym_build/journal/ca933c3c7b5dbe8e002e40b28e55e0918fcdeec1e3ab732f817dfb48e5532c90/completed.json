@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_2:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 2,
+    "instruction": "In `fir16_sym_core`, replace the slot-5 `rounded > 32767` and `rounded < -32768` branches with explicit saturation logic, keeping the exact 28-bit signed addition of 1024 and arithmetic shift by 11 in slot 5 and retaining the seed\u2019s unbiased `accumulator` expression in slot 4. Use the exact 17-bit signed rounded value: a `01` pattern in bits 16 and 15 selects positive saturation, `10` selects negative saturation, and the output MSB is always bit 16. For each of the low 15 result bits, OR the rounded bit with the positive-saturation flag and AND it with the inverse of the negative-saturation fl",
+    "candidates": [
+      {
+        "iteration": 2,
+        "mutation": "standard",
+        "instruction": "In `fir16_sym_core`, replace the slot-5 `rounded > 32767` and `rounded < -32768` branches with explicit saturation logic, keeping the exact 28-bit signed addition of 1024 and arithmetic shift by 11 in slot 5 and retaining the seed\u2019s unbiased `accumulator` expression in slot 4. Use the exact 17-bit signed rounded value: a `01` pattern in bits 16 and 15 selects positive saturation, `10` selects negative saturation, and the output MSB is always bit 16. For each of the low 15 result bits, OR the rounded bit with the positive-saturation flag and AND it with the inverse of the negative-saturation fl",
+        "generated_source_sha256": "47a62e4278fb9388afbf8a07c4f537cc3f769cabbded6686e8cca15b1d75c24a",
+        "final_source_sha256": "47a62e4278fb9388afbf8a07c4f537cc3f769cabbded6686e8cca15b1d75c24a",
+        "generated_code_hash": "9f43848ce843a8d3",
+        "final_code_hash": "9f43848ce843a8d3",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.256,
+          "whs_ns": 0.117,
+          "lut_used": 19,
+          "ff_used": 301,
+          "dsp_used": 10,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.019,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-01\\tier5_ec690r62\\fir16_sym_build\\iter_002\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-01\\tier5_ec690r62\\fir16_sym_build\\iter_002\\cand_standard\\synth.tcl",
+          "sha256": "e49dc3c3bd18be9f457114947bc5ca0d4a6b4593249a3af4eece058b8379a21a"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-01\\tier5_ec690r62\\fir16_sym_build\\iter_002\\cand_standard\\fir16_sym.v",
+          "sha256": "623f71a85d0330ed9640d0c6b1d955d2201d39ad296c0f9a64d4d243dd34ba20"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "47a62e4278fb9388afbf8a07c4f537cc3f769cabbded6686e8cca15b1d75c24a"
+  },
+  "artifacts": {}
+}

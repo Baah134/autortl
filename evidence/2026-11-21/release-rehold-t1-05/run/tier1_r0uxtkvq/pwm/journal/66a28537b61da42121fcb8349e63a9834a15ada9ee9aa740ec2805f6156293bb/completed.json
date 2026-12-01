@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n\nmodule pwm (\n    input  wire       clk,\n    input  wire       rst,\n    input  wire [7:0] duty,\n    output wire       pwm_out\n);\n    (* use_dsp = \"yes\" *) reg [47:0] accumulator;\n    (* use_dsp = \"yes\" *) reg [47:0] difference_reg;\n\n    wire [47:0] count_extended;\n    wire [47:0] duty_extended;\n\n    assign count_extended = {40'd0, accumulator[7:0]};\n    assign duty_extended  = {40'd0, duty};\n    assign pwm_out = difference_reg[47];\n\n    // The registered sign bit is set when the pre-edge count is\n    // strictly less than the duty sampled at that edge.\n    always @(posedge clk) begin\n        if (rst) begin\n            accumulator    <= 48'd0;\n            difference_reg <= 48'd0;\n        end else begin\n            accumulator    <= accumulator + 48'd1;\n            difference_reg <= count_extended - duty_extended;\n        end\n    end\nendmodule",
+  "artifacts": {}
+}

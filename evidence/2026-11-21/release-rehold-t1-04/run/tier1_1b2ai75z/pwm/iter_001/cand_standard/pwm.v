@@ -1,0 +1,23 @@
+`timescale 1ns/1ps
+
+module pwm (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [7:0] duty,
+    output wire       pwm_out
+);
+    reg [7:0] phase;
+    reg       pwm_reg;
+
+    assign pwm_out = pwm_reg;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            phase   <= 8'd0;
+            pwm_reg <= 1'b0;
+        end else begin
+            phase   <= phase + 8'd1;
+            pwm_reg <= (phase < duty);
+        end
+    end
+endmodule

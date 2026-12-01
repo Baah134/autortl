@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "Replace the direct `u_debouncer` instance in `debouncer_top` with four `FDRE` registers and two `LUT6_2` primitives, preserving the exact top interface, `clk`, and `// @latency 0`, with the frozen companion retained in the build. Use the first LUT\u2019s two outputs for the low and middle modulo-8 next-count bits, gated by `noisy` differing from registered `clean`, and use the second LUT\u2019s outputs for the similarly gated high next-count bit and the `clean` enable, which asserts only on a mismatch at count seven. Program each LUT\u2019s O5 and O6 as independent functions of its shared five inputs by tying I5 high, wire `rst` to all four synchronous reset pins, tie the count-register enables high, and drive the `clean` register\u2019s data input directly from `noisy`. This mapping clears the count on a match, wraps it to zero on the eighth mismatch, and updates registered `clean` on that same edge with reset taking priority.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In the generation seed\u2019s `rx_fifo`, replace the two `count` update branches with one `ADDR_BITS+1`-bit addition enabled when exactly one of `push` and `pop` is asserted, using a width-matched delta of +1 for push-only and all ones for pop-only so the update maps to one 7-series CARRY4 chain. Preserve synchronous reset priority, the existing acceptance and overflow logic, the distributed RAM, and the registered `head_reg` path to `out_data`, keeping the UART, error counters and all required live instances intact. Check the occupancy invariant from zero through `2^ADDR_BITS` for every `ADDR_BITS` from 1 through 4, including the full-count high bit, hold on simultaneous push and pop, full replacement, empty push, final-pop zero, stalled head stability, and same-cycle reset priority. Inspect the mapped carry logic and routed setup and hold paths, especially from `out_ready` to the occupancy registers and from the head register to the output pads.",
+  "artifacts": {}
+}

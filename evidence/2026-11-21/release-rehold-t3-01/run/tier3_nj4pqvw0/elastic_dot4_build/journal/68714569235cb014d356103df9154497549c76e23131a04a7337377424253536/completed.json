@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `elastic_dot4` retains the required port names, directions, widths and unsigned types, with no parameters. The complete unit defines the child before the top.\n- Declared latency: PASS \u2014 The top declares `// @latency 2`, matching the authoritative declaration.\n- Arithmetic: PASS \u2014 Unsigned products fit in 16 bits, pair sums fit in 17 bits, and the final 18-bit addition preserves the full dot product.\n- Cycle behavior and handshakes: PASS \u2014 The two elastic slots preserve exact readiness and stage-two validity, a minimum transfer age of two cycles, registered output, stall stability and simultaneous retire, advance and replacement.\n- Reset: PASS \u2014 Synchronous active-high reset clears both valid bits and overrides transfers without gating `in_ready` or `out_valid` combinationally.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen integration testbench, prescribed Vivado tools, target `xc7a35tcpg236-1`, 10 ns `clk` and zero I/O delays. The retained script preserves the required severity promotions.\n- Compilation, simulation and synthesis: PASS \u2014 The authoritative ladder reports all five rungs alive, the process exit gate passes, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed reports and authoritative structured metrics support the candidate measurements, including 3 LUTs and 20 FFs.\n- Setup and hold: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.134 ns and hold WHS of +0.119 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and the `(LUTs, FFs)` tuple improves from `(328, 54)` to `(3, 20)`, matching the recorded `objective` classification.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the defined two-stage behavior, passes the verification gates and closes setup and hold under the fixed constraints. It reduces routed LUT use from 328 to 3. The increase from 0 to 5 DSPs and from 0.135 W to 0.149 W total power is permitted under the `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

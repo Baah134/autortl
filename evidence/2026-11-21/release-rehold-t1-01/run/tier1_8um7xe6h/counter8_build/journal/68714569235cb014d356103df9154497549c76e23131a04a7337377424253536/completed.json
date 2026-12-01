@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The source defines the complete editable unit with `counter8` last and preserves all port names, widths, directions, and signedness. The top remains parameterless.\n- Declared top latency: PASS \u2014 `counter8` carries `// @latency 1`, matching the authoritative declaration.\n- Observable behavior: PASS \u2014 The carry equations implement modulo-256 increment. The rising-edge register preserves synchronous active-high reset priority, enable and hold behavior, and the registered output without adding a cycle.\n- RTL coding rules: PASS \u2014 Each signal bit has one driver, combinational equations are unconditional, and sequential assignments are nonblocking. The source contains no synthesis initial blocks.\n- Fixed testbench, tools, and constraints: PASS \u2014 The candidate evidence shows the frozen testbench, specified Vivado flow and device, 10 ns `clk`, and zero data I/O delays. The synthesis script only promotes message severities.\n- Deterministic verification: PASS \u2014 The standard ladder is ALIVE after five rungs. The process exit gate passed, and the retained logs contain the standalone `TEST PASSED` verdict and `SYNTH_COMPLETE` marker.\n- Routed metric integrity: PASS \u2014 The harness ties the structured metrics to retained routed reports identified by hash.\n- Timing closure: PASS \u2014 `timing_met` is true, with routed setup WNS of +0.415 ns and hold WHS of +0.214 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing, and the candidate\u2019s `(5 LUTs, 8 FFs)` is lexicographically better than the previous best\u2019s `(6 LUTs, 8 FFs)`, matching the recorded `objective` classification.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the counter\u2019s defined cycle behavior, passes the required verification gates, and reduces routed utilization by one LUT while meeting setup and hold on the fixed 10 ns clock.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

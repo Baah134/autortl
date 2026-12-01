@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `rx_fifo`, replace the masked asynchronous read of `storage[read_ptr]` with a head register that directly drives `out_data`, keeping the distributed RAM ring, pointer updates, occupancy, and pre-edge push and pop rules for every `ADDR_BITS` from 1 through 4. Give synchronous reset priority and clear the head to zero on reset or a final pop without replacement, load `wr_data` on an empty push or a simultaneous pop and push at occupancy one, load the pre-edge RAM word at the modulo-depth successor of `read_ptr` on a pop at occupancy two or more, and hold the head otherwise. Preserve `out_valid`, overflow pulse timing, and full-write acceptance on a simultaneous pop, with no added transfer cycle or pre-edge bypass. Keep all three testbench-instantiated children live under `uart_rx_fifo`, preserve their interfaces and defaults, and leave the top unannotated.",
+  "artifacts": {}
+}

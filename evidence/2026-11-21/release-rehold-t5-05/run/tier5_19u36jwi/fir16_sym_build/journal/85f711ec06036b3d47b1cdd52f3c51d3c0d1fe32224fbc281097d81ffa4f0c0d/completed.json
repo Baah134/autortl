@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete source unit defines `fir16_sym` last and preserves all top ports, widths, signedness, and the parameterless interface.\n- Top latency annotation: PASS \u2014 `// @latency 5` matches the authoritative top latency.\n- Cycle behavior and reset: PASS \u2014 The five elastic slots, minimum transfer age of five cycles, registered output, stall holds, and synchronous active-high reset priority are preserved.\n- FIR arithmetic: PASS \u2014 The signed accumulation and round-half-up bias are preserved. The revised saturation logic selects the correct rail when the top two rounded bits differ and preserves the in-range value when they agree.\n- Fixed testbench, tools, and constraints: PASS \u2014 The candidate evidence shows the frozen integration testbench and the prescribed Vivado flow, device, clock constraint, and severity promotions.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. Required tool exits were verified, independent integration simulation reported `TEST PASSED`, and synthesis reported `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured measurements, including 19 LUTs and 301 FFs.\n- Setup timing: PASS \u2014 Routed WNS is +0.401 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.164 ns.\n- Optimization objective: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(19 LUTs, 301 FFs)` ranks behind the previous best\u2019s `(18 LUTs, 301 FFs)`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The previous best also closes timing, so promotion requires a strict `minimize_luts` improvement. The candidate uses one more LUT at the same FF count, which fails the mandatory objective.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

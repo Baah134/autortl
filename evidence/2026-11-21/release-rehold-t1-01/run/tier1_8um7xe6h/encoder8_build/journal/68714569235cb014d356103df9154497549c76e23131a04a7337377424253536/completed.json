@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The self-contained unit defines the child first and `priority_encoder8` last, preserves all port names, directions, widths and signedness, and introduces no parameters or clocks.\n- Top latency annotation: PASS \u2014 The top declares `// @latency 1`, matching the authoritative one-cycle requirement.\n- Encoder behavior: PASS \u2014 The decode selects the highest asserted request bit and produces `index=0` and `valid=0` when the request is zero.\n- Reset and cycle behavior: PASS \u2014 Both outputs register on the rising edge of `clk`, hold between edges, and synchronously clear when active-high `rst` takes priority. The design accepts a new request every cycle.\n- RTL coding rules: PASS \u2014 Signals have single drivers, combinational assignments are fully defined, and sequential assignments are nonblocking.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen integration testbench, prescribed tools, and `xc7a35tcpg236-1` chip-top flow with a 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Deterministic verification and tool receipts: PASS \u2014 The five-rung standard ladder is ALIVE, the required tool exits are verified as zero, simulation reports standalone `TEST PASSED`, and Vivado reports `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Retained reports support the authoritative metrics, with routed utilization reporting 4 LUTs and taking precedence over the synthesis count of 5.\n- Setup and hold closure: PASS \u2014 `timing_met=true` agrees with routed WNS of +0.595 ns and WHS of +0.096 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and `(LUTs, FFs)` improves from `(6, 4)` to `(4, 4)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the registered one-cycle priority encoder behavior and passes the deterministic verification and routed timing gates. It reduces routed LUT usage from 6 to 4 with 4 FFs in both designs, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

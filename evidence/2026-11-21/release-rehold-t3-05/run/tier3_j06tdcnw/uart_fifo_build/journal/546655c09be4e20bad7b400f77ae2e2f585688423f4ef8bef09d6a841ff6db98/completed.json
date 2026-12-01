@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_5:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 5,
+    "instruction": "In `uart_tx`, replace the reset, acceptance-load, and data-boundary shift assignments to `payload` in the main sequential block with one dedicated synchronous update for the existing eight-bit register. Give reset priority and clear all eight bits, enable the register on either `tx_ready && tx_valid` or `!tx_ready && bit_done` with `frame_position` different from 8, and select `tx_data` on acceptance or the zero-filled right shift otherwise. Preserve sampling of the pre-edge `payload[0]` by `tx_reg`, the frame and countdown updates for every `CLKS_PER_BIT` from 2 through 255, and the FIFO\u2019s ra",
+    "candidates": [
+      {
+        "iteration": 5,
+        "mutation": "standard",
+        "instruction": "In `uart_tx`, replace the reset, acceptance-load, and data-boundary shift assignments to `payload` in the main sequential block with one dedicated synchronous update for the existing eight-bit register. Give reset priority and clear all eight bits, enable the register on either `tx_ready && tx_valid` or `!tx_ready && bit_done` with `frame_position` different from 8, and select `tx_data` on acceptance or the zero-filled right shift otherwise. Preserve sampling of the pre-edge `payload[0]` by `tx_reg`, the frame and countdown updates for every `CLKS_PER_BIT` from 2 through 255, and the FIFO\u2019s ra",
+        "generated_source_sha256": "3a5eb3aee3dd2e5d4521643757adbd161ffdf65082d803246e23047738b6b0fd",
+        "final_source_sha256": "3a5eb3aee3dd2e5d4521643757adbd161ffdf65082d803246e23047738b6b0fd",
+        "generated_code_hash": "468f6cf8ecf32274",
+        "final_code_hash": "468f6cf8ecf32274",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.151,
+          "whs_ns": 0.13,
+          "lut_used": 36,
+          "ff_used": 27,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.011,
+          "total_power_w": 0.082
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-05\\tier3_j06tdcnw\\uart_fifo_build\\iter_005\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-05\\tier3_j06tdcnw\\uart_fifo_build\\iter_005\\cand_standard\\synth.tcl",
+          "sha256": "9f614ba85787750cb267dc285b71b532858ad6f5a6d2e37a787ceea812b217b9"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-05\\tier3_j06tdcnw\\uart_fifo_build\\iter_005\\cand_standard\\uart_fifo.v",
+          "sha256": "9a472904f2df47c634170e13f85910a5cd5e29cd355a56334c557fb095f9ceb7"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "3a5eb3aee3dd2e5d4521643757adbd161ffdf65082d803246e23047738b6b0fd"
+  },
+  "artifacts": {}
+}

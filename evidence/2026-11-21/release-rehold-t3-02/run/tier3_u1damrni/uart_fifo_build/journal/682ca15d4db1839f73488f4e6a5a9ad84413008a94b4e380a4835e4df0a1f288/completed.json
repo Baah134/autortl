@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `byte_fifo`, add a default-enabled internal parameter for the `out_data` zero-on-empty mask and disable it only on `uart_fifo`\u2019s FIFO instance so the asynchronous LUTRAM head directly feeds `uart_tx.tx_data`. Keep the shared occupancy adder and the existing pointer, RAM-write, and handshake logic, including full-edge rejection and the one-edge minimum age before dequeue. Keep `uart_tx` live under `uart_fifo` and preserve its synchronous reset priority and payload capture on `tx_valid && tx_ready`, so stale RAM data while empty cannot enter a frame. Check that the first byte after reset and the next byte at a back-to-back frame boundary both load the pre-edge valid head, including when enqueue and dequeue coincide.",
+  "artifacts": {}
+}

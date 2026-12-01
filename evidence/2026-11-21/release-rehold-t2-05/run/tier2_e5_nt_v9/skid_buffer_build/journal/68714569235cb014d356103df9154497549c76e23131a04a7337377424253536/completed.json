@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `skid_buffer` last and preserves all port names, directions, widths, signedness, and the parameterless interface.\n- Declared top latency: PASS \u2014 `skid_buffer` carries `// @latency 1`, matching the authoritative declaration.\n- FIFO behavior: PASS \u2014 The three reachable occupancy states preserve two-entry capacity, 8-bit payload order, stall stability, and simultaneous push and pop when full.\n- Cycle behavior and registered outputs: PASS \u2014 `out_valid` and `out_data` come from registers, an input accepted into an empty FIFO can retire no earlier than the following edge, and `in_ready` preserves its combinational path from `out_ready`.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset clears both valid bits and overrides transfers. The sequential logic uses nonblocking assignments, each signal has one driver, and the RTL contains no synthesis initial blocks.\n- Fixed testbench, tools, and constraints: PASS \u2014 The run uses the frozen integration testbench, Vivado 2025.2, and `xc7a35tcpg236-1` in chip-top mode with the same 10 ns `clk`, zero I/O delays, and error promotions.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. The verified tool exits were zero, the independent queue testbench emitted standalone `TEST PASSED`, and the Vivado log contains `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest and routed report evidence support the structured candidate metrics.\n- Timing closure: PASS \u2014 Candidate `timing_met=true` agrees with routed setup WNS of +0.171 ns and hold WHS of +0.071 ns.\n- Optimization objective: PASS \u2014 Both designs meet timing. The routed `(LUTs, FFs)` count improves from `(12, 18)` to `(11, 18)`, consistent with the recorded `objective` improvement.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe verified candidate saves one routed LUT, uses the same 18 flip-flops, and meets setup and hold under the fixed constraints. The valid-bit encoding preserves the two-entry FIFO\u2019s reset priority, registered outputs, and one-cycle minimum transfer age.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

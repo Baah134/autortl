@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `uart_rx_fifo` preserves the specified ports and has no top-level parameters. All three required children are defined before the top and have live connections to top outputs.\n- Latency annotation: PASS \u2014 The authoritative numeric latency for the top is unknown, so no top annotation is required.\n- UART and error counters: PASS \u2014 The receiver and saturating counters preserve the specified sampling, registered pulses, counter update cycles, and synchronous reset priority.\n- FIFO behavior: PASS \u2014 The registered head preserves first-word visibility, ordering, and zero output when empty. The tail ring wraps over `DEPTH - 1` slots and promotes the old tail entry on a full simultaneous pop and push. Capacity, backpressure, overflow timing, and synchronous reset behavior are preserved across the supported depths.\n- RTL coding rules: PASS \u2014 State has single drivers and uses nonblocking assignments. The source contains no synthesis `initial` blocks.\n- Fixed implementation flow: PASS \u2014 The retained script preserves chip-top implementation on `xc7a35tcpg236-1`, the 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Tool exits and independent reference: PASS \u2014 The process-exit gate passed, the frozen integration testbench produced the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity and timing: PASS \u2014 The retained routed reports support the authoritative metrics. Setup WNS is +0.523 ns, hold WHS is +0.070 ns, and `timing_met=true`.\n- Improvement policy: PASS \u2014 The previous verified best failed setup at \u22121.284 ns WNS. The candidate closes timing, consistent with the recorded `timing_recovery`. The increase from 64 to 67 LUTs and from 55 to 64 FFs is permitted for recovery.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate closes setup and hold timing under the fixed constraints while preserving the specified transfer cycles and reset behavior. The frozen integration testbench and deterministic gates passed. The contract permits promotion as timing recovery even with the higher LUT and FF counts.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "ae41a07f216d0c26",
+      "final_source_sha256": "c808ea9372a229307e648dc49ccada1519d8e41c922d128ba66dcf2674d492b4",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\cand_standard\\synth.tcl",
+        "sha256": "0288334ffbd722bd1e91a84c34e59628079c23cb08fa841eb7cc65b993468376"
+      },
+      "generated_code_hash": "ae41a07f216d0c26",
+      "generated_source_sha256": "c808ea9372a229307e648dc49ccada1519d8e41c922d128ba66dcf2674d492b4",
+      "instruction": "In `skid_buffer_core`, replace the nested `tail_data` and `tail_valid` updates with a shared `in_ready` clock enable: sample `in_data` into the tail payload whenever enabled, and set tail validity on an enabled edge only when `in_valid` and `head_valid` are high and either the tail was already valid or `out_ready` is low. Give synchronous `rst` priority over the tail-valid enable so reset discards the queue even when full and stalled, and preserve the existing head logic, registered outputs, combinational ready rule, and top `// @latency 1`. Use the frozen independent queue testbench unchanged",
+      "iteration": 2,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.013,
+        "ff_used": 18,
+        "lut_used": 6,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.083,
+        "whs_ns": 0.116,
+        "wns_ns": -0.564
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\cand_standard\\skid_buffer.v",
+        "sha256": "3fe08cc9116df83e2771b7f450566a2e172e74db9b989a0501ff13ca1807081b"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": false,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\cand_standard\\skid_buffer.v",
+      "sha256": "3fe08cc9116df83e2771b7f450566a2e172e74db9b989a0501ff13ca1807081b"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.013,
+      "ff_used": 18,
+      "lut_used": 6,
+      "sim_passed": true,
+      "timing_met": false,
+      "total_power_w": 0.083,
+      "whs_ns": 0.116,
+      "wns_ns": -0.564
+    },
+    "proposed_source_text_sha256": "e1fc7fb7518e39de80f04814449199e279539dde01d117b89d42390f2f2a95fa",
+    "reason": "timing_not_closed",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "3d3d9523173173c276e2b2de8cd53f8bb6de45ff9cffe566f5a8fa04c73f6bed"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\skid_buffer_build\\iter_002\\doctor_rtl_surgery_trial\\skid_buffer.v",
+      "sha256": "8e1a0c8463049efc5251f96163260c0923759b7f1b2684ff57d500ed02701215"
+    }
+  },
+  "instruction": "In `skid_buffer_core`, replace the nested `tail_data` and `tail_valid` updates with a shared `in_ready` clock enable: sample `in_data` into the tail payload whenever enabled, and set tail validity on an enabled edge only when `in_valid` and `head_valid` are high and either the tail was already valid or `out_ready` is low. Give synchronous `rst` priority over the tail-valid enable so reset discards the queue even when full and stalled, and preserve the existing head logic, registered outputs, combinational ready rule, and top `// @latency 1`. Use the frozen independent queue testbench unchanged",
+  "is_best": false,
+  "iteration": 2,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "c808ea9372a229307e648dc49ccada1519d8e41c922d128ba66dcf2674d492b4"
+}

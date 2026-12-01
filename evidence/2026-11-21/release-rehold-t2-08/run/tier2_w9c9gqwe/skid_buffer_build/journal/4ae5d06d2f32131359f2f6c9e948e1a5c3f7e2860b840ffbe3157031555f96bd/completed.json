@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `skid_buffer_core`, replace the nested `tail_data` and `tail_valid` updates with a shared `in_ready` clock enable: sample `in_data` into the tail payload whenever enabled, and set tail validity on an enabled edge only when `in_valid` and `head_valid` are high and either the tail was already valid or `out_ready` is low. Give synchronous `rst` priority over the tail-valid enable so reset discards the queue even when full and stalled, and preserve the existing head logic, registered outputs, combinational ready rule, and top `// @latency 1`. Use the frozen independent queue testbench unchanged to check that speculative writes to an invalid tail stay unobservable, a full stall preserves both queued words, and a full pop/push promotes the old tail while capturing the new word. Confirm that the testbench also passes empty capture with a minimum one-edge transfer age, all eight payload bits, and reset while occupied.",
+  "artifacts": {}
+}

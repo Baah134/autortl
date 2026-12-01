@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `byte_fifo`, expose the asynchronous `byte_store[read_addr]` value on an additional internal output and retain the existing zero-when-empty behavior on `out_data`. In `uart_fifo`, connect the raw head to the live `uart_tx.tx_data` input and leave the masked output unused so synthesis can prune it, while preserving the existing `out_valid` and `tx_ready` handshake and the UART\u2019s reset-prioritized, valid-qualified load. Preserve registered `in_ready` and `tx`, FIFO capacity and ordering, all eight data bits, and UART timing across `CLKS_PER_BIT=2..255`. Verify that an empty enqueue still starts an idle UART on the following edge, simultaneous enqueue and dequeue still transmit the pre-edge head, a full dequeue reopens readiness after its edge, and neither a sampled reset nor an off-edge reset pulse permits an unintended byte load.",
+  "artifacts": {}
+}

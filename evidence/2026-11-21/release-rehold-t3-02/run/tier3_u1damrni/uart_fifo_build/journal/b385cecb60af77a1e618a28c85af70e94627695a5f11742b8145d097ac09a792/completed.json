@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_4:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 4,
+    "instruction": "In `byte_fifo`, add a default-enabled internal parameter for the `out_data` zero-on-empty mask and disable it only on `uart_fifo`\u2019s FIFO instance so the asynchronous LUTRAM head directly feeds `uart_tx.tx_data`. Keep the shared occupancy adder and the existing pointer, RAM-write, and handshake logic, including full-edge rejection and the one-edge minimum age before dequeue. Keep `uart_tx` live under `uart_fifo` and preserve its synchronous reset priority and payload capture on `tx_valid && tx_ready`, so stale RAM data while empty cannot enter a frame. Check that the first byte after reset and ",
+    "candidates": [
+      {
+        "iteration": 4,
+        "mutation": "standard",
+        "instruction": "In `byte_fifo`, add a default-enabled internal parameter for the `out_data` zero-on-empty mask and disable it only on `uart_fifo`\u2019s FIFO instance so the asynchronous LUTRAM head directly feeds `uart_tx.tx_data`. Keep the shared occupancy adder and the existing pointer, RAM-write, and handshake logic, including full-edge rejection and the one-edge minimum age before dequeue. Keep `uart_tx` live under `uart_fifo` and preserve its synchronous reset priority and payload capture on `tx_valid && tx_ready`, so stale RAM data while empty cannot enter a frame. Check that the first byte after reset and ",
+        "generated_source_sha256": "d4843f7bd7fe5eeb68fe781d2fd5ba916663abdc4242328c5a325f1042c54e99",
+        "final_source_sha256": "d4843f7bd7fe5eeb68fe781d2fd5ba916663abdc4242328c5a325f1042c54e99",
+        "generated_code_hash": "82d4739b06df338b",
+        "final_code_hash": "82d4739b06df338b",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.261,
+          "whs_ns": 0.086,
+          "lut_used": 31,
+          "ff_used": 27,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.011,
+          "total_power_w": 0.082
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\synth.tcl",
+          "sha256": "14409a520767b5827b2de326065ae62124deb191790ba9b3d43d50582260229c"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02\\tier3_u1damrni\\uart_fifo_build\\iter_004\\cand_standard\\uart_fifo.v",
+          "sha256": "2546b21ed4d34e7bd339a4cb88220079c47835e4554c1e4b82f99a97c25051b2"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "d4843f7bd7fe5eeb68fe781d2fd5ba916663abdc4242328c5a325f1042c54e99"
+  },
+  "artifacts": {}
+}

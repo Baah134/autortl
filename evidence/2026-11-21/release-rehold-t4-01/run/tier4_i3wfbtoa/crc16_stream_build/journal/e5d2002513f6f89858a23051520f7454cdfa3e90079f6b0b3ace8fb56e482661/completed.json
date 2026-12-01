@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "Replace `update_crc` and its 16-bit seed mux in `crc16_stream_core` with four `LUT6_2` instances that each produce a pair of terms from `t = x XOR (x >> 4)`, where `x` is the input byte XOR the selected seed\u2019s high byte. For each index `i` from 0 through 3, use the two input bits at `i` and `i+4`, the corresponding two `slot_crc` high-byte bits, and `slot_last` as the five shared inputs, tie `I5` high, and encode `t[i]` and `t[i+4]` directly in the two truth tables. Form the 16-bit result by XORing `t`, `t` shifted left by 5 and 12, and the selected seed\u2019s low byte shifted left by 8, folding t",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "Replace `update_crc` and its 16-bit seed mux in `crc16_stream_core` with four `LUT6_2` instances that each produce a pair of terms from `t = x XOR (x >> 4)`, where `x` is the input byte XOR the selected seed\u2019s high byte. For each index `i` from 0 through 3, use the two input bits at `i` and `i+4`, the corresponding two `slot_crc` high-byte bits, and `slot_last` as the five shared inputs, tie `I5` high, and encode `t[i]` and `t[i+4]` directly in the two truth tables. Form the 16-bit result by XORing `t`, `t` shifted left by 5 and 12, and the selected seed\u2019s low byte shifted left by 8, folding t",
+        "generated_source_sha256": "08358313d57f9e7507ceaa0f5dd1bd453b39714debecde070811041807bc9a9b",
+        "final_source_sha256": "08358313d57f9e7507ceaa0f5dd1bd453b39714debecde070811041807bc9a9b",
+        "generated_code_hash": "441504dc63707e6a",
+        "final_code_hash": "441504dc63707e6a",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.404,
+          "whs_ns": 0.178,
+          "lut_used": 16,
+          "ff_used": 18,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.018,
+          "total_power_w": 0.088
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "005d4b623352b88775115bc3cc9b0faaf79f5f9260a20d0a5342d010fa105e4b"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_003\\cand_standard\\crc16_stream.v",
+          "sha256": "4e511a0b73f507df0edf4b72d80004433080cbbce3abfb96767d6c632881a7c4"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "08358313d57f9e7507ceaa0f5dd1bd453b39714debecde070811041807bc9a9b"
+  },
+  "artifacts": {}
+}

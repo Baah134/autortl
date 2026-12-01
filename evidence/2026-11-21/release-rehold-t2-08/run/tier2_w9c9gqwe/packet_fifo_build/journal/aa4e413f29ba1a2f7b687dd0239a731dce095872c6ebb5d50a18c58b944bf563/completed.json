@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both circular pointers with `DEPTH` compacted slots, each holding a `WIDTH+1`-bit tuple, and drive `out_data` and `out_last` directly from slot zero\u2019s FFs. On a pop, shift the surviving tuples toward slot zero, then place any simultaneously accepted tuple at the index given by occupancy after the pop, with the append taking priority at that slot so an empty push or a depth-one replacement captures directly into slot zero on the accepting edge. Keep occupancy-derived valid and combinational ready, exact capacity, full simultaneous pop/push,",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both circular pointers with `DEPTH` compacted slots, each holding a `WIDTH+1`-bit tuple, and drive `out_data` and `out_last` directly from slot zero\u2019s FFs. On a pop, shift the surviving tuples toward slot zero, then place any simultaneously accepted tuple at the index given by occupancy after the pop, with the append taking priority at that slot so an empty push or a depth-one replacement captures directly into slot zero on the accepting edge. Keep occupancy-derived valid and combinational ready, exact capacity, full simultaneous pop/push,",
+        "generated_source_sha256": "c5aec6f735f5dab1f1641b855faba6d031ec2cd56e842dbd60cb298c63a1de21",
+        "final_source_sha256": "c5aec6f735f5dab1f1641b855faba6d031ec2cd56e842dbd60cb298c63a1de21",
+        "generated_code_hash": "e361e329960ada2d",
+        "final_code_hash": "e361e329960ada2d",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -0.363,
+          "whs_ns": 0.167,
+          "lut_used": 23,
+          "ff_used": 29,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.014,
+          "total_power_w": 0.085
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "0275d95d44683d7797d3eb7b07635bd58c4fc61e542e597305eeb20b52cde351"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+          "sha256": "b5ea0f06f808b54cf242f91d45b285794224c5cea420e46dbae74d83a6754857"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "policy_improvement",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": true,
+        "wns_ns": 0.159,
+        "whs_ns": 0.165,
+        "lut_used": 18,
+        "ff_used": 30,
+        "dsp_used": 0,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.014,
+        "total_power_w": 0.084
+      },
+      "adopted": true,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+        "sha256": "b5ea0f06f808b54cf242f91d45b285794224c5cea420e46dbae74d83a6754857"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\packet_fifo.v",
+        "sha256": "845d717ed18ac51b1f0409cd497f886c7cc3372c6863a89e0115060027c189c3"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "74835ba0671e9da9a9cad37bbbd45ec127017a7eda7b609d298ba272d25cceaa"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "c7f5b9919cfa3dc357e9c7d92b24c3b3d4bb5c1438507e1cb32fcc29a01024a0"
+    },
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "c7f5b9919cfa3dc357e9c7d92b24c3b3d4bb5c1438507e1cb32fcc29a01024a0"
+  },
+  "artifacts": {}
+}

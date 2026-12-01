@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete RTL unit defines the child first and `fir16_sym` last, with the required ports, widths, signedness, `clk`, and no parameters.\n- Top latency annotation: PASS \u2014 `fir16_sym` declares `// @latency 5`, matching the authoritative top latency.\n- Cycle behavior and handshakes: PASS \u2014 The five elastic slots preserve minimum transfer age 5, one-sample-per-cycle throughput, bubble collapse, and registered output stability under backpressure.\n- Reset and history: PASS \u2014 Synchronous active-high reset clears slot validity and history, takes priority over acceptance, and has no off-edge effect. History advances only on accepted inputs.\n- FIR arithmetic: PASS \u2014 The signed datapath preserves the coefficients and exact accumulation. The DSP-based rounding computes the specified round-half-up result, and the upper two bits select the correct saturation rail across the reachable range.\n- RTL coding rules: PASS \u2014 The source uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The retained script uses the required device, out-of-context flow, clock constraints, and severity promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. The required tools exited successfully with verified logs, the frozen independent testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the routed timing and utilization reports, and the routed utilization excerpt confirms 19 LUTs and 301 FFs.\n- Setup timing: PASS \u2014 Routed WNS is +0.264 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.125 ns, consistent with `timing_met=true`.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and have the same `(LUTs, FFs)` tuple of `(19, 301)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 11 of 12\n- Failed: 1 of 12\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 4 passes behavioral verification and closes setup and hold timing. Both timing-feasible designs use 19 LUTs and 301 FFs, so the candidate falls short of the strict lexicographic improvement required by `minimize_luts`.",
+      "recommendation": "REJECT",
+      "passed": 11,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

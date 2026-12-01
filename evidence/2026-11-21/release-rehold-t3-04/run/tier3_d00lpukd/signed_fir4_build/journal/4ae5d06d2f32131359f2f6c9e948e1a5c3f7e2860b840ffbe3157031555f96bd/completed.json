@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the uniform 13-bit `sample*` and `tap*` arithmetic with signed tap widths of 10, 11, 11 and 9 bits for `3*x`, `5*prev1`, `7*prev2` and `2*prev3`, explicitly sign-extending each operand to its tap width before shifting or doing arithmetic. Form `tap0 - tap1` at signed 11 bits and `tap2 - tap3` at signed 12 bits, extending operands before subtraction and both differences to 13 bits before the final addition so the exact \u22122169 and +2166 results survive. Preserve the dedicated `full_flag`/`port_ready` path, acceptance-only history updates, all three elastic slots, registered output data and valid, synchronous reset priority, and the top `// @latency 3` annotation and minimum transfer age. Use the frozen integration scoreboard to check both signed extrema, history across invalid and blocked inputs, full-slot replacement, and off-edge reset pulses while leaving invalid output payload unspecified.",
+  "artifacts": {}
+}

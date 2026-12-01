@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `uart_fifo` preserves its ports and parameterless interface. The unconditional `uart_tx` instance drives the top-level `tx`.\n- Latency annotation: PASS \u2014 Authoritative top latency is unknown, so no numeric annotation is required.\n- FIFO behavior: PASS \u2014 The occupancy update preserves enqueue, dequeue and hold behavior, including at depth one. A full FIFO still rejects an input on a dequeue edge. An empty enqueue can first start a frame on the following edge. The UART samples the internal head only when valid.\n- UART behavior and reset: PASS \u2014 The idle index preserves registered `tx`, bit durations across the supported `CLKS_PER_BIT` range, final-stop-cycle readiness, back-to-back frames and synchronous active-high reset priority.\n- RTL coding rules: PASS \u2014 The source uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Fixed testbench and implementation flow: PASS \u2014 The candidate uses the frozen testbench, the specified device, the 10 ns `clk` and the fixed chip-top I/O constraints. The retained script preserves the required error promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tools exited successfully, simulation emitted the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the candidate\u2019s routed reports, and the routed utilization excerpt agrees with the authoritative 31-LUT metric.\n- Timing closure: PASS \u2014 `timing_met=true`, with routed setup WNS of +0.261 ns and hold WHS of +0.086 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The candidate improves the lexicographic `(LUTs, FFs)` pair from `(34, 27)` to `(31, 27)`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 4 passes the mandatory gates and uses three fewer routed LUTs than the timing-feasible previous best, with the FF count unchanged at 27. The source preserves the FIFO-to-UART transfer timing and registered serial output.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

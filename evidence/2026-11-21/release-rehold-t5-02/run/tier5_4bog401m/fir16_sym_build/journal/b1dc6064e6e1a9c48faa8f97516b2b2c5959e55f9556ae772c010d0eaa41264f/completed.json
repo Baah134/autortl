@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the fabric addition that drives `incremented_quotient` with a combinational DSP48E1 ALU configured to add zero to the zero-extended low 16 bits of `quotient`, using `round_up` as carry-in and taking the low 16 bits of `P`. Bypass the multiplier and disable all DSP input, control and output pipeline registers, keeping the seed\u2019s slot-4 accumulator and parallel slot-5 saturation predicates, including the positive overflow at quotient 32767 with rounding and the negative rail at quotient \u221232769. Keep the existing slot-5 result register and its reset-qualified update enable, the five elastic slots, bubble collapse, one-sample-per-cycle throughput, stall hold and synchronous reset priority over acceptance and history updates. Preserve the `fir16_sym` interface and top `// @latency 5` annotation, with earliest transfer at edge k+5 for a sample accepted at edge k and unspecified payload while `out_valid` is low.",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+# PLAN — iteration 2
+
+## Current state assessment
+
+Iteration 1 passed verification and was promoted as `timing_progress` at 21 LUTs and 26 FFs, with routed setup WNS of −0.127 ns and hold WHS of +0.148 ns. The advisory trial also reported −0.127 ns on the occupancy-register path through a LUT3 and OBUF to `in_ready`. Pad and clock insertion delay leave little routing margin, and the full FIFO must still let `out_ready` change `in_ready` between edges. Timing closure comes first under the fixed 10 ns `clk` and zero I/O delays. Promotion requires all deterministic gates and evaluator ACCEPT, including the frozen independent testbench, successful tool receipts with `TEST PASSED` and `SYNTH_COMPLETE`, and valid retained routed metrics. Nonnegative setup and hold slack with `timing_met=true` qualifies as `timing_recovery`. A still-infeasible candidate can qualify only as `timing_progress` with strictly better setup WNS and hold within the harness tolerance. Between feasible designs, compare LUTs first and FFs second.
+
+## Hypothesis
+
+Replacing the binary occupancy counter with registered occupancy thresholds should simplify the ready path to a two-input LUT feeding the OBUF and may recover the missing 0.127 ns through better placement and routing, at an expected cost of one extra FF at the default depth and no DSP48 or BRAM.
+
+## Instruction for generator
+
+In `sync_fifo_core`, replace the binary occupancy counter with `DEPTH` registered threshold bits for occupancy at least 1 through `DEPTH`, clearing them on synchronous active-high reset, shifting the thresholds toward higher occupancy on push-only with a 1 entering at the low end, shifting toward lower occupancy on pop-only with a 0 entering at the high end, and holding on simultaneous transfers or idle. Drive `out_valid` from the first threshold and `in_ready` from the inverse of the last threshold OR `out_ready`; use adjacent thresholds for exact occupancy tests in the existing append logic and direct thresholds for the shift tests, treating threshold zero as true and thresholds above `DEPTH` as false. Keep the registered head, full-width ordered slots, and reset-priority payload holds so the FIFO preserves stall stability, full simultaneous replacement, no empty bypass, and minimum transfer age 1 across WIDTH 1–16 and DEPTH 1–8, with invalid payload left unspecified. Preserve the fixed `sync_fifo` interface and `// @latency 1`, keep the parameterized core live under the wrapper, and use the retained routed report to check whether the new ready path improves full-design setup slack while meeting the hold gate.

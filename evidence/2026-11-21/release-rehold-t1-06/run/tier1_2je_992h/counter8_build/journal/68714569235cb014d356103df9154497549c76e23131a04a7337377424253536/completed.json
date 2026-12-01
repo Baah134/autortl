@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The self-contained RTL unit preserves `counter8`, its port names, widths and signedness, and its parameterless interface.\n- Declared top latency: PASS \u2014 `counter8` declares `// @latency 1`, matching the authoritative one-cycle latency.\n- Counter behavior: PASS \u2014 On each rising `clk` edge, synchronous active-high reset takes priority. Otherwise, the counter holds when disabled and increments modulo 256 when enabled. The output is driven by the count register, with no added stage.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers, unconditional combinational assignments, and nonblocking sequential assignments. It retains the full register reset and uses no synthesis initialization.\n- Fixed testbench, tools, and constraints: PASS \u2014 The evidence shows the frozen integration testbench and fixed Vivado flow on `xc7a35tcpg236-1`, with a 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Compilation, elaboration, and simulation: PASS \u2014 The process-exit gate passed, and `xsim -runall` recorded the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The retained routed reports support the authoritative metrics.\n- Setup and hold timing: PASS \u2014 `timing_met=true`, with setup WNS of +0.404 ns and hold WHS of +0.260 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(LUTs, FFs)` pair is `(7, 8)` versus `(6, 8)` for the previous best, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes timing, but uses one more LUT at the same FF count. The previous best already meets setup and hold, so the higher register-to-register slack does not qualify the candidate for promotion under `minimize_luts`.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and compilation boundary: PASS \u2014 The complete unit preserves the `uart_rx_fifo` interface and keeps all three required child modules live under the top.\n- Top latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- UART and error counters: PASS \u2014 The receiver and counter logic preserve parameter-dependent sampling, registered pulses, saturation, and synchronous reset priority.\n- FIFO cycle behavior: PASS \u2014 The registered head exposes an empty FIFO\u2019s first write immediately after the write edge, advances on the pop edge, and holds under backpressure. The design preserves full simultaneous pop and push, overflow timing, and zero output when empty across the supported depths.\n- Fixed flow and independent verification: PASS \u2014 The five-rung ladder is ALIVE. The retained flow uses the fixed device, clock, I/O constraints, and testbench. Required tool exits are verified, simulation emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metrics and timing: PASS \u2014 The retained routed evidence supports `timing_met=true`, with setup WNS of +0.033 ns and hold WHS of +0.060 ns.\n- Improvement classification: PASS \u2014 The recorded `timing_recovery` matches the measured transition from a timing-infeasible previous best to a timing-feasible candidate.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate closes routed timing at the fixed 10 ns clock. Setup WNS improved from \u22121.296 ns to +0.033 ns, and hold slack remained nonnegative. The verified cycle behavior and mandatory gates support acceptance as `timing_recovery`. The increase from 50 to 52 LUTs and from 50 to 58 FFs is permitted for feasibility recovery.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

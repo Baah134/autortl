@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `elastic_dot4_core`, replace the `use_dsp = \"no\"` result register and its conditional sum assignment with one DSP48E1 configured as a fabric-input `A:B + C` adder, with both 17-bit partials zero-extended to 48 bits, input and control registers bypassed, and `PREG=1`. Drive `out_data` from the low 18 bits of `P` and enable the P register only when `rst` is low, `stage2_ready` is true and old `v1` is set, preserving all carries through the maximum result of 260100. Keep the four DSP multipliers, both stage-1 pair sums and their capture enables, and the existing `v1`, `v2` and ready logic so reset still aborts both slots synchronously and the pipeline preserves stall stability, full simultaneous replacement and minimum transfer age two. Preserve the parameter-free top interface and its `// @latency 2` annotation, with invalid `out_data` left unspecified.",
+  "artifacts": {}
+}

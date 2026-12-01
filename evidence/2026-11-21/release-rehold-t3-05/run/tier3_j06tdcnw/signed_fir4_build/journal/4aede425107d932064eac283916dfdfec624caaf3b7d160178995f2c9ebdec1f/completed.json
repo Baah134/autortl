@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the `in_ready` assignment from `r1` with a two-input function of a dedicated full-state FF and live `out_ready`, high whenever the FF is clear or `out_ready` is high, and keep the existing ready chain for internal stage enables. On each rising edge of `clk`, synchronously clear the FF with priority on `rst`; otherwise capture the conjunction of the three next valid bits computed from the same old-state ready and valid conditions that update `v1`, `v2`, and `v3`. Preserve the exact signed FIR and accepted-sample history, the three elastic slots, registered outputs, full retire/advance/replace, blocked-output hold, synchronous reset behavior, and top `// @latency 3`. Check the full-state invariant across all eight slot patterns and every `rst`, `in_valid`, and `out_ready` combination, including off-edge `out_ready` changes while full and off-edge reset pulses, and inspect the routed `in_ready` path to verify whether the dedicated launch FF reduced delay.",
+  "artifacts": {}
+}

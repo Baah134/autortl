@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The complete RTL unit defines `fir16_sym` with the prescribed ports, widths, signedness, and clock, and introduces no parameters or external dependencies.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and reset: PASS \u2014 The five elastic slots, register enables, backpressure, accepted-sample history, and synchronous active-high reset are preserved. Minimum transfer age remains five cycles, with one sample per cycle sustained when unstalled.\n- FIR arithmetic: PASS \u2014 The coefficients, signed widths, accumulation, and rounding are preserved. A mismatch between rounded bits 16 and 15 detects signed 16-bit overflow, and bit 16 selects the correct saturation rail. The result is registered under the original enable.\n- Fixed tools and constraints: PASS \u2014 The candidate uses the frozen testbench and the same out-of-context flow, `xc7a35tcpg236-1` device, and 6.667 ns `clk` constraint.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tool exits were verified, the independent integration testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The candidate report manifest identifies the retained routed timing and utilization reports, and the structured utilization agrees with the routed excerpt at 18 LUTs and 301 FFs.\n- Setup and hold closure: PASS \u2014 Routed WNS is +0.332 ns and WHS is +0.094 ns, consistent with `timing_met=true`.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The candidate\u2019s `(18 LUTs, 301 FFs)` strictly improves on `(23 LUTs, 301 FFs)`, consistent with the recorded `objective` classification.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe saturation change preserves the signed FIR result and the five-slot pipeline\u2019s observable behavior. The candidate passed the deterministic gates, closed setup and hold under the fixed constraints, and used five fewer routed LUTs than the previous best.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

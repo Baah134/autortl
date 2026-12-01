@@ -1,0 +1,298 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.003,
+    "ff_pct": 0.009615384615384616,
+    "ff_total": 41600,
+    "ff_used": 4,
+    "lut_pct": 0.014423076923076924,
+    "lut_total": 20800,
+    "lut_used": 3,
+    "reg2reg_wns_ns": 8.165,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.071,
+    "whs_ns": 0.176,
+    "wns_ns": 0.565
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\debouncer_top.v",
+    "sha256": "75c2a481eddae2961f8924d2e67d923accf716cb9e4d272b84b268d1df966829",
+    "text": "`timescale 1ns/1ps\r\n// @latency 0\r\nmodule debouncer_top (\r\n    input wire clk,\r\n    input wire rst,\r\n    input wire noisy,\r\n    output wire clean\r\n);\r\n    reg [2:0] mismatch_count;\r\n    reg       clean_reg;\r\n\r\n    wire       sample_match;\r\n    wire       count_reset;\r\n    wire       sample_mismatch;\r\n    wire [3:0] next_state;\r\n\r\n    assign clean = clean_reg;\r\n    assign sample_match = noisy ~^ clean_reg;\r\n    assign count_reset = sample_match | rst;\r\n    assign sample_mismatch = sample_match ^ 1'b1;\r\n\r\n    // A carry out of the three count bits toggles the registered output.\r\n    assign next_state = {clean_reg, mismatch_count} +\r\n                        {3'b000, sample_mismatch};\r\n\r\n    // Binary transition check by cases covers all 64 combinations.\r\n    // Reset clears both registers in 32 cases. A match clears only the\r\n    // count in 16 cases. Of the 16 mismatches, 14 advance the count and\r\n    // two wrap it and toggle clean on the eighth edge, one per direction.\r\n    always @(posedge clk) begin\r\n        if (count_reset)\r\n            mismatch_count <= 3'd0;\r\n        else\r\n            mismatch_count <= next_state[2:0];\r\n\r\n        if (rst)\r\n            clean_reg <= 1'b0;\r\n        else\r\n            clean_reg <= next_state[3];\r\n    end\r\n\r\n    // Candidate resource mapping and routed setup and hold require Vivado\r\n    // reports from the fixed flow before promotion.\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": true,
+  "first_violated_path_excerpt": null,
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\synth.tcl",
+      "sha256": "a9a6f74252b4b2cf4a7eea27fa7c68920829995502d924ddaa84f8b3c91f8f70",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/debouncer_top.v\" \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/modules_rev1/debouncer/debouncer.v\"\r\nset fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing.xdc\"\r\nsynth_design -top debouncer_top -flatten_hierarchy rebuilt \r\nset fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_io.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}}\r\nputs $fp {set data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]}\r\nputs $fp {if {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}}\r\nputs $fp {if {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_io.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing.rpt\"\r\nopt_design\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/methodology.rpt\" }\r\ncatch { report_qor_suggestions -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/qor_suggestions.rpt\" }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing.xdc",
+      "sha256": "fa142c09f0fadb5e303ca9fea08c02bc353451533e44aeee9cd9a0231cc8bede",
+      "text": "create_clock -period 10.000 -name clk [get_ports clk]\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing_io.tcl",
+      "sha256": "21944c8a03b5932dc6d657933f15366f39ff79742a789d7a691793f9473a71d3",
+      "text": "if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}\r\nset data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]\r\nif {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}\r\nif {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": null,
+  "measured_improvement": false,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "minimize_luts",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.003,
+    "ff_pct": 0.009615384615384616,
+    "ff_total": 41600,
+    "ff_used": 4,
+    "lut_pct": 0.009615384615384616,
+    "lut_total": 20800,
+    "lut_used": 2,
+    "reg2reg_wns_ns": 8.155,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.073,
+    "whs_ns": 0.213,
+    "wns_ns": 0.577
+  },
+  "previous_best_timing_feasible": true,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\power.rpt",
+      "sha256": "c26a982a6f85c53a7f00708f47105c0de7cb8b073dfb3d8f9e7fd3e089e45cf6",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Thu Nov 26 04:00:07 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/power.rpt\r\n| Design           : debouncer_top\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.071        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.003        |\r\n| Device Static (W)        | 0.068        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.6        ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing.rpt",
+      "sha256": "05ba6213e83996803404e5bb77f7f7aca4301dcd6986804c91508c90eb208160",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 03:59:33 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing.rpt\r\n| Design       : debouncer_top\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latc",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "9be2ab7fbd5c166e94ff4b7653f0df3a78d5aa905dbb574243ce20afb718d0c0",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 04:00:07 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_reg2reg.rpt\r\n| Design       : debouncer_top\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (MET) :             8.165ns  (required time - arrival time)\r\n  Source:                 clean_reg_reg/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            mismatch_count_reg[0]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Re",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing_routed.rpt",
+      "sha256": "20ffdd1da3893a6097dd6fc49c23783fe7d01deff942b1d78bf9188e929f4492",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 04:00:07 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/timing_routed.rpt\r\n| Design       : debouncer_top\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch a",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\utilization.rpt",
+      "sha256": "bc6165d5d321589c8edfabba292e7a73218e5cae55baf6ead440c12d2b3e4a4d",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Thu Nov 26 03:59:33 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/utilization.rpt\n| Design       : debouncer_top\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*             |    3 |     0 |          0 |     20800 |  0.01 |\n|   LUT as Logic          |    3 |     0 |          0 |     20800 |  0.01 |\n|   LUT as Memory         |    0 |     0 |          0 |    ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\utilization_routed.rpt",
+      "sha256": "ff1f06fe5ace099cc545dc370e199fb6b61e2db4313976c77f8cb99c258102fa",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Thu Nov 26 04:00:07 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/utilization_routed.rpt\n| Design       : debouncer_top\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs              |    3 |     0 |          0 |     20800 |  0.01 |\n|   LUT as Logic          |    3 |     0 |          0 |     20800 |  0.01 |\n|   LUT as Mem",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\power.rpt",
+      "sha256": "c26a982a6f85c53a7f00708f47105c0de7cb8b073dfb3d8f9e7fd3e089e45cf6"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing.rpt",
+      "sha256": "05ba6213e83996803404e5bb77f7f7aca4301dcd6986804c91508c90eb208160"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "9be2ab7fbd5c166e94ff4b7653f0df3a78d5aa905dbb574243ce20afb718d0c0"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\timing_routed.rpt",
+      "sha256": "20ffdd1da3893a6097dd6fc49c23783fe7d01deff942b1d78bf9188e929f4492"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\utilization.rpt",
+      "sha256": "bc6165d5d321589c8edfabba292e7a73218e5cae55baf6ead440c12d2b3e4a4d"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\utilization_routed.rpt",
+      "sha256": "ff1f06fe5ace099cc545dc370e199fb6b61e2db4313976c77f8cb99c258102fa"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "e174d0746dec102516d9cea3026459dc6e7027c4477707c372f5cfe9cb2c2a9e",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xelab.log",
+        "output_log_sha256": "8397894b00de7109efc1eae1d2dbb207fde2b88f5111374bee89a50fae3c8ef9",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xsim.log",
+        "output_log_sha256": "f7cf37ef3e282909b21818c6f3f0ab6b33189b63082e22f3b4947bae1c5b0451",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xvlog.log",
+        "output_log_sha256": "346d476319b49f6de75b4f275b7d1b6c6912b14d40de95ae94e0e3ae98aedbca",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 0.9915140999983123,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xvlog.log",
+        "output_log_sha256": "883af047daedd1e1a1e88700819de5bda9c4717d405fddcce32e1f56649ac820",
+        "pid": 24092,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 0.9654310000005353,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xvlog.log",
+        "output_log_sha256": "346d476319b49f6de75b4f275b7d1b6c6912b14d40de95ae94e0e3ae98aedbca",
+        "pid": 27920,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.3333447000004526,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xelab.log",
+        "output_log_sha256": "8397894b00de7109efc1eae1d2dbb207fde2b88f5111374bee89a50fae3c8ef9",
+        "pid": 21536,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.9784233999998833,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xsim.log",
+        "output_log_sha256": "f7cf37ef3e282909b21818c6f3f0ab6b33189b63082e22f3b4947bae1c5b0451",
+        "pid": 2092,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 107.06715970000005,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "e174d0746dec102516d9cea3026459dc6e7027c4477707c372f5cfe9cb2c2a9e",
+        "pid": 20680,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "5583e6d28afc69a0606d0a0ad7048827cb1c5a6154b99f7da1df09b526a43d9d",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/debouncer_top.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module debouncer_top\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/modules_rev1/debouncer/debouncer.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module debouncer\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/debouncer_top_tb.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module debouncer_top_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "346d476319b49f6de75b4f275b7d1b6c6912b14d40de95ae94e0e3ae98aedbca",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe debouncer_top_tb -s debouncer_top_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.debouncer_top\r\nCompiling module work.debouncer_top_tb\r\nBuilt simulation snapshot debouncer_top_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "8397894b00de7109efc1eae1d2dbb207fde2b88f5111374bee89a50fae3c8ef9",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Thu Nov 26 03:58:19 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/debouncer_top_tb_snap/xsim_script.tcl\r\n# xsim {debouncer_top_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\nTEST PASSED\r\n$finish called at time : 1071 ns : File \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/debouncer_top_tb.v\" Line 240\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Thu Nov 26 03:58:21 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "f7cf37ef3e282909b21818c6f3f0ab6b33189b63082e22f3b4947bae1c5b0451",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Thu Nov 26 03:58:22 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 542.199 ; gain = 227.473\r\n# read_verilog \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/debouncer_top.v\" \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/fun",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t1-05\\tier1_r0uxtkvq\\debouncer_build\\iter_003\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "e174d0746dec102516d9cea3026459dc6e7027c4477707c372f5cfe9cb2c2a9e",
+      "tail": "ogs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/methodology.rpt\r\nINFO: [Timing 38-35] Done setting XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# catch { report_qor_suggestions -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/qor_suggestions.rpt\" }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 1969.383 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 0:53.71:46.29\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.043 . Memory (MB): peak = 1969.383 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t1-05/tier1_r0uxtkvq/debouncer_build/iter_003/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Thu Nov 26 04:00:08 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

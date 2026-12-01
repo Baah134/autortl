@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` retains the port names, directions, widths, signedness, and all eight signed coefficient parameters and defaults. `y_out` is driven directly by the signed 32-bit output register.\n- Declared latency: PASS \u2014 The top includes `// @latency 1`, matching the authoritative declaration.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset clears all eight delay registers and the output register with priority. On every other rising edge, the delay line advances and the output captures the result from the prior tap values.\n- Signed arithmetic and reference behavior: PASS \u2014 Each signed 16-bit product fits in 32 bits. Each compressor preserves its input sum modulo 2\u00b3\u00b2, and all eight products contribute exactly once. This matches the frozen FIR expression for every supported coefficient value, including overflow.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Flow and metric integrity: PASS \u2014 The candidate uses the fixed testbench, device, out-of-context flow, and clock constraints. Retained routed reports support the structured metrics.\n- Timing comparison: PASS \u2014 Both designs remain timing-infeasible. Setup WNS improved from \u22129.981 ns to \u22122.426 ns, and hold WHS improved from +0.171 ns to +0.411 ns, supporting the recorded `timing_progress` classification.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the fixed FIR behavior and passes the verification gates. Routed setup slack improved by 7.555 ns and hold slack improved by 0.240 ns under the same constraints. These results qualify for promotion as `timing_progress`. Setup timing remains open, and the increases in LUTs, DSPs, and power do not disqualify the measured progress.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

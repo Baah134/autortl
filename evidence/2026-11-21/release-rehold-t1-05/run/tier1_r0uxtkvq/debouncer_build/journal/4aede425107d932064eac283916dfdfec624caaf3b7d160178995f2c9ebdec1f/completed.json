@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `debouncer_top`, replace the direct `u_debouncer` instance with four always-enabled `FDRE` registers on `clk`, using `rst` on their dedicated synchronous reset inputs and driving `clean` directly from its register; keep the exact ports and `// @latency 0`. Use two `LUT6_2` primitives with the three current count bits, registered `clean`, and `noisy` on the five shared inputs and `I5` tied high, pairing the low and middle count next bits in one LUT and the high count next bit and `clean` next bit in the other. Define the count next state as zero on a matching sample and a three-bit modulo-eight increment on a mismatch, so seven wraps to zero on the same edge that loads `noisy` into `clean`; hold `clean` on every other non-reset edge. Independently check all 64 combinations of current state, `rst`, and `noisy` against the typed transition rule, including reset at count seven and both output transition directions, and confirm that the eighth sample still observes the old registered value before its edge and the ninth observes the new value.",
+  "artifacts": {}
+}

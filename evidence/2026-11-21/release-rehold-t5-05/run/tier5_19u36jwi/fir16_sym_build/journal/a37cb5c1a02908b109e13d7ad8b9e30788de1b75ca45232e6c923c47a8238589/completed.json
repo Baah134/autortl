@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_7:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 7\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `fir16_sym` last and preserves the required ports, widths, signedness, and parameter-free interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and reset: PASS \u2014 The five elastic slots preserve the minimum transfer age of five cycles, one-sample-per-cycle throughput, and registered output hold under backpressure. Synchronous active-high reset takes priority and clears valid state and sample history.\n- FIR arithmetic: PASS \u2014 The narrowed partial sums fit their signed ranges. Moving the rounding bias into the first partial sum preserves exact rounding, and the output logic saturates at both signed limits.\n- Fixed flow and constraints: PASS \u2014 The retained flow uses the frozen testbench, prescribed tools, `xc7a35tcpg236-1`, and the fixed 6.667 ns `clk` constraint in out-of-context mode.\n- Tool exits and synthesis completion: PASS \u2014 All required tool exits were verified at zero, and the Vivado log contains `SYNTH_COMPLETE`.\n- Independent integration simulation: PASS \u2014 The five-rung ladder reports ALIVE, and the frozen checker emitted the standalone `TEST PASSED` verdict.\n- Routed metric integrity: PASS \u2014 The retained routed reports and structured metrics agree on the candidate\u2019s utilization and reported register-to-register setup slack.\n- Setup timing: PASS \u2014 Routed WNS is +0.951 ns.\n- Hold timing: PASS \u2014 Routed WHS is +0.146 ns, consistent with `timing_met=true`.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate uses 19 LUTs and 245 FFs versus the previous best\u2019s 17 LUTs and 245 FFs. The higher LUT count fails `minimize_luts`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 10 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 7 passes verification and closes setup and hold timing. The previous best already closes timing, so promotion requires a strict improvement in the lexicographic `(LUTs, FFs)` objective. Iteration 7 uses two more LUTs with the same FF count and fails that mandatory criterion.",
+      "recommendation": "REJECT",
+      "passed": 10,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

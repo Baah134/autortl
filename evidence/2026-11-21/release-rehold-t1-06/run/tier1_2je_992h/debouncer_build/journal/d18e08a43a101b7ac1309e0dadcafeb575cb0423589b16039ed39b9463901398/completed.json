@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n// @latency 0\nmodule debouncer_top (\n    input  wire clk,\n    input  wire rst,\n    input  wire noisy,\n    output wire clean\n);\n    reg       clean_reg;\n    reg [2:0] differing_count;\n    wire      mismatch;\n    wire      update_clean;\n    wire [2:0] next_count;\n\n    assign clean = clean_reg;\n    assign mismatch = noisy ^ clean_reg;\n\n    // The three-bit increment wraps to zero on the eighth mismatch.\n    assign next_count[0] = mismatch & ~differing_count[0];\n    assign next_count[1] = mismatch & (differing_count[1] ^ differing_count[0]);\n    assign next_count[2] = mismatch & (differing_count[2] ^ (&differing_count[1:0]));\n    assign update_clean = mismatch & (&differing_count);\n\n    always @(posedge clk) begin\n        if (rst) begin\n            differing_count <= 3'd0;\n            clean_reg <= 1'b0;\n        end else begin\n            differing_count <= next_count;\n            if (update_clean)\n                clean_reg <= noisy;\n        end\n    end\nendmodule",
+  "artifacts": {}
+}

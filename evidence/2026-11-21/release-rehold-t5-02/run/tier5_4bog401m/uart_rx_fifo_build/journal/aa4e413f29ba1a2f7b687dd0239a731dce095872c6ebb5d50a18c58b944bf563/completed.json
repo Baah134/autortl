@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "In `rx_fifo`, replace the `out_valid ? storage[read_ptr] : 8'b0` output mux with a head storage register that drives `out_data` directly, and use the circular LUTRAM for queued bytes behind that head while keeping total logical capacity at `2^ADDR_BITS` for `ADDR_BITS=1..4`. Load `wr_data` into the head on an accepted empty write or a simultaneous pop and push at occupancy one, promote the oldest tail byte on a pop at higher occupancy, clear the head on reset or a pop that empties the FIFO, and hold it otherwise. Preserve pre-edge push and pop decisions, full simultaneous replacement, tail poi",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "In `rx_fifo`, replace the `out_valid ? storage[read_ptr] : 8'b0` output mux with a head storage register that drives `out_data` directly, and use the circular LUTRAM for queued bytes behind that head while keeping total logical capacity at `2^ADDR_BITS` for `ADDR_BITS=1..4`. Load `wr_data` into the head on an accepted empty write or a simultaneous pop and push at occupancy one, promote the oldest tail byte on a pop at higher occupancy, clear the head on reset or a pop that empties the FIFO, and hold it otherwise. Preserve pre-edge push and pop decisions, full simultaneous replacement, tail poi",
+        "generated_source_sha256": "ee6a275ace1335749c4fe42b8761c4c39e33cee284d572de32d94ac6693c9f1e",
+        "final_source_sha256": "ee6a275ace1335749c4fe42b8761c4c39e33cee284d572de32d94ac6693c9f1e",
+        "generated_code_hash": "72264391ea145a38",
+        "final_code_hash": "72264391ea145a38",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.015,
+          "whs_ns": 0.071,
+          "lut_used": 56,
+          "ff_used": 58,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.004,
+          "total_power_w": 0.074
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\uart_rx_fifo_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\uart_rx_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "8650359766f6675b85b7d0b4f05b520fbe782bb1f250459c7f0f1a7b32d02056"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\uart_rx_fifo_build\\iter_001\\cand_standard\\uart_rx_fifo.v",
+          "sha256": "a1fe999cde41896515be1d557002958171266f4197709254564457575b1df236"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "ee6a275ace1335749c4fe42b8761c4c39e33cee284d572de32d94ac6693c9f1e"
+  },
+  "artifacts": {}
+}

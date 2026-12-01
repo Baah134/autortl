@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "Replace the eight-term multiply-add expression feeding `y_out` with eight independent signed 16\u00d716 products and a combinational 32-bit 3:2 compressor tree that reduces eight operands to six, then four, three and two, followed by one CARRY4-friendly addition. Keep the products eligible for DSP48E1 inference and direct the reduction to fabric, shifting each compressor carry by one bit and retaining the low 32 bits at every stage to preserve signed high bits and modulo-2\u00b3\u00b2 overflow for all coefficient overrides. Preserve the exact interface, parameter defaults, `// @latency 1`, and existing `pose",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "Replace the eight-term multiply-add expression feeding `y_out` with eight independent signed 16\u00d716 products and a combinational 32-bit 3:2 compressor tree that reduces eight operands to six, then four, three and two, followed by one CARRY4-friendly addition. Keep the products eligible for DSP48E1 inference and direct the reduction to fabric, shifting each compressor carry by one bit and retaining the low 32 bits at every stage to preserve signed high bits and modulo-2\u00b3\u00b2 overflow for all coefficient overrides. Preserve the exact interface, parameter defaults, `// @latency 1`, and existing `pose",
+        "generated_source_sha256": "f1cc6ea5f577def02f023da1dfaa0dcf896be727d4d8928ad50a6da981ebabe2",
+        "final_source_sha256": "f1cc6ea5f577def02f023da1dfaa0dcf896be727d4d8928ad50a6da981ebabe2",
+        "generated_code_hash": "7dea03c494f34c8f",
+        "final_code_hash": "7dea03c494f34c8f",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -2.426,
+          "whs_ns": 0.411,
+          "lut_used": 231,
+          "ff_used": 32,
+          "dsp_used": 8,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.023,
+          "total_power_w": 0.091
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "84c0f1119938f09c039e8ba81fd6dc1d73eac280511fb87b2ecb070b0a38397b"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\cand_standard\\fir8.v",
+          "sha256": "c67bfdced9a49badfd20f5ca2cabed6aba8a9c27cd7acbc9070b597968dae3a2"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "NOT_ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "timing_not_closed",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": false,
+        "wns_ns": -4.873,
+        "whs_ns": 0.416,
+        "lut_used": 273,
+        "ff_used": 32,
+        "dsp_used": 8,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.029,
+        "total_power_w": 0.097
+      },
+      "adopted": false,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\cand_standard\\fir8.v",
+        "sha256": "c67bfdced9a49badfd20f5ca2cabed6aba8a9c27cd7acbc9070b597968dae3a2"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\doctor_rtl_surgery_trial\\fir8.v",
+        "sha256": "116dbaf4960102bd396f5c69399972b734a717bb23805cfee452f1bd1c655f88"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\fir8\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "2ef4e49df6f90433b6af41d746b38d5c9fdd11f9f83b1ff7c3ccff6715dcffcd"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "3170bfff2d3b17de1146d45bc0e2816c6f9c9a4ec82dec2662f5ae100d298b8e"
+    },
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "f1cc6ea5f577def02f023da1dfaa0dcf896be727d4d8928ad50a6da981ebabe2"
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `iterative_divider_core`, replace the WIDTH+1-bit `trial_difference` and its sign-bit test with a WIDTH-bit carry-chain subtractor over the low WIDTH bits of `trial_remainder`, using the same chain\u2019s carry out at bit WIDTH\u22121 for `quotient_bit` and its sum bits for the existing remainder selection. Use the invariant that after consuming \\(j\\) dividend bits the partial remainder is at most the \\(j\\)-bit dividend prefix, including for divisor zero, so the next trial fits in WIDTH bits on every compute edge. Use CARRY4 stages with the carry tapped at the last active bit for every WIDTH from 1 through 16, and review the WIDTH=8 mapping for two CARRY4s with no separate comparison logic. Keep the core live under the fixed top with `// @latency 9`, preserve synchronous reset priority and registered stall behavior, and retain exactly WIDTH compute edges after capture, earliest retirement at age WIDTH+1, and the retirement-edge acceptance bubble.",
+  "artifacts": {}
+}

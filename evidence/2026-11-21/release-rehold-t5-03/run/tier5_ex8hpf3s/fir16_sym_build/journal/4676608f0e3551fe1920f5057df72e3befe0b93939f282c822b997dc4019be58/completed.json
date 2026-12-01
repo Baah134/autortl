@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the `result5` register and its reset and update assignments with a DSP48E1 that passes `saturated` through the C input and ALU into `PREG=1`, with all input and control registers disabled and `out_sample` driven directly by registered `P[15:0]`. Drive `CEP` from `ready5 && v4` and `RSTP` from `rst` so synchronous reset clears the result even when stalled, and preserve the signed arithmetic, clamp, accepted-sample history, five-slot ready/valid behavior, one-sample-per-cycle throughput and top `// @latency 5`. This moves the post-clamp output register into the DSP, whereas iterations 4 and 5 changed the pre-clamp arithmetic path. Use the frozen independent checker and existing mutant qualification to verify rounding ties, both saturation rails, stalls and reset, and require successful tool receipts, standalone `TEST PASSED`, `SYNTH_COMPLETE`, valid retained routed reports, `timing_met=true`, nonnegative WNS and WHS, and evaluator ACCEPT with zero failures before promoting a result below 17 LUTs or at 17 LUTs with fewer than 245 FFs.",
+  "artifacts": {}
+}

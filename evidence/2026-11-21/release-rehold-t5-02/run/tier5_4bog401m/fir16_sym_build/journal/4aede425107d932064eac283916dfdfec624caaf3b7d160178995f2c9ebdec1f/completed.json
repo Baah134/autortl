@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-4 `lower_sum + upper_sum` and the slot-5 `biased_accumulator` addition with a three-operand DSP48E1 sum in slot 4: feed the signed lower sum through `PCIN`, the sign-extended upper sum through `A:B`, and constant 1024 through `C`, using `PREG` as the existing slot-4 register with its original update enable. In slot 5, use bits 27 and 26 of the biased 28-bit value to detect signed overflow and choose the saturation rail from bit 27, otherwise register bits 26 through 11. Keep the top interface and `// @latency 5`, the five elastic slots, the five-edge minimum transfer age, full-rate throughput, synchronous reset priority, accepted-sample history and stalled-output stability. Use the frozen top-level direct-form checker to verify both signs of rounding ties, both saturation rails, extreme signed sums, full stalls, bubble collapse and reset during traffic.",
+  "artifacts": {}
+}

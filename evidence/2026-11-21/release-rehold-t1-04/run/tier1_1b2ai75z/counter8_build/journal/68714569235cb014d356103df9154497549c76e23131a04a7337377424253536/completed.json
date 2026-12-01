@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete unit defines `counter8` last and preserves the exact ports, widths, signedness, and absence of parameters.\n- Declared top latency: PASS \u2014 `// @latency 1` matches the authoritative one-cycle requirement.\n- Reset, enable, and registered output: PASS \u2014 On each rising `clk` edge, synchronous active-high reset clears all eight bits with priority over enable. With both controls low, the register holds. `count` is driven directly by the register.\n- Arithmetic and cycle behavior: PASS \u2014 Each bit toggles when all lower bits are set, with bit zero toggling on every enabled increment. This preserves modulo-256 wraparound and one increment per enabled edge.\n- RTL coding rules: PASS \u2014 Signals have single drivers, combinational assignments are complete, and sequential updates use nonblocking assignments. There are no synthesis initial blocks.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench and the fixed chip-top flow on `xc7a35tcpg236-1`, with the 10 ns `clk`, zero data I/O delays, and unchanged severity promotions.\n- Deterministic verification: PASS \u2014 The standard candidate survived all five ladder rungs. The process-exit gate passed, `xsim -runall` emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The candidate manifest identifies the retained routed timing and utilization reports, and the structured metrics agree with the ladder summary.\n- Setup timing: PASS \u2014 Routed WNS is +0.415 ns and `timing_met=true`.\n- Hold timing: PASS \u2014 Routed WHS is +0.214 ns.\n- Optimization objective: PASS \u2014 Both designs are timing-feasible. The candidate improves `(LUTs, FFs)` from `(6, 8)` to `(5, 8)`, consistent with the recorded `objective` improvement.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe carry logic preserves the registered counter\u2019s defined behavior, and the authoritative verification and routed timing gates pass. The candidate uses one fewer LUT than the timing-feasible previous best, satisfying the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

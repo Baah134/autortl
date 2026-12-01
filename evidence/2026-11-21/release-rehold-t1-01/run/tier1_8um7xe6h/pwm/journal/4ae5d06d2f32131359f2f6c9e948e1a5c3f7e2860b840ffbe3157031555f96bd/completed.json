@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "Replace the seed\u2019s 32-bit increment and terminal-count branch with an unsigned 8-bit modulo-256 counter, and replace the plain comparison from iteration 1 with one DSP48E1 configured for combinational 48-bit subtraction, feeding zero-extended pre-edge count through A:B and zero-extended sampled `duty` through C to compute count minus duty. Drive the existing `pwm_out` register from the subtraction sign bit, bypass all DSP pipeline registers, and preserve the exact interface and active-high synchronous reset priority for the counter and output on `clk`. Independently compare against the frozen counter model for all 256 post-reset count values and all 256 duty values, including cycle-to-cycle duty changes and reset at wrap, and confirm the check catches inclusive comparison and post-increment sampling mutants. Run the unchanged frozen testbench and require successful tool exits, standalone `TEST PASSED`, `SYNTH_COMPLETE`, valid retained routed reports, and final evaluator ACCEPT before promotion.",
+  "artifacts": {}
+}

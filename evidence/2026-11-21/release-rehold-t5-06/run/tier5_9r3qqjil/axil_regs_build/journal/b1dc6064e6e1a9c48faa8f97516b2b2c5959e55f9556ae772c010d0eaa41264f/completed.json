@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace the `araddr[5]` zeroing ternary on `rdata_reg` with a shared synchronous clear that asserts on `rst` or on an accepted AR with `araddr[5]` high, and feed the existing binary `regs_flat` slice directly to the data inputs of the 32 read-data FFs. Give the clear priority over the AR acceptance enable and target the 7-series FDRE reset and CE pins, preserving pre-edge data on a legal read, zero data with SLVERR on an accepted illegal read, and data and response hold through stalls and after retirement. Keep the seed\u2019s binary read selection and inferred counter increment, preserve the exact top interface and observable cycles, and leave the unknown top numeric latency unannotated. Check the mapped reset and CE pins and routed LUT count, and use the frozen checker to verify legal reads, illegal reads, stalled responses, same-edge writes and synchronous reset, with zeroing from an unaccepted AR as a targeted mutant if mutation checking is available.",
+  "artifacts": {}
+}

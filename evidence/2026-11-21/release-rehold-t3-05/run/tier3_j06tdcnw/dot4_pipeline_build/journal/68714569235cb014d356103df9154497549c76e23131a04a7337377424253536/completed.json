@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `dot4_pipeline` preserves the exact ports and has no parameters. The complete source unit keeps an unconditional `dot4_merge` instance that drives `dot_result`.\n- Arithmetic: PASS \u2014 Zero-extended operands preserve unsigned multiplication. Each pair sum fits in 17 bits, and the merge preserves the full 18-bit result across its entire input domain.\n- Cycle behavior and reset: PASS \u2014 The pair and merge stages preserve sample order, one sample per clock, registered output, and synchronous active-high reset priority. Off-edge reset pulses leave the registered state unchanged.\n- Top latency annotation: PASS \u2014 Authoritative top latency is unknown, so the contract permits the unannotated top.\n- Fixed implementation flow: PASS \u2014 The retained scripts preserve the device, 10 ns `clk`, zero I/O delays, and diagnostic severity promotions. The compile log identifies the frozen testbench.\n- Deterministic verification: PASS \u2014 All five ladder rungs are alive. Required tools have verified zero exits, the frozen testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest and structured metrics support 0 LUTs and 18 FFs. The routed utilization excerpt confirms both counts.\n- Setup and hold: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.408 ns and hold WHS of +0.255 ns.\n- Optimization objective: PASS \u2014 Both designs are timing-feasible. Under `minimize_luts`, the candidate\u2019s (0 LUTs, 18 FFs) strictly improves on (325 LUTs, 52 FFs), consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the specified arithmetic and observable cycle behavior, passes the mandatory verification and routed timing gates, and reduces LUT usage from 325 to 0 under the fixed implementation conditions.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

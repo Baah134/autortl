@@ -1,0 +1,60 @@
+{"source_files": 364, "freeze": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08-source-freeze.json"}
+{"exit_code": 0, "seconds": 818.034350699978, "summary": "2385 passed, 1 skipped in 815.77s (0:13:35)", "source_unchanged": true, "source_files": 364, "source_freeze_sha256": "cf6bb94ac5edd1a1d626ac4484587a680689af7a4a0ebd1bd46ab178199339da"}
+{"prelaunch": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08-prelaunch.json", "budgets_per_entry": {"iterations": null, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60, "infra_retries": 1}}
+[bench] fir8: meta.yaml sets max_vivado_minutes = 70.0; the bench value 40.0 does not apply to it
+[bench] fir8: meta.yaml sets max_wall_minutes = 110.0; the bench value 60.0 does not apply to it
+[bench] packet_fifo_build: finished (1/4)
+[bench] fir8: finished (2/4)
+[bench] skid_buffer_build: finished (3/4)
+[bench] sync_fifo_build: finished (4/4)
+[iter 0] baseline LUTs=101 FFs=128 WNS=-9.981
+[doctor] wns=-1.994 category=logic_depth action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=335 FFs=160 WNS=-1.994
+[iter 2] *** NEW BEST *** LUTs=0 FFs=0 WNS=4.725
+[iter 3] REJECT LUTs=0 (best iter 2, stall 1)
+[iter 4] REJECT LUTs=0 (best iter 2, stall 2)
+[iter 5] REJECT LUTs=56 (best iter 2, stall 3)
+[watchdog] STAGNATION: 3 consecutive iterations without improvement
+[iter 6] REJECT LUTs=389 (best iter 2, stall 4)
+
+DONE — best from iter 2: LUTs=0 FFs=0 WNS=4.725
+[module sync_fifo_core] golden model + testbench...
+[module sync_fifo_core] tb qualification: detected stuck-zero outputs; missed: flip < to >
+[module sync_fifo_core] independent tb qualification: detected flip < to >
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: sync_fifo_core + sync_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=13 FFs=6 WNS=-0.931
+[doctor] wns=-0.127 category=port_path action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=21 FFs=26 WNS=-0.127
+[iter 2] *** NEW BEST *** LUTs=16 FFs=27 WNS=0.297
+
+DONE — best from iter 2: LUTs=16 FFs=27 WNS=0.297
+[module packet_fifo_core] golden model + testbench...
+[module packet_fifo_core] tb qualification: detected stuck-zero outputs; missed: flip < to >
+[module packet_fifo_core] independent tb qualification: detected flip < to >
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: packet_fifo_core + packet_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=15 FFs=6 WNS=-1.028
+[doctor] wns=-0.363 category=port_path action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=18 FFs=30 WNS=0.159
+[iter 2] *** NEW BEST *** LUTs=17 FFs=30 WNS=0.16
+[iter 3] REJECT LUTs=25 (best iter 2, stall 1)
+
+DONE — best from iter 2: LUTs=17 FFs=30 WNS=0.16
+[module skid_buffer_core] golden model + testbench...
+[module skid_buffer_core] tb qualification: detected flip && to ||
+[module skid_buffer_core] independent tb qualification: detected flip && to ||
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: skid_buffer_core + skid_buffer; verified by the trusted integration testbench
+[iter 0] baseline LUTs=11 FFs=18 WNS=0.171
+[iter 1] *** NEW BEST *** LUTs=7 FFs=18 WNS=0.169
+[doctor] wns=-0.564 category=port_path action=rtl_surgery
+[iter 2] REJECT LUTs=6 (best iter 1, stall 1)
+
+DONE — best from iter 1: LUTs=7 FFs=18 WNS=0.169
+[bench] fir8: PASS (mandatory gates passed)
+[bench] packet_fifo_build: PASS (mandatory gates passed)
+[bench] skid_buffer_build: PASS (mandatory gates passed)
+[bench] sync_fifo_build: PASS (mandatory gates passed)
+[bench] tier 2: 4/4; held=True; streak=3
+{"exit_code": 0, "wall_seconds": 3201.782972600078, "source_unchanged": true, "router_stats_prefix_unchanged": true, "history_prefix_unchanged": true, "ended_utc": "2026-11-29T01:10:58.246408+00:00"}

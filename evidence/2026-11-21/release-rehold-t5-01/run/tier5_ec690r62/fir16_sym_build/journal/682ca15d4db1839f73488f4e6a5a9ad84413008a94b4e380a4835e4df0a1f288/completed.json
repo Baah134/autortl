@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the `biased_accumulator` addition and shift with one combinational DSP48E1 that adds one to the sign-extended 18-bit `accumulator[27:10]`, with all DSP pipeline registers disabled, and take DSP result bits 17 through 1 as the signed 17-bit `rounded` value. This computes the exact round-half-up result because accumulator bits below bit 10 cannot affect the increment or the retained bits. Keep the seed\u2019s slot-4 reduction, saturation logic and slot-5 result register, and preserve all five slot enables, accepts-only history updates, synchronous reset priority, stall behavior, one-sample-per-cycle throughput, five-cycle minimum accepted-transfer age, and the parameterless `fir16_sym` interface with `// @latency 5`. Use the frozen independent top-level testbench to check signed extremes, rounding ties, saturation, stalls and reset, then require successful compile, elaboration, simulation and synthesis receipts with standalone `TEST PASSED` and `SYNTH_COMPLETE`, and compare retained routed LUT, FF, DSP and timing evidence under the fixed flow.",
+  "artifacts": {}
+}

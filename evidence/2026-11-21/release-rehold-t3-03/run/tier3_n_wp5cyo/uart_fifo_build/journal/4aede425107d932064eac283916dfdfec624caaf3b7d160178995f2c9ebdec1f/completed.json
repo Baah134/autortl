@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `byte_fifo`, replace the combinational occupancy comparison that drives `in_ready` with an active-high ready FF that directly drives the port and resets synchronously to 1. Using pre-edge `push` and `pop`, clear the FF on a push-only edge at occupancy `DEPTH\u22121`, set it on a pop-only edge, and hold it otherwise, so the flag reflects post-edge occupancy without adding a cycle. Keep the existing count widths, pointer wrap, distributed RAM and UART logic, and check the invariant at depth 1, non-power-of-two depths and depth 8, including full-pop rejection of an offered byte, empty enqueue without bypass, simultaneous transfers and reset priority. Keep `uart_tx` live under `uart_fifo` and leave the top unannotated because its numeric latency is unknown.",
+  "artifacts": {}
+}

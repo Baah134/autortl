@@ -1,0 +1,292 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 11,
+    "dynamic_power_w": 0.019,
+    "ff_pct": 0.5889423076923077,
+    "ff_total": 41600,
+    "ff_used": 245,
+    "lut_pct": 0.08173076923076923,
+    "lut_total": 20800,
+    "lut_used": 17,
+    "reg2reg_wns_ns": 1.265,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.087,
+    "whs_ns": 0.178,
+    "wns_ns": 1.265
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\fir16_sym.v",
+    "sha256": "59e918d16d9a60cb43d21a91ba7400a7d0f940618778d823f3f59589183c4bac",
+    "text": "`timescale 1ns/1ps\r\n// @latency 5\r\nmodule fir16_sym_core (\r\n    input  wire               clk,\r\n    input  wire               rst,\r\n    input  wire signed [15:0] in_sample,\r\n    input  wire               in_valid,\r\n    output wire               in_ready,\r\n    output wire signed [15:0] out_sample,\r\n    output wire               out_valid,\r\n    input  wire               out_ready\r\n);\r\n\r\n    reg signed [15:0] history [0:13];\r\n    reg v1, v2, v3, v4, v5;\r\n\r\n    wire ready5 = !v5 || out_ready;\r\n    wire ready4 = !v4 || ready5;\r\n    wire ready3 = !v3 || ready4;\r\n    wire ready2 = !v2 || ready3;\r\n    wire ready1 = !v1 || ready2;\r\n    wire history_advance = ready1 && in_valid;\r\n\r\n    assign in_ready = ready1;\r\n    assign out_valid = v5;\r\n\r\n    // Behavioral pass-through with a DSP inference hint.\r\n    // Physical DSP mapping and frozen-checker simulation are unverified.\r\n    wire signed [47:0] tail_input = history[13];\r\n    (* use_dsp = \"yes\" *) reg signed [47:0] tail_p;\r\n    wire signed [15:0] history_tail = tail_p[15:0];\r\n\r\n    // For the history[12] mutant, the first impulse gives a predicted\r\n    // post-edge valid-payload mismatch at checker cycle 21 (-416 vs. -320).\r\n    always @(posedge clk) begin\r\n        if (rst)\r\n            tail_p <= 48'sd0;\r\n        else if (history_advance)\r\n            tail_p <= tail_input;\r\n    end\r\n\r\n    wire signed [26:0] product [0:7];\r\n    reg signed [27:0] sum3 [0:3];\r\n    reg signed [27:0] sum4 [0:1];\r\n    reg signed [15:0] result5;\r\n\r\n    assign out_sample = result5;\r\n\r\n    wire signed [27:0] acc = sum4[0] + sum4[1];\r\n    wire signed [27:0] biased_acc = acc + 28'sd1024;\r\n    wire signed [16:0] quotient = biased_acc >>> 11;\r\n\r\n    wire signed [15:0] saturated;\r\n    wire clamp = quotient[16] ^ quotient[15];\r\n    wire rail_bit = ~quotient[16];\r\n\r\n    assign saturated[15] = quotient[16];\r\n\r\n    // Each pair shares the clamp controls for dual-output LUT packing.\r\n    genvar pair_index;\r\n    generate\r\n        for (pair_index = 0; pair_index < 7; pair_index = pair_index + 1) begin : gen_clamp_pair\r\n            assign saturated[2*pair_index +: 2] =\r\n                clamp ? {2{rail_bit}} : quotient[2*pair_index +: 2];\r\n        end\r\n    endgenerate\r\n\r\n    assign saturated[14] = clamp ? rail_bit : quotient[14];\r\n\r\n    genvar tap;\r\n    generate\r\n        for (tap = 0; tap < 8; tap = tap + 1) begin : gen_tap\r\n            localparam signed [9:0] COEFF =\r\n                (tap == 0) ? -10'sd6  :\r\n                (tap == 1) ? -10'sd20 :\r\n                (tap == 2) ? -10'sd24 :\r\n                (tap == 3) ?  10'sd18 :\r\n                (tap == 4) ?  10'sd110 :\r\n                (tap == 5) ?  10'sd226 :\r\n                (tap == 6) ?  10'sd330 : 10'sd390;\r\n\r\n            wire signed [15:0] recent_sample;\r\n            wire signed [15:0] older_sample;\r\n            reg signed [16:0] pair1;\r\n            reg signed [26:0] product2;\r\n\r\n            if (tap == 0) begin : gen_input\r\n                assign recent_sample = in_sample;\r\n                assign older_sample = history_tail;\r\n            end else begin : gen_history\r\n                assign recent_sample = history[tap-1];\r\n                assign older_sample = history[14-tap];\r\n            end\r\n\r\n            always @(posedge clk) begin\r\n                if (!rst) begin\r\n                    if (history_advance)\r\n                        pair1 <= recent_sample + older_sample;\r\n                    if (ready2 && v1)\r\n                        product2 <= pair1 * COEFF;\r\n                end\r\n            end\r\n\r\n            assign product[tap] = product2;\r\n        end\r\n    endgenerate\r\n\r\n    integer i;\r\n    always @(posedge clk) begin\r\n        if (rst) begin\r\n            v1 <= 1'b0;\r\n            v2 <= 1'b0;\r\n            v3 <= 1'b0;\r\n            v4 <= 1'b0;\r\n            v5 <= 1'b0;\r\n            result5 <= 16'sd0;\r\n            for (i = 0; i < 14; i = i + 1)\r\n                history[i] <= 16'sd0;\r\n        end else begin\r\n            if (ready1)\r\n                v1 <= in_valid;\r\n\r\n            if (history_advance) begin\r\n                history[0] <= in_sample;\r\n                for (i = 1; i < 14; i = i + 1)\r\n                    history[i] <= history[i-1];\r\n            end\r\n\r\n            if (ready2)\r\n                v2 <= v1;\r\n\r\n            if (ready3) begin\r\n                v3 <= v2;\r\n                if (v2) begin\r\n                    sum3[0] <= product[0] + product[1];\r\n                    sum3[1] <= product[2] + product[3];\r\n                    sum3[2] <= product[4] + product[5];\r\n                    sum3[3] <= product[6] + product[7];\r\n                end\r\n            end\r\n\r\n            if (ready4) begin\r\n                v4 <= v3;\r\n                if (v3) begin\r\n                    sum4[0] <= sum3[0] + sum3[1];\r\n                    sum4[1] <= sum3[2] + sum3[3];\r\n                end\r\n            end\r\n\r\n            if (ready5) begin\r\n                v5 <= v4;\r\n                if (v4)\r\n                    result5 <= saturated;\r\n            end\r\n        end\r\n    end\r\n\r\nendmodule\r\n\r\n// @latency 5\r\nmodule fir16_sym (\r\n    input  wire               clk,\r\n    input  wire               rst,\r\n    input  wire signed [15:0] in_sample,\r\n    input  wire               in_valid,\r\n    output wire               in_ready,\r\n    output wire signed [15:0] out_sample,\r\n    output wire               out_valid,\r\n    input  wire               out_ready\r\n);\r\n    fir16_sym_core u_fir16_sym_core (\r\n        .clk(clk),\r\n        .rst(rst),\r\n        .in_sample(in_sample),\r\n        .in_valid(in_valid),\r\n        .in_ready(in_ready),\r\n        .out_sample(out_sample),\r\n        .out_valid(out_valid),\r\n        .out_ready(out_ready)\r\n    );\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": true,
+  "first_violated_path_excerpt": null,
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\synth.tcl",
+      "sha256": "263fd33616766ab16f0af51b7ad1d582d4cc50c7a52c1fa8b7d8937dff0d4a0c",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/fir16_sym.v\"\r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 6.667 -name clk [get_ports clk]}\r\nputs $fp {set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing.xdc\"\r\nsynth_design -top fir16_sym -flatten_hierarchy rebuilt -mode out_of_context \r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_virtual.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 6.667 -name clk}}\r\nputs $fp {set regs [all_registers]; if {[llength $regs] == 0 || [llength [get_timing_paths -quiet -from $regs -to $regs -max_paths 1]] == 0} {set data_inputs [get_ports -quiet -filter {DIRECTION == IN && NAME != clk}]; if {[llength $data_inputs] > 0} {set_input_delay -clock clk 0.000 $data_inputs; if {[llength $regs] > 0} {set_false_path -hold -from $data_inputs -to $regs}}; if {[llength [all_outputs]] > 0} {set_output_delay -clock clk 0.000 [all_outputs]}; set autortl_ports_timed 1}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_virtual.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing.rpt\"\r\nopt_design\r\nif {[llength [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE}]] == 0} {\r\n    report_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/utilization_routed.rpt\"\r\n    report_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_routed.rpt\"\r\n    if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/no_timing_paths.txt\" w]; puts $fp \"empty_netlist period_ns 6.667\"; close $fp }\r\n    puts \"SYNTH_COMPLETE\"\r\n    exit 0\r\n}\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/methodology.rpt\" }\r\n# report_qor_suggestions crashes Vivado 2025.2 (EXCEPTION_ACCESS_VIOLATION) once the\r\n# port guard above set an input-hold false path; it is advisory, so skip it then.\r\nif {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/qor_suggestions.rpt\" } }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 6.667\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing.xdc",
+      "sha256": "952d85aec49f6e20f2003112943b665b86d078d91c18438bd81498e37ec1a892",
+      "text": "create_clock -period 6.667 -name clk [get_ports clk]\r\nset_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": null,
+  "measured_improvement": false,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "minimize_luts",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 11,
+    "dynamic_power_w": 0.019,
+    "ff_pct": 0.5889423076923077,
+    "ff_total": 41600,
+    "ff_used": 245,
+    "lut_pct": 0.08173076923076923,
+    "lut_total": 20800,
+    "lut_used": 17,
+    "reg2reg_wns_ns": 1.265,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.087,
+    "whs_ns": 0.178,
+    "wns_ns": 1.265
+  },
+  "previous_best_timing_feasible": true,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\power.rpt",
+      "sha256": "9538996c486700bc8d375029c574c79b315fbce52dc40682a71cd2170fb1d122",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Mon Nov 30 11:19:16 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/power.rpt\r\n| Design           : fir16_sym\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.087        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.019        |\r\n| Device Static (W)        | 0.068        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.6         |\r\n| Junction Temperature (C) | 25.4         |\r\n| Confidence Level         | Medium       |\r\n| Setting File             | ---          |\r\n| Simulation Activity File | ---    ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing.rpt",
+      "sha256": "8f66c7f0e72808c7a2d5f004f88cdca1083bfef8dc758e197b9d32726024369a",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Mon Nov 30 11:18:51 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing.rpt\r\n| Design       : fir16_sym\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                     :  Conserva",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "39c7305478b32902b98372185e4180fba2afa70d20f9e70f216a074320c7bf68",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Mon Nov 30 11:19:15 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_reg2reg.rpt\r\n| Design       : fir16_sym\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (MET) :             1.265ns  (required time - arrival time)\r\n  Source:                 u_fir16_sym_core/sum4_reg[1]/CLK\r\n                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Destination:            u_fir16_sym_core/result5_reg[13]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            6.667ns  (clk rise@6.667ns - clk rise@0.000ns)\r\n  Data Path Delay:        5.321ns  (logic 2.635ns (49.517%)  route 2.686ns (",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing_routed.rpt",
+      "sha256": "ce29c3387ffeec2cdd4a042906776e421f847f1950fb09833ba7bc106be60f8e",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Mon Nov 30 11:19:15 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing_routed.rpt\r\n| Design       : fir16_sym\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\utilization.rpt",
+      "sha256": "3a12039065fd116b9875208a91ceffac57f54d927b98ed0725d51f76239549b0",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Mon Nov 30 11:18:51 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/utilization.rpt\n| Design       : fir16_sym\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*             |   19 |     0 |          0 |     20800 |  0.09 |\n|   LUT as Logic          |   19 |     0 |          0 |     20800 |  0.09 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |  245 |     0 |          0 |     41600 |  0.59 |\n|   Register as Flip Flop |  245 |     0 |          0 |     41600 |  0.59 |\n|   Re",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\utilization_routed.rpt",
+      "sha256": "54e0469d7de0049185f93e1159a97cb9553939083fcd6352a9a3d3fd2c99bb91",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Mon Nov 30 11:19:15 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/utilization_routed.rpt\n| Design       : fir16_sym\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs              |   17 |     0 |          0 |     20800 |  0.08 |\n|   LUT as Logic          |   17 |     0 |          0 |     20800 |  0.08 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |  245 |     0 |          0 |     41600 |  0.59 |\n|   Register as Flip Flop |  245 |   ",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\power.rpt",
+      "sha256": "9538996c486700bc8d375029c574c79b315fbce52dc40682a71cd2170fb1d122"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing.rpt",
+      "sha256": "8f66c7f0e72808c7a2d5f004f88cdca1083bfef8dc758e197b9d32726024369a"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "39c7305478b32902b98372185e4180fba2afa70d20f9e70f216a074320c7bf68"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\timing_routed.rpt",
+      "sha256": "ce29c3387ffeec2cdd4a042906776e421f847f1950fb09833ba7bc106be60f8e"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\utilization.rpt",
+      "sha256": "3a12039065fd116b9875208a91ceffac57f54d927b98ed0725d51f76239549b0"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\utilization_routed.rpt",
+      "sha256": "54e0469d7de0049185f93e1159a97cb9553939083fcd6352a9a3d3fd2c99bb91"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "841d2b117929901b1c8854d38eab8ce228db29305ed774b78ac303cbe5ea33f2",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xelab.log",
+        "output_log_sha256": "6ada58650926cc615e06fc7555def0fc9e45e731150bb7b7959300fad218c8fb",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xsim.log",
+        "output_log_sha256": "1ed1c942a37009b943cc381fb914356c06e30030f54f823046efd927b2ac03db",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xvlog.log",
+        "output_log_sha256": "13bdd3fe51fa72fbc0e02f12c2d116f911eb3553768f1b6ba1dc322bba6978c1",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.1883711999980733,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xvlog.log",
+        "output_log_sha256": "b70107ba0561b0c2d89418d77dc43b6dc36d9e094eab529262f02c2de614fd30",
+        "pid": 15356,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.2440294000552967,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xvlog.log",
+        "output_log_sha256": "13bdd3fe51fa72fbc0e02f12c2d116f911eb3553768f1b6ba1dc322bba6978c1",
+        "pid": 19168,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.5349511999520473,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xelab.log",
+        "output_log_sha256": "6ada58650926cc615e06fc7555def0fc9e45e731150bb7b7959300fad218c8fb",
+        "pid": 3652,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 3.028219799976796,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xsim.log",
+        "output_log_sha256": "1ed1c942a37009b943cc381fb914356c06e30030f54f823046efd927b2ac03db",
+        "pid": 32540,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 85.71251440001652,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "841d2b117929901b1c8854d38eab8ce228db29305ed774b78ac303cbe5ea33f2",
+        "pid": 21488,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "c1c8a24340f6ebe3d0057389dee089b83cfe05328d2095dd05a0e458af1afdbe",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/fir16_sym.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module fir16_sym_core\r\nINFO: [VRFC 10-311] analyzing module fir16_sym\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/inputs/testbench_path.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module fir16_sym_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "13bdd3fe51fa72fbc0e02f12c2d116f911eb3553768f1b6ba1dc322bba6978c1",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe fir16_sym_tb -s fir16_sym_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.fir16_sym_core\r\nCompiling module work.fir16_sym_tb\r\nBuilt simulation snapshot fir16_sym_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "6ada58650926cc615e06fc7555def0fc9e45e731150bb7b7959300fad218c8fb",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Mon Nov 30 11:17:49 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/fir16_sym_tb_snap/xsim_script.tcl\r\n# xsim {fir16_sym_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\nCOVERAGE cycles=2480 accepted=1392 retired=1380 aborted=12 pos_sat=14 neg_sat=14 ties=78 extreme=15 full_stalls=631 collapses=140 replaces=757 noise=395 history_resets=3 pulses=2\r\nTEST PASSED\r\n$finish called at time : 24806 ns : File \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/inputs/testbench_path.v\" Line 209\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Mon Nov 30 11:17:51 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "1ed1c942a37009b943cc381fb914356c06e30030f54f823046efd927b2ac03db",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Mon Nov 30 11:17:52 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:14 ; elapsed = 00:00:10 . Memory (MB): peak = 541.383 ; gain = 225.020\r\n# read_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/fir16_sym.v\"\r\n# set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/timing.xdc\" w]\r\n# puts $fp {create_clock -period 6.667 -name clk [get_ports clk]}\r\n# puts $fp {set_property HD.CLK_SRC B",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-03\\tier5_ex8hpf3s\\fir16_sym_build\\iter_008\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "841d2b117929901b1c8854d38eab8ce228db29305ed774b78ac303cbe5ea33f2",
+      "tail": "nd: report_methodology -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/methodology.rpt\r\nINFO: [Timing 38-35] Done setting XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nWARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# if {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/qor_suggestions.rpt\" } }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1992.492 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 1:42.83:57.17\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 1992.492 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t5-03/tier5_ex8hpf3s/fir16_sym_build/iter_008/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 6.667\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Mon Nov 30 11:19:17 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

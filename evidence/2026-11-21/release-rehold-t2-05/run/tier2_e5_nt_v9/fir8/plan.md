@@ -1,0 +1,13 @@
+# PLAN — iteration 6
+
+## Current state assessment
+
+Iteration 2 is the timing-feasible incumbent at +4.725 ns routed register-to-register WNS with 8 DSP48E1s, no slice LUTs or FFs, and no BRAM. Iteration 3 tied that slack, and iterations 4 and 5 closed timing but fell to +0.381 ns and +4.043 ns. The frozen baseline’s −9.981 ns, 16-level path crossed five DSP48E1s and nine CARRY4s. That path belongs to the baseline, and the supplied reports do not establish the critical path of the transposed generation seed. Promotion requires final ACCEPT, all deterministic and independent-reference gates, successful tool exits with standalone `TEST PASSED` and `SYNTH_COMPLETE`, and valid routed reports showing `timing_met=true`, nonnegative setup and hold slack, and a strict improvement over +4.725 ns. Compare register-to-register WNS when both values are finite and full WNS for both otherwise. Keep Vivado 2025.2, `xc7a35tcpg236-1`, and the fixed 6.667 ns out-of-context `clk` constraint. That flow measures internal clocked paths and leaves data I/O delays unconstrained.
+
+## Hypothesis
+
+Keeping intermediate tap sums in carry-save form limits each interior register-to-register path to one compressor, trading LUTs and FFs for shorter arithmetic paths, with a parallel carry-select output adder as the remaining path to beat the incumbent’s +4.725 ns.
+
+## Instruction for generator
+
+Replace `d[0]` with eight signed 32-bit products captured from `x_in` on the original sample edge, and replace `sum1` through `sum7` with registered carry-save pairs of 32-bit sum and aligned carry words. At tap 7 store the captured product with zero carry, and at taps 6 through 1 compress the captured product and the two prior-cycle words from the adjacent higher tap using bitwise XOR and majority, shifting the carry by one and discarding bit 32. At tap 0 compress the three operands and resolve the result into `y_reg` using four parallel 8-bit carry-select sections with carries computed from section generate and propagate, so each intermediate tap stores the redundant representation across edges and only the output stage resolves a wide carry. Preserve the exact `fir8` interface, signed coefficient parameters and defaults, `// @latency 1`, one sample per `clk`, and active-high synchronous reset priority over every product, sum, carry and output register, and retain a separate cycle-by-cycle convolution reference verdict covering asymmetric and extreme signed coefficients, 32-bit wraparound, and reset with contributions in flight alongside the unchanged frozen testbench.

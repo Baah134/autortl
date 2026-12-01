@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace the seed\u2019s 32-bit counter update and terminal-count branch with an 8-bit phase register fed by the XOR outputs of two cascaded `CARRY4` blocks, using the phase bits as propagate inputs, zero generate inputs, and an initial carry of one. Replace the comparison with one `DSP48E1` configured to subtract zero-extended `duty` on A:B from zero-extended pre-edge phase on C, with zero carry-in and all internal pipeline registers bypassed, and sample result bit 47 in the existing `pwm_out` register. Preserve the exact interface and active-high synchronous reset priority on `clk`, clearing both registers on reset and sampling current `duty` against the pre-edge phase on every other edge. Keep the frozen testbench unchanged and obtain a separate edge-by-edge reference verdict covering 255-to-0 wrap, reset during a pulse, changing duty, and unsigned comparison boundaries including equality and duty values 0, 128, and 255, with qualified mutants for wrap, reset priority, and pre-edge versus next-phase sampling.",
+  "artifacts": {}
+}

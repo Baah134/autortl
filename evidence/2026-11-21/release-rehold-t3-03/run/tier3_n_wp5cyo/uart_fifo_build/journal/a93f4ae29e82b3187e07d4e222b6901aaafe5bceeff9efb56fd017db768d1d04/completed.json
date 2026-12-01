@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `uart_fifo` preserves its ports, widths, signedness, and parameterless interface. The complete source unit defines `uart_tx` and instantiates it unconditionally with its `tx` output driving the top port.\n- Top latency annotation: PASS \u2014 Authoritative numeric top latency is unknown, so no numeric annotation is required.\n- FIFO behavior: PASS \u2014 The registered ready flag tracks whether occupancy is below depth after each edge. The FIFO preserves byte order, simultaneous transfers, full-edge backpressure, and the minimum one-edge wait before an accepted byte can reach the transmitter.\n- UART behavior and parameter range: PASS \u2014 The shift register emits eight LSB-first data bits and then the inserted high stop bit. The timer and ready logic preserve registered `tx`, bit duration, and back-to-back frame timing for `CLKS_PER_BIT` from 2 through 255.\n- Reset and RTL rules: PASS \u2014 Active-high synchronous reset overrides transfers and frame progress, clears the queue, and restores idle-high `tx`. The RTL uses single drivers and nonblocking sequential assignments, with no synthesis initialization.\n- Deterministic verification: PASS \u2014 All five standard rungs survived. The process-exit gate passed, the frozen independent testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Flow and metric integrity: PASS \u2014 The retained candidate script uses the fixed chip-top device, 10 ns `clk`, and zero I/O delays. The routed utilization report corroborates 35 LUTs.\n- Timing closure: PASS \u2014 `timing_met=true` with routed setup WNS of +0.701 ns and hold WHS of +0.127 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The `(LUTs, FFs)` tuple improved from `(37, 29)` to `(35, 29)`, matching the recorded `objective` classification.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 3 passes the mandatory gates, preserves the defined FIFO and UART behavior, and uses two fewer routed LUTs than the timing-feasible previous best with the same FF count. The source comments describing the metrics as unmeasured are stale. The retained routed evidence establishes timing closure and the recorded objective improvement.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

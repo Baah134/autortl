@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `rx_fifo`, replace the separate `count + 1` and `count - 1` branches with one `ADDR_BITS+1`-bit occupancy update enabled only when `push` and `pop` differ, with synchronous reset taking priority. On an enabled edge, toggle bit 0 and toggle each higher bit only when all lower bits are ones for a push or all are zeros for a pop, using the pre-edge count for every bit. Preserve the seed\u2019s registered head and valid logic, empty output of zero, enqueue visibility, stalled output, full simultaneous pop and push, and overflow pulse timing, and review the full count range and simultaneous transfers for every `ADDR_BITS` value from 1 through 4. Keep all three children live under `uart_rx_fifo` and promote only with evaluator ACCEPT and zero failed criteria, successful tool exits, the unchanged independent integration bench\u2019s standalone `TEST PASSED` verdict, `SYNTH_COMPLETE`, and valid retained routed reports showing `timing_met=true`, WNS and WHS both nonnegative, and either fewer than 51 LUTs or exactly 51 LUTs with fewer than 59 FFs.",
+  "artifacts": {}
+}

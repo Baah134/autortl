@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the unbiased slot-4 `accumulator` update and the slot-5 `biased_sum` adder with a slot-4 reduction that computes `low_sum + high_sum + 1024` at full signed 28-bit precision, targeting the DSP48E1 adder path and capturing bits 27 through 11 in the existing slot-4 storage. Feed that signed 17-bit value into the seed\u2019s existing `overflow` and `result_low` logic, and check that the carry from bit 10 into bit 11 preserves round-half-up for negative and positive ties and that bits 16 and 15 still distinguish both saturation rails. Preserve the top interface and `// @latency 5`, all five elastic slots and their enables, accepted-sample history, synchronous reset priority, and the registered stall-stable output with minimum transfer age five. Check the routed mapping for an absorbed bias and inspect setup at the slot-4 reduction, where a separate fabric adder could erase the area gain or consume the available slack.",
+  "artifacts": {}
+}

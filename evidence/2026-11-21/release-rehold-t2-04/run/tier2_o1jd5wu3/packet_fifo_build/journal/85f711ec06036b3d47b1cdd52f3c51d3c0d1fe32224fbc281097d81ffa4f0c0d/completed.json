@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `packet_fifo` preserves its port signature and unconditionally instantiates `packet_fifo_core`, which drives the top outputs.\n- Declared top latency: PASS \u2014 `// @latency 1` matches the authoritative top declaration.\n- FIFO behavior and parameter semantics: PASS \u2014 The valid slots form a contiguous queue across the supported widths and depths. The logic preserves tuple order, exact capacity, stall stability, full simultaneous push and pop, and one transfer per cycle in each direction when eligible.\n- Reset and observable cycles: PASS \u2014 Synchronous active-high reset clears validity and overrides transfers. The registered head preserves the one-cycle minimum transfer age with no empty bypass.\n- Coding rules: PASS \u2014 Slot state has a single driver per element, uses nonblocking assignments, and preserves every data and marker bit.\n- Fixed flow and constraints: PASS \u2014 The retained evidence shows the frozen testbench and fixed tools, `xc7a35tcpg236-1`, a 10 ns `clk`, zero I/O delays, and the required severity promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. The required tool exits were verified as zero, the independent simulation emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the authoritative metrics, including 17 LUTs and 30 FFs.\n- Timing closure: PASS \u2014 `timing_met=true` is consistent with routed setup WNS of +0.142 ns and hold WHS of +0.061 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing, and `(17 LUTs, 30 FFs)` is lexicographically better than `(18 LUTs, 30 FFs)` under `minimize_luts`, matching the recorded `objective` classification.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the FIFO contract, passes the deterministic gates, and uses one fewer routed LUT than the timing-feasible previous best at the same FF count. Setup and hold slack are both nonnegative.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

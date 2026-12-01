@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n// @latency 0\nmodule debouncer_top (\n    input  wire clk,\n    input  wire rst,\n    input  wire noisy,\n    output wire clean\n);\n    reg [2:0] count;\n    reg       clean_reg;\n\n    wire       mismatch;\n    wire [2:0] next_count;\n    wire       next_clean;\n\n    assign clean = clean_reg;\n    assign mismatch = noisy ^ clean_reg;\n\n    // Express each next-state bit directly for Vivado LUT inference.\n    assign next_count[0] = mismatch & ~count[0];\n    assign next_count[1] = mismatch & (count[1] ^ count[0]);\n    assign next_count[2] = mismatch & (count[2] ^ (count[1] & count[0]));\n\n    // At count seven the increment wraps, and clean takes the sample.\n    assign next_clean = (&count) ? noisy : clean_reg;\n\n    always @(posedge clk) begin\n        if (rst) begin\n            count     <= 3'd0;\n            clean_reg <= 1'b0;\n        end else begin\n            count     <= next_count;\n            clean_reg <= next_clean;\n        end\n    end\nendmodule",
+  "artifacts": {}
+}

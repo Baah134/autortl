@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the top-facing `in_ready = ready1` connection with a dedicated LUT2 that asserts `in_ready` whenever the registered full flag is clear or current `out_ready` is high, and keep that LUT2 separate from the internal `ready1` enable network. Update the flag on `clk` from the conjunction of the three next valid bits, deriving each bit from its existing ready/hold rule and old predecessor state, and clear the flag synchronously with the valid bits so `rst` has no combinational effect on the ports. Preserve the existing FIR arithmetic, accepted-sample history, registered output, all three elastic slots, top interface and `// @latency 3` annotation, including full retire-and-replace and the three-edge minimum transfer age. Check that the flag equals the conjunction of the slot valids for all eight occupancy patterns and both handshake inputs, including synchronous reset priority and off-edge `out_ready` changes while full.",
+  "artifacts": {}
+}

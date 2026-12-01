@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `uart_rx_core`, replace the fixed 10-bit `phase` register, its fixed-width increment and clear values, and the four 10-bit phase constants with widths derived from `ceil(log2(16 * OVERSAMPLE_DIV))`, computing the constants before narrowing them. This gives five bits at the default divider of 2 and retains all ten bits at divider 64, where the terminal count is 1023. Preserve the preceding-edge phase convention, synchronous reset priority, the vote edges at `7D`, `8D`, and `9D`, the rollover at `16D`, and the stop decision at `e0 + 153D` for every supported divider, including 1, non-powers of two, and 64. Keep the registered FIFO head, module instances, and inter-module wiring as supplied so the experiment isolates the phase-width change and preserves the registered pulses and transfer cycles.",
+  "artifacts": {}
+}

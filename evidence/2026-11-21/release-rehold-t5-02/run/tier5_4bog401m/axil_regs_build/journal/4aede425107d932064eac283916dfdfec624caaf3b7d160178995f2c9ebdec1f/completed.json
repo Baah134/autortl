@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace `reg_offset`, the variable part-select of `regs_flat`, and the separate out-of-range `rdata_reg` branch with eight shared one-hot selects decoded from `araddr[5:2]`, all inactive when bit 5 is high, and feed the existing data register with the bitwise OR of the eight masked fixed slices. Omit the zero upper-bit terms for IRQ_MASK and IRQ_STATUS and use the ID select directly on set bits of `0x52544C35`, so each bit above bit 7 has five variable data terms and at most one constant-select term that can fit in a LUT6. Preserve capture of pre-edge bank data on the existing AR handshake, zero data with registered SLVERR for out-of-range reads, ignored address bits `[1:0]`, synchronous reset priority, and response hold through stalls and after retirement. Use the frozen top-level cycle reference to check all eight words, address aliases, out-of-range zeroing, same-edge read/write ordering, stalls and reset, and inspect the routed LUT count and shared-select fanout to determine whether the mapping delivered the expected savings.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In the complete source unit, replace `rx_fifo`\u2019s `out_valid ? storage[read_ptr] : 8'h00` output mux with a synchronous eight-bit head register that drives `out_data` directly, retaining the circular storage and existing pre-edge push, pop, count and overflow rules. Clear the head on reset or a pop that empties the FIFO, load `wr_data` on an accepted write into an empty FIFO or a simultaneous pop and push at occupancy one, load the entry at the wrapped next read pointer on a pop at occupancy greater than one, and otherwise hold the head. Preserve count-derived `out_valid`, zero data when empty, full replacement ordering, stall stability, synchronous reset priority and existing event-counter timing across all supported depths, with the new head visible immediately after the same edge as in the seed. Keep all three testbench-instantiated children defined and live under `uart_rx_fifo`, preserve their interfaces and parameter behavior, and leave the top unannotated.",
+  "artifacts": {}
+}

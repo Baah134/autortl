@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-5 saturation `case` with paired combinational outputs that feed the existing `result` register, using `accumulator[27]` directly for `result[15]`. Each low bit 0 through 14 takes its corresponding `accumulator[11]` through `accumulator[25]` bit when `accumulator[27:26]` is `00` or `11`, takes one for `01`, and takes zero for `10`. Pack fourteen low bits into seven `LUT6_2` primitives with the two common accumulator high bits and the two individual data bits on shared inputs, tie `I5` high to select the independent `O6` truth table, and implement the remaining low bit with one LUT. Preserve the exact top interface and `// @latency 5`, the signed arithmetic and single rounding bias, all five slot enables and valid updates, synchronous reset priority and accepted-sample history, and registered stall behavior, with the payload unspecified while `out_valid` is low.",
+  "artifacts": {}
+}

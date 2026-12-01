@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete editable unit defines `axil_regs` with the required ports, widths, signedness and parameter interface.\n- Top latency annotation: PASS \u2014 The authoritative numeric latency is unknown, so the contract requires no top annotation.\n- Observable cycle behavior: PASS \u2014 The read decoder selects the same pre-edge register value on the same acceptance edge and returns zero with SLVERR for out-of-range reads. Registered response hold, handshake timing, throughput and synchronous reset priority are preserved. Write and register-bank logic are unchanged.\n- RTL rules: PASS \u2014 The candidate uses single drivers, fully assigned combinational signals and nonblocking sequential state updates, with no synthesis initial blocks.\n- Fixed verification and implementation flow: PASS \u2014 The candidate used the frozen integration testbench and prescribed Vivado flow on `xc7a35tcpg236-1` with the same 10 ns `clk` constraint, out-of-context mode and severity promotions.\n- Compile, elaboration and independent integration simulation: PASS \u2014 The authoritative ladder survived all five rungs. The required tool exits were verified and `xsim -runall` produced the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully with `SYNTH_COMPLETE`. The retained routed evidence supports the reported utilization and timing metrics.\n- Setup timing: PASS \u2014 Routed WNS is +5.734 ns and `timing_met=true`.\n- Hold timing: PASS \u2014 Routed WHS is +0.108 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate has 136 LUTs and 254 FFs versus 95 LUTs and 254 FFs for the previous best, so it fails the lexicographic `minimize_luts` comparison. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The previous best already met timing, so promotion requires a strict improvement in `(LUTs, FFs)`. The candidate uses 41 more LUTs with the same FF count, which fails the mandatory objective criterion.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

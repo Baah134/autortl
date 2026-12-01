@@ -1,0 +1,397 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.013,
+    "ff_pct": 0.0625,
+    "ff_total": 41600,
+    "ff_used": 26,
+    "lut_pct": 0.10096153846153846,
+    "lut_total": 20800,
+    "lut_used": 21,
+    "reg2reg_wns_ns": 5.074,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": false,
+    "total_power_w": 0.083,
+    "whs_ns": 0.148,
+    "wns_ns": -0.127
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+    "sha256": "17c57f6677f60b06256cc85db3a9009426462e9c9534c80e8ca7a1336b2aaf68",
+    "text": "`timescale 1ns/1ps\r\n// @latency 1\r\nmodule sync_fifo_core #(\r\n    parameter WIDTH = 8,\r\n    parameter DEPTH = 3\r\n)(\r\n    input  wire             clk,\r\n    input  wire             rst,\r\n    input  wire [WIDTH-1:0] in_data,\r\n    input  wire             in_valid,\r\n    output wire             in_ready,\r\n    output wire [WIDTH-1:0] out_data,\r\n    output wire             out_valid,\r\n    input  wire             out_ready\r\n);\r\n\r\n    function integer bits_required;\r\n        input integer max_value;\r\n        integer value;\r\n        begin\r\n            bits_required = 1;\r\n            value = max_value >> 1;\r\n            while (value > 0) begin\r\n                bits_required = bits_required + 1;\r\n                value = value >> 1;\r\n            end\r\n        end\r\n    endfunction\r\n\r\n    localparam integer COUNT_WIDTH = bits_required(DEPTH);\r\n    localparam [COUNT_WIDTH-1:0] CAPACITY = DEPTH;\r\n\r\n    wire [WIDTH-1:0] slots [0:DEPTH-1];\r\n    reg  [COUNT_WIDTH-1:0] occupancy;\r\n    wire push;\r\n    wire pop;\r\n\r\n    assign out_valid = (occupancy != {COUNT_WIDTH{1'b0}});\r\n    assign in_ready = (occupancy < CAPACITY) || out_ready;\r\n    assign out_data = slots[0];\r\n    assign push = in_valid && in_ready;\r\n    assign pop = out_valid && out_ready;\r\n\r\n    always @(posedge clk) begin\r\n        if (rst)\r\n            occupancy <= {COUNT_WIDTH{1'b0}};\r\n        else if (push && !pop)\r\n            occupancy <= occupancy + 1'b1;\r\n        else if (pop && !push)\r\n            occupancy <= occupancy - 1'b1;\r\n    end\r\n\r\n    genvar slot;\r\n    generate\r\n        for (slot = 0; slot < DEPTH; slot = slot + 1) begin : g_slot\r\n            localparam [COUNT_WIDTH-1:0] SLOT_INDEX = slot;\r\n            localparam [COUNT_WIDTH-1:0] NEXT_INDEX = slot + 1;\r\n\r\n            reg [WIDTH-1:0] payload;\r\n            wire write_slot;\r\n\r\n            // Decode occupancy minus pop against this fixed slot index.\r\n            assign write_slot = push &&\r\n                                (pop ? (occupancy == NEXT_INDEX)\r\n                                     : (occupancy == SLOT_INDEX));\r\n            assign slots[slot] = payload;\r\n\r\n            if (slot < DEPTH - 1) begin : g_shift\r\n                always @(posedge clk) begin\r\n                    if (!rst) begin\r\n                        if (write_slot)\r\n                            payload <= in_data;\r\n                        else if (pop && (occupancy > NEXT_INDEX))\r\n                            payload <= slots[slot + 1];\r\n                    end\r\n                end\r\n            end else begin : g_tail\r\n                always @(posedge clk) begin\r\n                    if (!rst && write_slot)\r\n                        payload <= in_data;\r\n                end\r\n            end\r\n        end\r\n    endgenerate\r\n\r\nendmodule\r\n\r\n// @latency 1\r\nmodule sync_fifo (\r\n    input wire clk,\r\n    input wire rst,\r\n    input wire [7:0] in_data,\r\n    input wire in_valid,\r\n    output wire in_ready,\r\n    output wire [7:0] out_data,\r\n    output wire out_valid,\r\n    input wire out_ready\r\n);\r\n    sync_fifo_core #( .WIDTH(8), .DEPTH(3) ) u_sync_fifo_core (\r\n        .clk(clk),\r\n        .rst(rst),\r\n        .in_data(in_data),\r\n        .in_valid(in_valid),\r\n        .in_ready(in_ready),\r\n        .out_data(out_data),\r\n        .out_valid(out_valid),\r\n        .out_ready(out_ready)\r\n    );\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": false,
+  "doctor_trial": {
+    "action": "rtl_surgery",
+    "first_violated_path_excerpt": {
+      "category": "setup",
+      "destination": "in_ready",
+      "fanout": 26,
+      "logic_levels": 2,
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\timing_routed.rpt",
+      "preview_policy": "First complete identifiable violated path in report order, at most 6000 characters. Slack, endpoints, levels and fanout describe this path only, not global WNS/WHS. Resource text is retained verbatim; absent fields are unknown.",
+      "sha256": "49ac6c014a0b31d9edb96d94f9e348869d08072a2aa1e3c4eec8ac23e624dd2d",
+      "slack_ns": -0.127,
+      "source": "u_sync_fifo_core/occupancy_reg[1]/C",
+      "text": "Slack (VIOLATED) :        -0.127ns  (required time - arrival time)\r\n  Source:                 u_sync_fifo_core/occupancy_reg[1]/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            in_ready\r\n                            (output port clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Max at Slow Process Corner\r\n  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)\r\n  Data Path Delay:        5.455ns  (logic 3.318ns (60.822%)  route 2.137ns (39.178%))\r\n  Logic Levels:           2  (LUT3=1 OBUF=1)\r\n  Output Delay:           0.000ns\r\n  Clock Path Skew:        -4.636ns (DCD - SCD + CPR)\r\n    Destination Clock Delay (DCD):    0.000ns = ( 10.000 - 10.000 ) \r\n    Source Clock Delay      (SCD):    4.636ns\r\n    Clock Pessimism Removal (CPR):    0.000ns\r\n  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE\r\n    Total System Jitter     (TSJ):    0.071ns\r\n    Total Input Jitter      (TIJ):    0.000ns\r\n    Discrete Jitter          (DJ):    0.000ns\r\n    Phase Error              (PE):    0.000ns\r\n\r\n    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)\r\n  -------------------------------------------------------------------    -------------------\r\n                         (clock clk rise edge)        0.000     0.000 r  \r\n    M18                                               0.000     0.000 r  clk (IN)\r\n                         net (fo=0)                   0.000     0.000    clk\r\n    M18                  IBUF (Prop_ibuf_I_O)         0.938     0.938 r  clk_IBUF_inst/O\r\n                         net (fo=1, routed)           1.972     2.910    clk_IBUF\r\n    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.006 r  clk_IBUF_BUFG_inst/O\r\n                         net (fo=26, routed)          1.630     4.636    u_sync_fifo_core/CLK\r\n    SLICE_X",
+      "truncated": true
+    },
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+      "sha256": "17c57f6677f60b06256cc85db3a9009426462e9c9534c80e8ca7a1336b2aaf68",
+      "text": "",
+      "truncated": true
+    },
+    "measured_metrics": {
+      "bram_total": 50.0,
+      "bram_used": 0.0,
+      "dsp_total": 90,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.013,
+      "ff_pct": 0.0625,
+      "ff_total": 41600,
+      "ff_used": 26,
+      "lut_pct": 0.10096153846153846,
+      "lut_total": 20800,
+      "lut_used": 21,
+      "reg2reg_wns_ns": 5.074,
+      "sim_error": "",
+      "sim_passed": true,
+      "synth_error": "",
+      "timing_met": false,
+      "total_power_w": 0.083,
+      "whs_ns": 0.148,
+      "wns_ns": -0.127
+    },
+    "proposed_source_text_sha256": "719519a272ba1027f7045a968a5bfc81a146d29a38a1b82cbf97e4cb6989598f",
+    "reason": "timing_not_closed",
+    "reports": [
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\power.rpt",
+        "sha256": "1cb244fea8e6753556247c8491a1c10fd29b11fb2b663923ab73e82a2ff1c9dd"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\timing.rpt",
+        "sha256": "921b1047bb6d1e16fb381587ba92e637ecefbca7385bddbe8dec22a7b388ae17"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\timing_reg2reg.rpt",
+        "sha256": "ac5149e9fd45bd8977a100896827f5f8a9ebd0ffd0d17d6612de1b8d9964f9b1"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\timing_routed.rpt",
+        "sha256": "49ac6c014a0b31d9edb96d94f9e348869d08072a2aa1e3c4eec8ac23e624dd2d"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\utilization.rpt",
+        "sha256": "d2496bfd39ebf98676df2716b3d583e600cafb8ae6341643409bc0d28c60b80c"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\utilization_routed.rpt",
+        "sha256": "6415f30e85207efabc0d54f4e85fb8161dd6d34c0b68aa34d3e51768fe21a5c9"
+      }
+    ],
+    "reports_truncated": false,
+    "scope": "Trial observations only; these do not replace candidate or incumbent metrics.",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "0ba5afc93b90b3b7cb5950495207f512178d1215cf2f86001d3c7ef4952fd43a",
+      "text": "",
+      "truncated": true
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\sync_fifo.v",
+      "sha256": "7bf4767cc0a5f1717f4caac4809f2561ad50e5bf70598a1d120969483ce145cf",
+      "text": "`timescale 1ns/1ps\r\n// A direct clocked in_ready output would violate the FIFO contract.\r\n// At full occupancy, in_ready must follow out_ready between rising edges\r\n// so a simultaneous pop and push can occur at the next edge.\r\n// Please replan timing closure around this required combinational path.\r\n\r\n// @latency 1\r\nmodule sync_fifo_core #(\r\n    parameter WIDTH = 8,\r\n    parameter DEPTH = 3\r\n)(\r\n    input  wire             clk,\r\n    input  wire             rst,\r\n    input  wire [WIDTH-1:0] in_data,\r\n    input  wire             in_valid,\r\n    output wire             in_ready,\r\n    output wire [WIDTH-1:0] out_data,\r\n    output wire             out_valid,\r\n    input  wire             out_ready\r\n);\r\n\r\n    function integer bits_required;\r\n        input integer max_value;\r\n        integer value;\r\n        begin\r\n            bits_required = 1;\r\n            value = max_value >> 1;\r\n            while (value > 0) begin\r\n                bits_required = bits_required + 1;\r\n                value = ",
+      "truncated": true
+    }
+  },
+  "first_violated_path_excerpt": {
+    "category": "setup",
+    "destination": "in_ready",
+    "fanout": 26,
+    "logic_levels": 2,
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_routed.rpt",
+    "preview_policy": "First complete identifiable violated path in report order, at most 6000 characters. Slack, endpoints, levels and fanout describe this path only, not global WNS/WHS. Resource text is retained verbatim; absent fields are unknown.",
+    "sha256": "14ae3adaef767ecc6b856fc4cfda87e0ef1a13b6d8f4d410b3a5e379ef17be2f",
+    "slack_ns": -0.127,
+    "source": "u_sync_fifo_core/occupancy_reg[1]/C",
+    "text": "Slack (VIOLATED) :        -0.127ns  (required time - arrival time)\r\n  Source:                 u_sync_fifo_core/occupancy_reg[1]/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            in_ready\r\n                            (output port clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Max at Slow Process Corner\r\n  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)\r\n  Data Path Delay:        5.455ns  (logic 3.318ns (60.822%)  route 2.137ns (39.178%))\r\n  Logic Levels:           2  (LUT3=1 OBUF=1)\r\n  Output Delay:           0.000ns\r\n  Clock Path Skew:        -4.636ns (DCD - SCD + CPR)\r\n    Destination Clock Delay (DCD):    0.000ns = ( 10.000 - 10.000 ) \r\n    Source Clock Delay      (SCD):    4.636ns\r\n    Clock Pessimism Removal (CPR):    0.000ns\r\n  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE\r\n    Total System Jitter     (TSJ):    0.071ns\r\n    Total Input Jitter      (TIJ):    0.000ns\r\n    Discrete Jitter          (DJ):    0.000ns\r\n    Phase Error              (PE):    0.000ns\r\n\r\n    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)\r\n  -------------------------------------------------------------------    -------------------\r\n                         (clock clk rise edge)        0.000     0.000 r  \r\n    M18                                               0.000     0.000 r  clk (IN)\r\n                         net (fo=0)                   0.000     0.000    clk\r\n    M18                  IBUF (Prop_ibuf_I_O)         0.938     0.938 r  clk_IBUF_inst/O\r\n                         net (fo=1, routed)           1.972     2.910    clk_IBUF\r\n    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.006 r  clk_IBUF_BUFG_inst/O\r\n                         net (fo=26, routed)          1.630     4.636    u_sync_fifo_core/CLK\r\n    SLICE_X1Y16          FDRE                                         r  u_sync_fifo_core/occupancy_reg[1]/C\r\n  -------------------------------------------------------------------    -------------------\r\n    SLICE_X1Y16          FDRE (Prop_fdre_C_Q)         0.419     5.055 f  u_sync_fifo_core/occupancy_reg[1]/Q\r\n                         net (fo=23, routed)          0.466     5.521    u_sync_fifo_core/occupancy[1]\r\n    SLICE_X1Y17          LUT3 (Prop_lut3_I1_O)        0.297     5.818 r  u_sync_fifo_core/in_ready/O\r\n                         net (fo=1, routed)           1.671     7.489    in_ready_OBUF\r\n    V19                  OBUF (Prop_obuf_I_O)         2.602    10.091 r  in_ready_OBUF_inst/O\r\n                         net (fo=0)                   0.000    10.091    in_ready\r\n    V19                                                               r  in_ready (OUT)\r\n  -------------------------------------------------------------------    -------------------\r\n\r\n                         (clock clk rise edge)       10.000    10.000 r  \r\n                         clock pessimism              0.000    10.000    \r\n                         clock uncertainty           -0.035     9.965    \r\n                         output delay                -0.000     9.965    \r\n  -------------------------------------------------------------------\r\n                         required time                          9.965    \r\n                         arrival time                         -10.091    \r\n  -------------------------------------------------------------------\r\n                         slack                                 -0.127    ",
+    "truncated": false
+  },
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+      "sha256": "a9e146163aa2244497cc6a423420610a433a1b8897fb1da9f04ddaeb94034045",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/sync_fifo.v\"\r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing.xdc\"\r\nsynth_design -top sync_fifo -flatten_hierarchy rebuilt \r\nset fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_io.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}}\r\nputs $fp {set data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]}\r\nputs $fp {if {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}}\r\nputs $fp {if {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_io.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing.rpt\"\r\nopt_design\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/methodology.rpt\" }\r\ncatch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/qor_suggestions.rpt\" }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing.xdc",
+      "sha256": "fa142c09f0fadb5e303ca9fea08c02bc353451533e44aeee9cd9a0231cc8bede",
+      "text": "create_clock -period 10.000 -name clk [get_ports clk]\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_io.tcl",
+      "sha256": "21944c8a03b5932dc6d657933f15366f39ff79742a789d7a691793f9473a71d3",
+      "text": "if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}\r\nset data_inputs [get_ports -filter {DIRECTION == IN && NAME != clk}]\r\nif {[llength $data_inputs] > 0} {set_input_delay -clock clk -max 0.000 $data_inputs; set_input_delay -clock clk -min 0.000 $data_inputs}\r\nif {[llength [all_outputs]] > 0} {set_output_delay -clock clk -max 0.000 [all_outputs]; set_output_delay -clock clk -min 0.000 [all_outputs]}\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": "timing_progress",
+  "measured_improvement": true,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "minimize_luts",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.015,
+    "ff_pct": 0.014423076923076924,
+    "ff_total": 41600,
+    "ff_used": 6,
+    "lut_pct": 0.0625,
+    "lut_total": 20800,
+    "lut_used": 13,
+    "reg2reg_wns_ns": 5.452,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": false,
+    "total_power_w": 0.085,
+    "whs_ns": 0.091,
+    "wns_ns": -0.931
+  },
+  "previous_best_timing_feasible": false,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "fe96ad98e1a4e428f456b9002e6a5f3c170efd1164d5abe685a5ddfbf6ddac96",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Sat Nov 28 20:04:41 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/power.rpt\r\n| Design           : sync_fifo\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.083        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.013        |\r\n| Device Static (W)        | 0.070        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.6         |\r\n| Junction Temperature (C) | 25.4         |\r\n| Confidence Level         | Low          |\r\n| Setting File             | ---          |\r\n| Simulation Activity File | ---    ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "98e980e24e7f5f5eb4f47d977839d27924e1dd06c3599aa9212cc0c2f1c02383",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sat Nov 28 20:04:05 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing.rpt\r\n| Design       : sync_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                     :  Conserva",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "82df3a8356cf38166e9532c7126504d5ffd1b4a291abdca98a5ae153fb85e53a",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sat Nov 28 20:04:41 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_reg2reg.rpt\r\n| Design       : sync_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (MET) :             5.074ns  (required time - arrival time)\r\n  Source:                 u_sync_fifo_core/occupancy_reg[0]/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            u_sync_fifo_core/g_slot[0].g_shift.payload_reg[4]/CE\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)\r\n  Data Path Delay:        4.460ns  (logic 0.608ns (13.",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "14ae3adaef767ecc6b856fc4cfda87e0ef1a13b6d8f4d410b3a5e379ef17be2f",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Sat Nov 28 20:04:41 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing_routed.rpt\r\n| Design       : sync_fifo\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "76b59d54e35fb5b0a17dc8f3f7cc051240ead9dfdb0edaf2762e7039ef8ebcbe",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Sat Nov 28 20:04:05 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/utilization.rpt\n| Design       : sync_fifo\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*             |   21 |     0 |          0 |     20800 |  0.10 |\n|   LUT as Logic          |   21 |     0 |          0 |     20800 |  0.10 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |   26 |     0 |          0 |     41600 |  0.06 |\n|   Register as Flip Flop |   26 |     0 |          0 |     41600 |  0.06 |\n|   Re",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "1db690c8e9136849fcddf9b8cc7586b89282fbafbe166946cb82cfed37352bca",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Sat Nov 28 20:04:41 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/utilization_routed.rpt\n| Design       : sync_fifo\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs              |   21 |     0 |          0 |     20800 |  0.10 |\n|   LUT as Logic          |   21 |     0 |          0 |     20800 |  0.10 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |   26 |     0 |          0 |     41600 |  0.06 |\n|   Register as Flip Flop |   26 |   ",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "fe96ad98e1a4e428f456b9002e6a5f3c170efd1164d5abe685a5ddfbf6ddac96"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "98e980e24e7f5f5eb4f47d977839d27924e1dd06c3599aa9212cc0c2f1c02383"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "82df3a8356cf38166e9532c7126504d5ffd1b4a291abdca98a5ae153fb85e53a"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "14ae3adaef767ecc6b856fc4cfda87e0ef1a13b6d8f4d410b3a5e379ef17be2f"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "76b59d54e35fb5b0a17dc8f3f7cc051240ead9dfdb0edaf2762e7039ef8ebcbe"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "1db690c8e9136849fcddf9b8cc7586b89282fbafbe166946cb82cfed37352bca"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "73ee525638a2b74fcbfbf0bd099f325b49752841296b4ab0c393ff164c7c7d71",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "b628106031b614fc3ba53e6e0f01f8c481be877eace2e344ec58b7ea545ab753",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "115b8e22a07ce3939b09dbfb07353abce34b5f297056567573d7f3dfeebe1e4c",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "3f71d9802204295ab35705bdc067616de73243237adb79f14fb0d8940f7293a1",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.123938000004273,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "b47ea88a889819197636e355e94ade4324b358176bf4fbac7708b39d766b7cd4",
+        "pid": 20540,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.2031266999838408,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "3f71d9802204295ab35705bdc067616de73243237adb79f14fb0d8940f7293a1",
+        "pid": 26812,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 4.17428160001873,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "b628106031b614fc3ba53e6e0f01f8c481be877eace2e344ec58b7ea545ab753",
+        "pid": 31032,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.9616679000027943,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "115b8e22a07ce3939b09dbfb07353abce34b5f297056567573d7f3dfeebe1e4c",
+        "pid": 24800,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 89.31110229998012,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "73ee525638a2b74fcbfbf0bd099f325b49752841296b4ab0c393ff164c7c7d71",
+        "pid": 14392,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "86a5f98182fbadffc8c7bbb4c4c305990880cddd6b412cbc77466037f7baadca",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/sync_fifo.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module sync_fifo_core\r\nINFO: [VRFC 10-311] analyzing module sync_fifo\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/inputs/testbench_path.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module sync_fifo_case\r\nINFO: [VRFC 10-311] analyzing module sync_fifo_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "3f71d9802204295ab35705bdc067616de73243237adb79f14fb0d8940f7293a1",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe sync_fifo_tb -s sync_fifo_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.sync_fifo_core_default\r\nCompiling module work.sync_fifo_case(USE_TOP=1)\r\nCompiling module work.sync_fifo_core(WIDTH=1,DEPTH=1)\r\nCompiling module work.sync_fifo_case(WIDTH=1,DEPTH=1)\r\nCompiling module work.sync_fifo_core(DEPTH=2)\r\nCompiling module work.sync_fifo_case(DEPTH=2)\r\nCompiling module work.sync_fifo_core(DEPTH=4)\r\nCompiling module work.sync_fifo_case(DEPTH=4)\r\nCompiling module work.sync_fifo_core(WIDTH=13,DEPTH=5)\r\nCompiling module work.sync_fifo_case(WIDTH=13,DEPTH=5)\r\nCompiling module work.sync_fifo_core(WIDTH=16,DEPTH=8)\r\nCompiling module work.sync_fifo_case(WIDTH=16,DEPTH=8)\r\nCompiling module work.sync_fifo_tb\r\nBuilt simulation snapshot sync_fifo_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "b628106031b614fc3ba53e6e0f01f8c481be877eace2e344ec58b7ea545ab753",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Sat Nov 28 20:03:10 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/sync_fifo_tb_snap/xsim_script.tcl\r\n# xsim {sync_fifo_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\nCOVERAGE case=1 WIDTH=1 DEPTH=1 checked=701 accepted=533 retired=530 discarded=3 full=612 stall=82 simultaneous=478 resets=3\r\nCOVERAGE case=2 WIDTH=8 DEPTH=2 checked=711 accepted=554 retired=550 discarded=4 full=175 stall=77 simultaneous=472 resets=3\r\nCOVERAGE case=0 WIDTH=8 DEPTH=3 checked=721 accepted=573 retired=564 discarded=9 full=134 stall=84 simultaneous=488 resets=3\r\nCOVERAGE case=3 WIDTH=8 DEPTH=4 checked=731 accepted=583 retired=576 discarded=7 full=100 stall=107 simultaneous=500 resets=3\r\nCOVERAGE case=4 WIDTH=13 DEPTH=5 checked=741 accepted=579 retired=569 discarded=10 full=97 stall=103 simultaneous=487 resets=2\r\nCOVERAGE case=5 WIDTH=16 DEPTH=8 checked=771 accepted=611 retired=597 discarded=14 full=93 stall=124 simultaneous=514 resets=3\r\nTEST PASSED\r\n$finish called at time : 7718 ns : File \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/inputs/testbench_path.v\" Line 144\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Sat Nov 28 20:03:12 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "115b8e22a07ce3939b09dbfb07353abce34b5f297056567573d7f3dfeebe1e4c",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Sat Nov 28 20:03:14 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 543.289 ; gain = 228.281\r\n# read_verilog \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/sync_fifo.v\"\r\n# set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/timing.xdc\" w]\r\n# puts $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\n# close $fp\r\n# read_xdc \"C:/Users/pr",
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-08\\tier2_w9c9gqwe\\sync_fifo_build\\iter_001\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "73ee525638a2b74fcbfbf0bd099f325b49752841296b4ab0c393ff164c7c7d71",
+      "tail": "ssfully\r\n# catch { report_methodology -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/methodology.rpt\" }\r\nCommand: report_methodology -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/methodology.rpt\r\nINFO: [Timing 38-35] Done setting XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# catch { report_qor_suggestions -file \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/qor_suggestions.rpt\" }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.009 . Memory (MB): peak = 1995.926 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 1:36.25:63.75\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.041 . Memory (MB): peak = 1995.926 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/ar/logs/release-rehold-t2-08/tier2_w9c9gqwe/sync_fifo_build/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Sat Nov 28 20:04:42 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# PLAN — iteration 6
+
+## Current state assessment
+
+The timing-feasible incumbent has +4.725 ns register-to-register WNS at the fixed 6.667 ns `clk` period and uses eight DSP48E1s, zero slice LUTs and FFs, and zero BRAM. Iterations 3 and 4 tied that slack with explicit DSP48E1 mappings, while iteration 5’s fabric-product implementation reached +4.426 ns. The frozen baseline’s −9.981 ns, 16-level DSP/carry path describes the original direct-form design. The supplied evidence does not identify the seed’s routed critical path. TIMING-18 reflects unconstrained data I/O in the fixed out-of-context flow, so routed slack covers internal timing only. Promote only with valid routed reports and tool receipts, `timing_met=true`, nonnegative setup and hold slack, and strictly higher register-to-register WNS when both values are finite, using full WNS for both otherwise. Require the static and latency checks, the unchanged testbench’s standalone `TEST PASSED`, `SYNTH_COMPLETE`, and final evaluator `ACCEPT` with zero failed criteria. Record an independent cycle-by-cycle direct-form reference result covering asymmetric coefficient overrides, signed extrema, 32-bit wraparound, and mid-stream reset. Qualify the reference with tap-order, latency, and reset mutants and retain failing cases.
+
+## Hypothesis
+
+Replacing the seed’s inferred multiply-accumulates with registered constant products and coefficient-bounded, segmented fabric adders can beat +4.725 ns by shortening the carry path between registers, at the cost of slice LUTs and FFs with no BRAM required.
+
+## Instruction for generator
+
+Replace `d[0]` with synchronously reset fabric registers that capture each signed constant product of `x_in` on the original input-capture edge, and replace each `d[0] * COEFFICIENT + next_tap` with a fabric addition of the corresponding registered product and the previous-cycle next-tap state. Distinguish this trial from iteration 5 by bounding each tap’s signed state width at elaboration from 32768 times the sum of coefficient magnitudes from that tap through tap 7, evaluating the bound in widened arithmetic and capping the required signed width at 32 bits for modulo wraparound. For each addition, use CARRY4-aligned four-bit groups with parallel group carry generation and local carry chains, then register the result at the original tap edge and sign-extend registered tap 0 to 32 bits where needed. Preserve the exact interface, all signed coefficient parameters and defaults, active-high synchronous reset priority for all state, one sample per clock, and the registered one-cycle output with `// @latency 1`.

@@ -1,0 +1,16 @@
+def init():
+    return {"pair01_sum": 0}
+
+
+def step(state, inputs):
+    if inputs.get("rst", 0) & 1:
+        pair01_sum = 0
+    else:
+        a0 = inputs.get("a0", 0) & 0xff
+        b0 = inputs.get("b0", 0) & 0xff
+        a1 = inputs.get("a1", 0) & 0xff
+        b1 = inputs.get("b1", 0) & 0xff
+        pair01_sum = (a0 * b0 + a1 * b1) & 0x1ffff
+
+    state["pair01_sum"] = pair01_sum
+    return state, {"pair01_sum": pair01_sum}

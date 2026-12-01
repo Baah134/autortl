@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Static and interface contract: PASS \u2014 The ladder is ALIVE, and `fir8` preserves port names, directions, widths, signedness, and all eight coefficient parameter definitions and defaults.\n- Declared latency: PASS \u2014 The top declares `// @latency 1`, matching the authoritative one-cycle latency.\n- Cycle and reset behavior: PASS \u2014 The eight tap registers and the output register update on the same rising edges as the frozen source. The active-high synchronous reset retains priority and clears all taps and the output.\n- Arithmetic and parameter behavior: PASS \u2014 The carry-save tree includes all eight signed products and preserves their sum modulo 2\u00b3\u00b2 for every supported coefficient value, including overflow behavior.\n- Compilation, elaboration, and simulation: PASS \u2014 The required processes exited successfully, and `xsim -runall` emitted the exact standalone `TEST PASSED` verdict against the frozen testbench.\n- Implementation flow and synthesis: PASS \u2014 The retained flow uses the fixed device, out-of-context mode, and matching `clk` constraints. Vivado exited successfully and emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed report manifest supports the structured metrics, and the process-exit gate passed.\n- Timing comparison: PASS \u2014 The recorded `timing_progress` is supported. Setup WNS improved from \u22129.981 ns to \u22121.796 ns, and hold WHS improved from +0.171 ns to +0.172 ns. Both designs remain setup-infeasible.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate qualifies for promotion as `timing_progress` with an 8.185 ns setup WNS gain and slightly better hold slack. Setup timing remains open at the target period. The higher LUT count, FF count, and power do not disqualify this improvement under the fixed contract.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

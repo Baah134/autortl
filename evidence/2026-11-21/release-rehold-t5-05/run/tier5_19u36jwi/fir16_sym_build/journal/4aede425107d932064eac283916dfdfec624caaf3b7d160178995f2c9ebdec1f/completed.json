@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot 5 `rounded` greater-than and less-than comparisons and nested result selects with a single overflow condition given by XOR of `rounded[16]` and `rounded[15]`. Always take the registered result sign from `rounded[16]`, and select the low 15 bits from `rounded[14:0]` when the sign bits agree or from 15 copies of the inverse of `rounded[16]` when they differ. Preserve the signed 28-bit bias and arithmetic scaling, the slot 5 capture condition `!rst && ready5 && valid[3]`, all five elastic slots, accepted-sample history and synchronous reset priority, and the `fir16_sym` interface and top `// @latency 5` annotation. Preserve the registered output and its stability during stalls, with payload unspecified when `out_valid` is low.",
+  "artifacts": {}
+}

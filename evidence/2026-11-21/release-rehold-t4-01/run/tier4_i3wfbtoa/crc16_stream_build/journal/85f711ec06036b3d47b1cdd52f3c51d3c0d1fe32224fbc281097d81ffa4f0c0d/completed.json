@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The self-contained RTL unit preserves the `crc16_stream` name, ports, widths, unsigned types, and parameter-free interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 1`, matching the authoritative value.\n- CRC behavior: PASS \u2014 The folded update implements the specified CRC-16/CCITT-FALSE recurrence. The shared CRC register and frame-end flag preserve the running state across idle and stalled cycles.\n- Handshake and observable cycles: PASS \u2014 The one-slot buffer preserves registered outputs, stall stability, same-edge retire and replacement, and a minimum transfer age of one cycle.\n- Reset: PASS \u2014 Synchronous active-high reset overrides capture, clears slot validity, and selects `0xFFFF` for the next accepted byte. Changes to the invalid payload are permitted.\n- Fixed verification and implementation flow: PASS \u2014 The retained evidence shows the frozen integration testbench and the fixed chip-top device, 10 ns `clk`, and zero I/O delays.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tool exits were verified, the independent integration checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured metrics, including 16 LUTs and 18 FFs.\n- Timing closure: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.062 ns and hold WHS of +0.002 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and use 16 LUTs and 18 FFs. The objective tuple is tied, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The previous best also closes timing and has the same `(LUTs, FFs)` tuple of `(16, 18)`, so iteration 2 fails the strict improvement requirement for promotion.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

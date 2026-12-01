@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the seed\u2019s `acc` and `biased_acc` adders with one combinational DSP48E1 ALU that adds sign-extended `sum4[0]` through `PCIN`, sign-extended `sum4[1]` through `A:B`, and the constant 1024 through `C`. Use the existing slot-4 DSP P-register approach for `sum4[0]` as the `PCOUT` source, preserving its `!rst && ready4 && v3` enable, and take the signed quotient from ALU bits `[27:11]` with no additional register stage. Preserve the seed\u2019s clamp and `result5` register, all five elastic slots, accepted-only history updates, synchronous reset priority, top interface, and `// @latency 5`. Check the routed mapping for the intended cascade and a single final add, and use the frozen direct-form checker and existing qualified mutant ladder to verify signed extremes, both rails, rounding ties, backpressure, and reset.",
+  "artifacts": {}
+}

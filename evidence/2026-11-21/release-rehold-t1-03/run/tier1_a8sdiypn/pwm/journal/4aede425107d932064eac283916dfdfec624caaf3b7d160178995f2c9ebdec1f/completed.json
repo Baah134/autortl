@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the 32-bit counter and explicit equality-to-255 reset branch with an unsigned 8-bit counter whose increment wraps naturally from 255 to 0, allowing Vivado to infer the 7-series carry chain. The frozen counter\u2019s upper 24 bits stay zero after reset because the count advances only through 0\u2013255, so compare the pre-edge 8-bit count directly against the unsigned `duty` sampled at that edge. Keep the existing interface and positive-edge `clk` process, with active-high synchronous `rst` taking priority and clearing both the counter and registered `pwm_out`; preserve the output update on every non-reset edge, the uninitialized startup behavior, and the unannotated top.",
+  "artifacts": {}
+}

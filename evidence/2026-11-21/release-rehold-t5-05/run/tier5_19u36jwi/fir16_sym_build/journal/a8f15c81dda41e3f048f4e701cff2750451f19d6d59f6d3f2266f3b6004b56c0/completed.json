@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_8:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 8,
+    "instruction": "In `fir16_sym_core`, replace `result_low` and the slot-5 `result` register with a DSP48E1 logic cascade: the first ALU ANDs the 16-bit rounded payload with a mask that always passes the sign bit and passes bits 14:0 only when `rounded[16]` equals `rounded[15]`. Feed its unregistered `PCOUT` into the second ALU, which ORs in ones on bits 14:0 only for positive overflow and captures the final 16-bit result in its `PREG` under the existing `!rst && ready5 && valid[3]` enable. Preserve the signed accumulator slice, exact rounding and both saturation rails, accepted-sample history, all five elastic",
+    "candidates": [
+      {
+        "iteration": 8,
+        "mutation": "standard",
+        "instruction": "In `fir16_sym_core`, replace `result_low` and the slot-5 `result` register with a DSP48E1 logic cascade: the first ALU ANDs the 16-bit rounded payload with a mask that always passes the sign bit and passes bits 14:0 only when `rounded[16]` equals `rounded[15]`. Feed its unregistered `PCOUT` into the second ALU, which ORs in ones on bits 14:0 only for positive overflow and captures the final 16-bit result in its `PREG` under the existing `!rst && ready5 && valid[3]` enable. Preserve the signed accumulator slice, exact rounding and both saturation rails, accepted-sample history, all five elastic",
+        "generated_source_sha256": "784bfbfaddbfabaf3cfe61c3b35cd5ccb18c490dd28243555ea96d238df980ff",
+        "final_source_sha256": "784bfbfaddbfabaf3cfe61c3b35cd5ccb18c490dd28243555ea96d238df980ff",
+        "generated_code_hash": "b669ef142e37e67b",
+        "final_code_hash": "b669ef142e37e67b",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.951,
+          "whs_ns": 0.146,
+          "lut_used": 19,
+          "ff_used": 245,
+          "dsp_used": 10,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.019,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_008\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_008\\cand_standard\\synth.tcl",
+          "sha256": "2e60ce37bc27de8ec87006d246799db1cdda6b4cbbf5446ea38648dca412799b"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\fir16_sym_build\\iter_008\\cand_standard\\fir16_sym.v",
+          "sha256": "434a41afbe755072b16db94713ac403932df0a1c49fa9325e8725ddeb5a8e326"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "784bfbfaddbfabaf3cfe61c3b35cd5ccb18c490dd28243555ea96d238df980ff"
+  },
+  "artifacts": {}
+}
