@@ -173,7 +173,8 @@ def full_command(request: Path, run_dir: Path, budget: dict, *, python: str = sy
                  iterations: int | None = FULL_SETTINGS["iterations"],
                  implementation: str | None = FULL_SETTINGS["implementation"],
                  tools: dict | None = None, verification_policy: str = "full",
-                 grader_iverilog: str | None = None, spec_cross_check: str = "off") -> list[str]:
+                 grader_iverilog: str | None = None, spec_cross_check: str = "off",
+                 objective: str | None = None) -> list[str]:
     """`run.py build` from the public prompt alone; never an official --tb.
 
     Arm B passes verification_policy skip_generated_tb_mutations, which skips only
@@ -200,6 +201,8 @@ def full_command(request: Path, run_dir: Path, budget: dict, *, python: str = sy
         cmd += ["--iterations", str(iterations)]
     if implementation is not None:
         cmd += ["--implementation", implementation]
+    if objective is not None:
+        cmd += ["--objective", objective]
     if verification_policy != "full":
         cmd += ["--verification-policy", verification_policy]
     if spec_cross_check != "off":
@@ -232,6 +235,12 @@ def run_full(manifest: dict, task: ve.Task, out_dir: Path, *, trial: int = 0, mo
         raise ve.AdapterError(f"{arm} cell must declare verification_policy {expected}")
     if cell.get("spec_cross_check", "off") != cross_check:
         raise ve.AdapterError(f"{arm} cell must declare spec_cross_check {cross_check}")
+    # Registered settings (benchmark_harness_settings_fixed) override the pilot defaults;
+    # a cell without them runs exactly as before.
+    settings = cell.get("settings")
+    objective = None
+    if settings is not None:
+        best_of_n, iterations, objective = settings["best_of_n"], settings["iterations"], settings["objective"]
     tools = vivado_tools() if tools is None else tools  # fail before creating the cell directory
     grader_iverilog = grader_compiler(iverilog) if grader_check else None
     out_dir = Path(out_dir)
@@ -246,7 +255,8 @@ def run_full(manifest: dict, task: ve.Task, out_dir: Path, *, trial: int = 0, mo
     cmd = full_command(request, run_dir, cell["budget"], python=python, model=model,
                        best_of_n=best_of_n, iterations=iterations, implementation=implementation,
                        tools=tools, verification_policy=cell["verification_policy"],
-                       grader_iverilog=grader_iverilog, spec_cross_check=cross_check)
+                       grader_iverilog=grader_iverilog, spec_cross_check=cross_check,
+                       objective=objective)
     started = time.monotonic()
     outer_timeout = cell["budget"]["wall_seconds"] + OUTER_GRACE_S
     try:
@@ -363,6 +373,12 @@ def main(argv=None) -> int:
     m.add_argument("--arms", nargs="+", choices=ARMS,
                    help="arms that get cells (default: single_call, ablation and full; "
                         "full_xcheck only when named)")
+    m.add_argument("--trials", type=int, default=1)
+    m.add_argument("--harness-settings", nargs=3, metavar=("ITERATIONS", "BEST_OF_N", "OBJECTIVE"),
+                   help="register run.py build settings on every harness cell (default: none, "
+                        "so cells run the pilot's one iteration, best-of-1)")
+    m.add_argument("--harness-budget", nargs=3, type=float, metavar=("MODEL_CALLS", "TOOL_S", "WALL_S"),
+                   help="budget for every harness arm instead of the provisional pilot budget")
     m.add_argument("--out", required=True, type=Path)
     r = sub.add_parser("run")
     g = sub.add_parser("grade")
@@ -395,9 +411,23 @@ def main(argv=None) -> int:
         head = _git_head()
         known = {**PROVISIONAL_BUDGETS, **OPT_IN_BUDGETS}
         budgets = PROVISIONAL_BUDGETS if a.arms is None else {arm: known[arm] for arm in a.arms}
+        if a.harness_budget:
+            calls, tool_s, wall_s = a.harness_budget
+            if calls != int(calls):
+                p.error("--harness-budget MODEL_CALLS must be an integer")
+            budgets = {arm: ({"model_calls": int(calls), "tool_seconds": tool_s, "wall_seconds": wall_s}
+                             if arm in HARNESS_ARMS else dict(b)) for arm, b in budgets.items()}
+        settings = None
+        if a.harness_settings:
+            iterations, best_of_n, objective = a.harness_settings
+            try:
+                settings = {"iterations": int(iterations), "best_of_n": int(best_of_n), "objective": objective}
+            except ValueError:
+                p.error("--harness-settings ITERATIONS and BEST_OF_N must be integers")
         manifest = ve.build_manifest(a.dataset, a.tasks, dataset_commit=a.commit, source_commit=head,
                                      runtime_commit=head, runtime_sha256=a.runtime_sha256,
-                                     requested_model=a.model, budgets=budgets)
+                                     requested_model=a.model, budgets=budgets, trials=a.trials,
+                                     settings=settings)
         with a.out.open("x", encoding="utf-8") as stream:
             json.dump(manifest, stream, indent=2)
         result = {"manifest": str(a.out), "cells": len(manifest["cells"])}

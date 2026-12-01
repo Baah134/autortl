@@ -145,8 +145,11 @@ def select_pilot(catalog: dict, commit: str, slots: dict | None = None) -> dict:
 # ---------------------------------------------------------------- manifest
 def build_manifest(root: Path, task_ids: list[str], *, dataset_commit: str, source_commit: str,
                    runtime_commit: str, runtime_sha256: str, requested_model: str,
-                   budgets: dict, trials: int = 1) -> dict:
+                   budgets: dict, trials: int = 1, settings: dict | None = None) -> dict:
     """A benchmark.artifacts schema-1 manifest: prompt public, test/ref private.
+
+    settings ({iterations, best_of_n, objective}, optional) is registered on every
+    harness cell (benchmark_harness_settings_fixed); None leaves cells unchanged.
 
     budgets maps each arm to run -> {"model_calls", "tool_seconds", "wall_seconds"};
     only the arms named there get cells. The ablation arm declares
@@ -171,7 +174,8 @@ def build_manifest(root: Path, task_ids: list[str], *, dataset_commit: str, sour
         })
     cells = [{"task": t, "trial": trial, "arm": arm, "budget": dict(budgets[arm]),
               "verification_policy": "skip_generated_tb_mutations" if arm == "ablation" else "full",
-              **({"spec_cross_check": "request_traces"} if arm == "full_xcheck" else {})}
+              **({"spec_cross_check": "request_traces"} if arm == "full_xcheck" else {}),
+              **({"settings": dict(settings)} if settings is not None and arm != "single_call" else {})}
              for t in task_ids for trial in range(trials) for arm in sorted(budgets)]
     manifest = {"schema": artifacts.SCHEMA,
                 "identity": {"dataset": {"commit": dataset_commit, "format": "verilogeval"},

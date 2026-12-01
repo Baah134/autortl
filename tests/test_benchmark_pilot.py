@@ -304,3 +304,63 @@ def test_ablation_command_passes_real_run_py_validation(manifest, task, tmp_path
     assert "error:" not in done.stderr, done.stderr
     summary = json.loads((tmp_path / "run" / "run_summary.json").read_text(encoding="utf-8"))
     assert summary["status"] == "budget_exhausted"
+
+
+SETTINGS = {"iterations": 3, "best_of_n": 2, "objective": "minimize_luts"}
+
+
+def _opt_manifest():
+    return ve.build_manifest(DATA, ["Prob900_inv"], dataset_commit="a" * 40, source_commit="b" * 40,
+                             runtime_commit="c" * 40, runtime_sha256="d" * 64,
+                             requested_model="unobserved-cli-default",
+                             budgets={"single_call": pilot.PROVISIONAL_BUDGETS["single_call"],
+                                      "full": {"model_calls": 32, "tool_seconds": 3600.0, "wall_seconds": 7200}},
+                             settings=SETTINGS)
+
+
+def test_registered_harness_settings_reach_the_build_command(task, tmp_path):
+    """benchmark_harness_settings_fixed: the cell's settings, not the pilot defaults, are run."""
+    manifest = _opt_manifest()
+    cells = {c["arm"]: c for c in manifest["cells"]}
+    assert cells["full"]["settings"] == SETTINGS and "settings" not in cells["single_call"]
+    build = FakeBuild()
+    record = pilot.run_full(manifest, task, tmp_path / "c", runner=build, python="py")
+    cmd = record["accounting"]["command"]
+    assert cmd[cmd.index("--iterations") + 1] == "3" and cmd[cmd.index("--best-of-n") + 1] == "2"
+    assert cmd[cmd.index("--objective") + 1] == "minimize_luts"
+    assert cmd[cmd.index("--max-llm-calls") + 1] == "32"
+
+
+def test_cells_without_settings_run_exactly_as_before(manifest, task, tmp_path):
+    build = FakeBuild()
+    pilot.run_full(manifest, task, tmp_path / "c", runner=build, python="py")
+    assert "--objective" not in build.cmd and "settings" not in manifest["cells"][0]
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c["settings"].update(iterations=0),
+    lambda c: c["settings"].update(best_of_n="2"),
+    lambda c: c["settings"].update(objective="maximize_fun"),
+    lambda c: c["settings"].pop("objective"),
+    lambda c: c.update(arm="single_call", budget=dict(c["budget"], model_calls=1)),
+])
+def test_manifest_refuses_malformed_or_misplaced_settings(change):
+    manifest = _opt_manifest()
+    cell = next(c for c in manifest["cells"] if c["arm"] == "full")
+    change(cell)
+    with pytest.raises(artifacts.ArtifactError):
+        artifacts._manifest(manifest)
+
+
+def test_cli_manifest_registers_settings_budget_and_trials(tmp_path, monkeypatch):
+    monkeypatch.setattr(pilot, "_git_head", lambda: "f" * 40)
+    out = tmp_path / "m.json"
+    assert pilot.main(["manifest", "--dataset", str(DATA), "--commit", "a" * 40, "--tasks", "Prob900_inv",
+                       "--runtime-sha256", "0" * 64, "--arms", "single_call", "full", "--trials", "2",
+                       "--harness-settings", "3", "2", "minimize_luts",
+                       "--harness-budget", "32", "3600", "7200", "--out", str(out)]) == 0
+    m = artifacts.load_manifest(out, public_root=DATA, private_root=DATA)
+    full = [c for c in m["cells"] if c["arm"] == "full"]
+    assert len(m["cells"]) == 4 and len(full) == 2
+    assert all(c["settings"] == SETTINGS and c["budget"]["model_calls"] == 32 for c in full)
+    assert all("settings" not in c and c["budget"]["model_calls"] == 1 for c in m["cells"] if c["arm"] == "single_call")

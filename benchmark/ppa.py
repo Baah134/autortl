@@ -99,6 +99,32 @@ def _header(text: str, field: str) -> str | None:
 
 
 # ---------------------------------------------------------------- parsing
+def timing_summary_na(text: str) -> bool:
+    """True when the Design Timing Summary row gives WNS and WHS as the literal NA.
+
+    Vivado prints NA when no path is constrained (a latch-only design such as
+    the official Prob137_fsm_serial reference); ppa_timing_na_refused. Anything
+    else, including an empty or truncated report, is False.
+    """
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        header = line.strip()
+        if not header.startswith("WNS(ns)"):
+            continue
+        columns = [c for c in header.split("  ") if c.strip()]
+        columns = [c.strip() for c in columns]
+        if "WHS(ns)" not in columns:
+            return False
+        for row in lines[i + 1:i + 4]:
+            values = row.split()
+            if not values or set(values[0]) == {"-"}:
+                continue
+            index = columns.index("WHS(ns)")
+            return values[0] == "NA" and index < len(values) and values[index] == "NA"
+        return False
+    return False
+
+
 def parse_reports(work: Path, top: str, part: str) -> dict:
     """LUT, FF, DSP, BRAM, WNS, WHS from the routed reports of one OOC run.
 
@@ -128,10 +154,14 @@ def parse_reports(work: Path, top: str, part: str) -> dict:
     marker = work / "no_timing_paths.txt"
     no_paths = marker.is_file()
     apply_no_timing_paths(marker, m)
-    if m.wns_ns == -999.0 or m.whs_ns == -999.0:
-        raise PpaError("timing_routed.rpt has no WNS/WHS and Vivado left no no-timing-paths marker")
+    wns, whs, met = m.wns_ns, m.whs_ns, bool(m.timing_met)
+    if wns == -999.0 or whs == -999.0:
+        if not timing_summary_na(timing_text):
+            raise PpaError("timing_routed.rpt has no WNS/WHS and Vivado left no no-timing-paths marker")
+        # ppa_timing_na_refused: area is real, slack does not exist; never a zero.
+        wns, whs, met = None, None, False
     return {"lut": m.lut_used, "ff": m.ff_used, "dsp": m.dsp_used, "bram": m.bram_used,
-            "wns_ns": m.wns_ns, "whs_ns": m.whs_ns, "timing_met": bool(m.timing_met),
+            "wns_ns": wns, "whs_ns": whs, "timing_met": met,
             "no_timing_paths": no_paths, "tool_version": _header(util_text, "Tool Version")}
 
 
