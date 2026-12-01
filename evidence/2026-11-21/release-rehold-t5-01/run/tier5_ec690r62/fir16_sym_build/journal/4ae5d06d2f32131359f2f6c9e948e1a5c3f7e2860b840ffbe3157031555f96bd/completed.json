@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-5 `rounded > 32767` and `rounded < -32768` branches with explicit saturation logic, keeping the exact 28-bit signed addition of 1024 and arithmetic shift by 11 in slot 5 and retaining the seed\u2019s unbiased `accumulator` expression in slot 4. Use the exact 17-bit signed rounded value: a `01` pattern in bits 16 and 15 selects positive saturation, `10` selects negative saturation, and the output MSB is always bit 16. For each of the low 15 result bits, OR the rounded bit with the positive-saturation flag and AND it with the inverse of the negative-saturation flag, then register the result under the existing `!rst && ready5 && v4` enable. Preserve the signed FIR arithmetic, synchronous reset priority, accepted-sample history, all five elastic slots, blocked-output hold, one-sample-per-cycle throughput, minimum transfer age of five, and the unchanged `fir16_sym` interface and `// @latency 5` annotation, with invalid output payload left unspecified.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n// @latency 0\nmodule debouncer_top (\n    input wire clk,\n    input wire rst,\n    input wire noisy,\n    output wire clean\n);\n    (* fsm_encoding = \"none\" *) reg [2:0] state;\n    reg clean_reg;\n\n    wire clear_state;\n    wire feedback;\n    wire update_clean;\n\n    assign clean = clean_reg;\n    assign clear_state = rst | (noisy == clean_reg);\n\n    // Shift through 000, 001, 010, 101, 011, 111, 110, 100, then wrap.\n    assign feedback = (state == 3'b000) |\n                      (state == 3'b010) |\n                      (state == 3'b011) |\n                      (state == 3'b101);\n    assign update_clean = (state == 3'b100) & (noisy != clean_reg);\n\n    always @(posedge clk) begin\n        if (clear_state)\n            state <= 3'b000;\n        else\n            state <= {state[1:0], feedback};\n    end\n\n    always @(posedge clk) begin\n        if (rst)\n            clean_reg <= 1'b0;\n        else if (update_clean)\n            clean_reg <= noisy;\n    end\nendmodule",
+  "artifacts": {}
+}

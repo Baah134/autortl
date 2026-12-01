@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "1befef7a91c16733",
+      "final_source_sha256": "57e942268bec4b078a6c288c7171f5c96512e06d59b16fd4e3b475030db43735",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "23faa01959b07db455a4cd0ab7269f5355f179a5080080de6db5bf00e0b91ac3"
+      },
+      "generated_code_hash": "1befef7a91c16733",
+      "generated_source_sha256": "57e942268bec4b078a6c288c7171f5c96512e06d59b16fd4e3b475030db43735",
+      "instruction": "In `uart_tx`, replace the `frame_position == 8` split inside the busy `elapsed == LAST_CYCLE` branch with one common update that drives the registered `tx` from the old `shift_data[0]` and shifts a one into the MSB. The first eight boundaries must still emit the sampled byte LSB first, and the ninth must emit the one inserted at the first boundary. Preserve the existing synchronous reset and shift-register clear, byte-load priority, timer and frame-position updates, and final stop-cycle `tx_ready` timing for every `CLKS_PER_BIT` from 2 through 255. Keep the seed FIFO and wrapper wiring intact,",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.011,
+        "ff_used": 29,
+        "lut_used": 35,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.082,
+        "whs_ns": 0.127,
+        "wns_ns": 0.701
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_003\\cand_standard\\uart_fifo.v",
+        "sha256": "6be9b7782ec71c4a55ab10e99f3f1e3301c46e9890f0861447dcd82741462bf2"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `uart_tx`, replace the `frame_position == 8` split inside the busy `elapsed == LAST_CYCLE` branch with one common update that drives the registered `tx` from the old `shift_data[0]` and shifts a one into the MSB. The first eight boundaries must still emit the sampled byte LSB first, and the ninth must emit the one inserted at the first boundary. Preserve the existing synchronous reset and shift-register clear, byte-load priority, timer and frame-position updates, and final stop-cycle `tx_ready` timing for every `CLKS_PER_BIT` from 2 through 255. Keep the seed FIFO and wrapper wiring intact,",
+  "is_best": true,
+  "iteration": 3,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "57e942268bec4b078a6c288c7171f5c96512e06d59b16fd4e3b475030db43735"
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In the seed\u2019s `uart_tx`, replace only the `frame_position == 4'd9` predicate in the busy branch that asserts `ready_reg` with the conjunction of frame-position bits 3 and 0, and retain the `NEXT_TO_LAST_CYCLE` test and its branch priority. Establish that reset and the ready branch clear the position to zero, each nonfinal bit boundary advances it once, and ready asserts during position 9 before any increment past 9 for every `CLKS_PER_BIT` from 2 through 255. Preserve the registered `tx` and `tx_ready` behavior, synchronous reset priority, and immediate back-to-back starts, and check the transition from position 8 to 9 and the final stop cycle at periods 2 and 255. Leave the FIFO and wrapper as supplied to preserve full-edge backpressure, minimum transfer age, and the unannotated top.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace the `rdata_q` update nested under `if (araddr[5])` with a separate update for that register using a shared synchronous clear asserted by `rst` or an accepted AR with `araddr[5]` high, and clock-enable the indexed bank word only for an accepted in-range AR. Keep `regs_flat[reg_base +: 32]` as the data input so Vivado can map the clear and enable to the FDRE control pins while retaining the binary selector, and inspect the mapped cone to see whether the per-bit zero selection was eliminated. Keep the existing handshake and response logic, including the pre-edge bank snapshot, zero data with SLVERR on an accepted out-of-range read, and data and response hold through stalls and after retirement. Use the unchanged integration checker and verify that a qualified mutant dropping AR acceptance from the error clear is rejected when an out-of-range address is offered during a stalled response, retaining the failing trace.",
+  "artifacts": {}
+}

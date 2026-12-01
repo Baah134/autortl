@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace `reg_offset`, the variable `regs_flat` slice and its outer zeroing mux with eight shared one-hot selects decoded from `araddr[4:2]` and qualified by `araddr[5]` being zero. Mask each fixed register slice with its select and OR the contributions in groups of up to three data/select pairs for LUT6 mapping, omitting IRQ terms above bit 7 and using the ID select directly at the constant's set bits. Feed the result into the existing `rdata_reg` under its current enable and synchronous reset, preserving pre-edge reads on concurrent writes and STATUS updates, zero data with SLVERR out of range, ignored low address bits, and response hold through stalls and after transfer. Preserve the current handshake and transfer ages, the full register-bank and write behavior, and the unannotated `axil_regs` interface.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `axil_rd_if`, separate the `rdata_reg` update from the response control block and give it a shared synchronous clear asserted by `rst` or an accepted read with `araddr[5]` high. Otherwise, load the existing binary-indexed `regs_flat` slice on read acceptance and hold on all other edges, so Vivado can map the clear and enable to the FDRE control pins. Preserve pre-edge sampling on same-edge bank updates, zero data with SLVERR on invalid reads, and payload hold through stalls and after transfer. Use the frozen top-level checker, retain any failing cases, and inspect the mapped reset and enable logic and routed slack to determine whether the shared control actually saved LUTs.",
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Static and interface checks: PASS \u2014 The authoritative ladder is ALIVE, and `debouncer_top` retains the exact scalar unsigned ports, directions, and parameter-free interface.\n- Declared top latency: PASS \u2014 `// @latency 0` matches the authoritative declaration.\n- Observable behavior: PASS \u2014 The state sequence counts consecutive mismatches and updates registered `clean` on the eighth mismatch in either direction. A matching sample clears the count, and synchronous active-high reset takes priority and clears both registers.\n- Edit boundary: PASS \u2014 The equivalent logic is inlined within `debouncer_top`, and the frozen `debouncer` remains a separate companion.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench and the specified chip-top flow on `xc7a35tcpg236-1`, with a 10 ns `clk` and zero I/O delays.\n- Compile, elaboration, and simulation: PASS \u2014 Verified tool exits are zero, and `xsim -runall` emitted the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. The harness records retained routed timing and utilization reports and their parsed metrics.\n- Setup and hold timing: PASS \u2014 `timing_met=true`, with routed setup WNS of +0.570 ns and hold WHS of +0.057 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible and use 3 LUTs and 4 FFs. The `minimize_luts` tuple ties, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nBoth designs meet timing, so promotion requires a strict lexicographic reduction in LUTs and FFs. The candidate ties the previous best on both counts.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

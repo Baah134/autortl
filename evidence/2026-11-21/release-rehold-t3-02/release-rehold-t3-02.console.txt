@@ -1,0 +1,80 @@
+{"source_files": 364, "freeze": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02-source-freeze.json"}
+{"exit_code": 0, "seconds": 889.613754299935, "summary": "2385 passed, 1 skipped in 885.65s (0:14:45)", "source_unchanged": true, "source_files": 364, "source_freeze_sha256": "cf6bb94ac5edd1a1d626ac4484587a680689af7a4a0ebd1bd46ab178199339da"}
+{"prelaunch": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-02-prelaunch.json", "budgets_per_entry": {"iterations": null, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60, "infra_retries": 1}}
+[bench] uart_fifo_build: meta.yaml sets max_vivado_minutes = 90.0; the bench value 40.0 does not apply to it
+[bench] uart_fifo_build: meta.yaml sets max_wall_minutes = 150.0; the bench value 60.0 does not apply to it
+[bench] dot4_pipeline_build: finished (1/5)
+[bench] elastic_dot4_build: finished (2/5)
+[bench] iterative_divider_build: finished (3/5)
+[bench] signed_fir4_build: finished (4/5)
+[bench] uart_fifo_build: finished (5/5)
+[module elastic_dot4_core] golden model + testbench...
+[module elastic_dot4_core] tb qualification: detected stuck-zero outputs
+[module elastic_dot4_core] independent tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: elastic_dot4_core + elastic_dot4; verified by the trusted integration testbench
+[iter 0] baseline LUTs=328 FFs=54 WNS=0.108
+[iter 1] *** NEW BEST *** LUTs=20 FFs=20 WNS=0.105
+[iter 2] *** NEW BEST *** LUTs=3 FFs=20 WNS=0.134
+[iter 3] REJECT LUTs=3 (best iter 2, stall 1)
+
+DONE — best from iter 2: LUTs=3 FFs=20 WNS=0.134
+[module signed_fir4_core] golden model + testbench...
+[module signed_fir4_core] tb qualification: detected stuck-zero outputs
+[module signed_fir4_core] independent tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: signed_fir4_core + signed_fir4; verified by the trusted integration testbench
+[iter 0] baseline LUTs=48 FFs=66 WNS=-0.43
+[iter 1] *** NEW BEST *** LUTs=50 FFs=67 WNS=0.337
+[iter 2] REJECT LUTs=60 (best iter 1, stall 1)
+[iter 3] *** NEW BEST *** LUTs=38 FFs=54 WNS=0.337
+
+DONE — best from iter 3: LUTs=38 FFs=54 WNS=0.337
+[module dot4_pair01] golden model + testbench...
+[module dot4_pair01] tb qualification: detected stuck-zero outputs
+[module dot4_pair23] golden model + testbench...
+[module dot4_pair23] tb qualification: detected stuck-zero outputs
+[module dot4_merge] golden model + testbench...
+[module dot4_merge] tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: dot4_pair01, dot4_pair23, dot4_merge + dot4_pipeline; verified by the trusted integration testbench
+[iter 0] baseline LUTs=325 FFs=52 WNS=0.087
+[iter 1] *** NEW BEST *** LUTs=17 FFs=18 WNS=0.354
+
+DONE — best from iter 1: LUTs=17 FFs=18 WNS=0.354
+[module iterative_divider_core] golden model + testbench...
+[module iterative_divider_core] tb qualification: detected flip == to !=
+[module iterative_divider_core] independent tb qualification: detected flip == to !=
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: iterative_divider_core + iterative_divider; verified by the trusted integration testbench
+[iter 0] baseline LUTs=24 FFs=37 WNS=0.315
+[iter 1] *** NEW BEST *** LUTs=23 FFs=37 WNS=0.315
+[iter 2] REJECT LUTs=23 (best iter 1, stall 1)
+[iter 3] REJECT LUTs=25 (best iter 1, stall 2)
+
+DONE — best from iter 1: LUTs=23 FFs=37 WNS=0.315
+[module byte_fifo] golden model + testbench...
+[module byte_fifo] tb qualification: detected flip < to >
+[module uart_tx] golden model + testbench...
+[module uart_tx] tb qualification: detected flip == to !=
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: byte_fifo, uart_tx + uart_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=38 FFs=28 WNS=0.109
+[iter 1] *** NEW BEST *** LUTs=35 FFs=28 WNS=0.26
+[iter 2] *** NEW BEST *** LUTs=34 FFs=27 WNS=0.315
+[iter 3] REJECT LUTs=35 (best iter 2, stall 1)
+[iter 4] *** NEW BEST *** LUTs=31 FFs=27 WNS=0.261
+[iter 5] REJECT LUTs=31 (best iter 4, stall 1)
+[iter 6] REJECT LUTs=33 (best iter 4, stall 2)
+[iter 7] REJECT LUTs=33 (best iter 4, stall 3)
+[watchdog] STAGNATION: 3 consecutive iterations without improvement
+[iter 8] REJECT LUTs=33 (best iter 4, stall 4)
+
+DONE — best from iter 4: LUTs=31 FFs=27 WNS=0.261
+[bench] dot4_pipeline_build: PASS (mandatory gates passed)
+[bench] elastic_dot4_build: PASS (mandatory gates passed)
+[bench] iterative_divider_build: PASS (mandatory gates passed)
+[bench] signed_fir4_build: PASS (mandatory gates passed)
+[bench] uart_fifo_build: PASS (mandatory gates passed)
+[bench] tier 3: 5/5; held=False; streak=1
+{"exit_code": 0, "wall_seconds": 5072.025425800006, "source_unchanged": true, "router_stats_prefix_unchanged": true, "history_prefix_unchanged": true, "ended_utc": "2026-11-29T06:53:22.237915+00:00"}

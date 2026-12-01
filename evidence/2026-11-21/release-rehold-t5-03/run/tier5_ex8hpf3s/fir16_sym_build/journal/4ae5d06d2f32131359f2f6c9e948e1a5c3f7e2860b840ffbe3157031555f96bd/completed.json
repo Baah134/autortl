@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `gen_clamp_pair` and the standalone bit-14 mux with seven `LUT6_2` pairs and one single-output LUT for bit 14, feeding the quotient\u2019s two high bits directly into each truth table and keeping bit 15 driven by the quotient sign. For each pair, put both high bits and both payload bits on inputs shared by `O5` and `O6`, tie `I5` high, and program the lower and upper truth-table halves to pass each payload bit when the high bits agree and emit the inverse of the sign bit when they differ. Preserve the signed 17-bit quotient and rounding, `result5` registration and reset, accepted-only history, all five elastic slots and their enables, and the top\u2019s exact interface and `// @latency 5` annotation. Check both saturation rails, the adjacent in-range values and signed rounding ties against the independent top-level reference, and use a separate positive-rail bit-flip mutant to confirm that the unchanged checker detects a valid payload error.",
+  "artifacts": {}
+}

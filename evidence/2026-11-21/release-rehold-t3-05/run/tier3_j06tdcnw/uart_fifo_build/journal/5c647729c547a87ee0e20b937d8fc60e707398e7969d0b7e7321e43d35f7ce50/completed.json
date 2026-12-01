@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In `uart_tx`, replace the reset, acceptance-load, and data-boundary shift assignments to `payload` in the main sequential block with one dedicated synchronous update for the existing eight-bit register. Give reset priority and clear all eight bits, enable the register on either `tx_ready && tx_valid` or `!tx_ready && bit_done` with `frame_position` different from 8, and select `tx_data` on acceptance or the zero-filled right shift otherwise. Preserve sampling of the pre-edge `payload[0]` by `tx_reg`, the frame and countdown updates for every `CLKS_PER_BIT` from 2 through 255, and the FIFO\u2019s raw-head sampling, next-edge minimum transfer age, and full-queue backpressure. In the frozen checker results, verify byte order and high bits, back-to-back starts, and reset during active frames, then use routed utilization and timing to test the hypothesis.",
+  "artifacts": {}
+}

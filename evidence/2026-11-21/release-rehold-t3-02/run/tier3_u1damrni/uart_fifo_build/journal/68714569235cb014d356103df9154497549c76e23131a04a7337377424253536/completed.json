@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete unit preserves the `uart_fifo` interface and keeps `uart_tx` live under the top, driving `tx`.\n- FIFO behavior and parameters: PASS \u2014 The shared adder increments on enqueue alone, decrements on dequeue alone, and holds otherwise, including at depth one. Pointer wrap, reset priority, full-FIFO rejection, and the one-edge minimum transfer age are preserved.\n- UART behavior: PASS \u2014 The unchanged UART logic preserves synchronous reset, registered `tx`, bit timing across the supported parameter range, and back-to-back frame handshakes.\n- Top latency annotation: PASS \u2014 Authoritative top latency is unknown, so the unannotated top satisfies the declaration rule.\n- Fixed verification and implementation flow: PASS \u2014 The five-rung ladder reports `ALIVE`. All required tools exited successfully, the frozen independent testbench emitted `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`. The device, 10 ns `clk`, and zero I/O delays match the fixed flow.\n- Routed metrics and timing: PASS \u2014 Retained routed evidence supports the reported utilization and `timing_met=true`, with setup WNS of +0.260 ns and hold WHS of +0.059 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing. The routed `(LUTs, FFs)` pair improves from `(38, 28)` to `(35, 28)`, consistent with the recorded `objective` classification.\n\n## Summary\n\n- Passed: 7 of 7\n- Failed: 0 of 7\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate saves three routed LUTs while preserving the defined cycle behavior and passing the mandatory verification and timing gates. The source comment describing the results as unverified predates the retained harness evidence.",
+      "recommendation": "ACCEPT",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `rounded4` and the two ordered signed comparisons feeding `sample5` with a signed 17-bit rounded value formed by adding the zero-extended bit 10 of `acc4` to its signed upper 17 bits, `acc4[27:11]`, at an explicit 17-bit width. Detect overflow by XORing rounded bits 16 and 15, and on overflow select the rail with rounded bit 16 as its sign bit and that sign\u2019s complement replicated across the lower 15 bits, otherwise selecting the low 16 rounded bits. Keep that select at the existing `sample5` register with its original enable, preserve all five elastic slots, accepted-sample history, synchronous reset priority and backpressure behavior, and retain the exact top interface and `// @latency 5` annotation. Check both signs of rounding ties, both saturation boundaries and the extreme accumulator values against the independent direct-form reference, and check full stalls, bubble collapse and off-edge reset pulses without comparing invalid output payloads.",
+  "artifacts": {}
+}

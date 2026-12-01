@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `overflow4` and the ternary feeding `sample5` with per-bit saturation logic driven by `rounded4`: the output sign is always bit 16, and each low bit is its payload bit OR bit 15 when bit 16 is zero, or its payload bit AND bit 15 when bit 16 is one. Pack bits 0\u201313 in adjacent pairs into seven `LUT6_2` instances, sharing bits 16 and 15 and using separate payload inputs for O5 and O6, with I5 tied high and the lower and upper INIT halves encoding the respective functions. Implement bit 14 with the same three-input function and feed all 16 bits into the existing `sample5` register under its current enable. Preserve the signed accumulator and tap-0 bias, five-slot handshake, registered stall hold, reset priority and history behavior, and `fir16_sym` interface and `// @latency 5`, leaving invalid output payload unspecified.",
+  "artifacts": {}
+}

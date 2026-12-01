@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_002\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "c22db860c5c4dd60",
+      "final_source_sha256": "5e20c7482e4256a713cbbd219a46c7d4a02b1e0b7b6a3c0409002219e9e3f785",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_002\\cand_standard\\synth.tcl",
+        "sha256": "78bc21215bd55481d8bae13a94ae2ef322f7f49503a0ab5120bd991d24fd0cc9"
+      },
+      "generated_code_hash": "c22db860c5c4dd60",
+      "generated_source_sha256": "5e20c7482e4256a713cbbd219a46c7d4a02b1e0b7b6a3c0409002219e9e3f785",
+      "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the loop-based `crc_update` and iteration 1\u2019s full-width seed select with a factored byte update: form the 8-bit `x` by XORing `in_data` with the upper byte of `slot_crc` forced to all ones by `slot_last`, form `t` as `x` XOR its logical right shift by four, then XOR the zero-extended `t`, its left shifts by five and twelve, and the lower byte of `slot_crc` forced to all ones by `slot_last` and shifted left by eight, keeping all 16 result bits. Map each pair `t[i]` and `t[i+4]` for `i=0\u20263` into one `LUT6_2` using their five shared inputs, ",
+      "iteration": 2,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.017,
+        "ff_used": 18,
+        "lut_used": 16,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.087,
+        "whs_ns": 0.037,
+        "wns_ns": 0.449
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_002\\cand_standard\\crc16_stream.v",
+        "sha256": "0eea7088418b60e766d1ebad593c370649b4fafacf7079e8ed629098309552ce"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the loop-based `crc_update` and iteration 1\u2019s full-width seed select with a factored byte update: form the 8-bit `x` by XORing `in_data` with the upper byte of `slot_crc` forced to all ones by `slot_last`, form `t` as `x` XOR its logical right shift by four, then XOR the zero-extended `t`, its left shifts by five and twelve, and the lower byte of `slot_crc` forced to all ones by `slot_last` and shifted left by eight, keeping all 16 result bits. Map each pair `t[i]` and `t[i+4]` for `i=0\u20263` into one `LUT6_2` using their five shared inputs, ",
+  "is_best": false,
+  "iteration": 2,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "5e20c7482e4256a713cbbd219a46c7d4a02b1e0b7b6a3c0409002219e9e3f785"
+}

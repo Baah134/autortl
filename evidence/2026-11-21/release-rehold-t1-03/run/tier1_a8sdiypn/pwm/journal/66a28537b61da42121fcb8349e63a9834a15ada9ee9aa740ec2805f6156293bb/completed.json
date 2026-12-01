@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:model:generator.generate:0",
+  "result": "`timescale 1ns/1ps\n\nmodule pwm (\n    input  wire       clk,\n    input  wire       rst,\n    input  wire [7:0] duty,\n    output wire       pwm_out\n);\n    reg [31:0] counter;\n    reg        pwm_out_reg;\n\n    wire [47:0] counter_extended;\n    wire [47:0] duty_extended;\n    (* use_dsp = \"yes\" *) wire [47:0] difference;\n\n    assign counter_extended = {16'd0, counter};\n    assign duty_extended = {40'd0, duty};\n\n    // Request a combinational DSP subtractor. DSP mapping and routed\n    // acceptance criteria require verification in the fixed Vivado flow.\n    assign difference = counter_extended - duty_extended;\n    assign pwm_out = pwm_out_reg;\n\n    always @(posedge clk) begin\n        if (rst) begin\n            counter <= 32'd0;\n            pwm_out_reg <= 1'b0;\n        end else begin\n            if (counter == 32'd255)\n                counter <= 32'd0;\n            else\n                counter <= counter + 32'd1;\n\n            pwm_out_reg <= difference[47];\n        end\n    end\nendmodule",
+  "artifacts": {}
+}

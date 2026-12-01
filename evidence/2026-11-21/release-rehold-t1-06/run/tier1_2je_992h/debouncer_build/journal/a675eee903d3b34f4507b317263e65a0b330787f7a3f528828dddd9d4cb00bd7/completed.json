@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n\n## Contract check\n\n- Interface and edit scope: PASS \u2014 The candidate preserves the `debouncer_top` interface and confines the implementation change to the editable top. The frozen `debouncer` remains a separate compilation input.\n- Declared latency: PASS \u2014 The top declares `// @latency 0`, matching the authoritative value.\n- Reset and cycle behavior: PASS \u2014 Synchronous active-high reset clears both the registered output and sample count. A matching sample clears the count, and the eighth consecutive differing sample toggles `clean` and clears the count on the same edge.\n- Fixed implementation flow: PASS \u2014 The retained script uses the required device, 10 ns `clk`, zero I/O delays, and prescribed severity promotions. The verification logs identify the frozen testbench.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE. The process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed report manifest and authoritative structured metrics support the comparison.\n- Timing closure: PASS \u2014 The candidate reports `timing_met=true`, with setup WNS of +0.721 ns and hold WHS of +0.449 ns.\n- Objective improvement: FAIL \u2014 Both designs meet timing. The candidate\u2019s `(LUTs, FFs)` tuple of `(3, 1)` is worse than the previous best\u2019s `(2, 4)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes the verification and timing gates but uses one more LUT than the timing-feasible incumbent. Under `minimize_luts`, the FF count breaks ties only when the LUT counts are equal.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

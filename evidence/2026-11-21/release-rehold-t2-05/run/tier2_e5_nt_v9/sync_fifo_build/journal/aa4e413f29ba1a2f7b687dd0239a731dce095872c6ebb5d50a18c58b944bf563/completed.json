@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "In `sync_fifo_core`, replace the circular storage, read/write pointers, and asynchronous `storage[read_ptr]` read with exactly `DEPTH` ordered, `WIDTH`-bit register slots, with slot zero driving `out_data` directly. On a pop, shift the surviving words one slot toward the head, then place any simultaneous push at the first free slot using occupancy after the pop, so empty capture and depth-one replacement both write slot zero on the accepting edge. Keep the existing occupancy-based ready and valid equations, make synchronous reset clear occupancy and override slot updates, and leave invalid pay",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "In `sync_fifo_core`, replace the circular storage, read/write pointers, and asynchronous `storage[read_ptr]` read with exactly `DEPTH` ordered, `WIDTH`-bit register slots, with slot zero driving `out_data` directly. On a pop, shift the surviving words one slot toward the head, then place any simultaneous push at the first free slot using occupancy after the pop, so empty capture and depth-one replacement both write slot zero on the accepting edge. Keep the existing occupancy-based ready and valid equations, make synchronous reset clear occupancy and override slot updates, and leave invalid pay",
+        "generated_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656",
+        "final_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656",
+        "generated_code_hash": "fce2349e7933cf88",
+        "final_code_hash": "fce2349e7933cf88",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -0.127,
+          "whs_ns": 0.148,
+          "lut_used": 21,
+          "ff_used": 26,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.013,
+          "total_power_w": 0.083
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "901b5f248185df022a485fa4065ccabe6286483426a968c9a09b5faf5e53ebd7"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+          "sha256": "41fc727de8dcccb0cd5bdb99fea5b1276c59eb13d188f4bf686a6bbe38d3d8df"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "NOT_ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "timing_not_closed",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": false,
+        "wns_ns": -0.127,
+        "whs_ns": 0.148,
+        "lut_used": 21,
+        "ff_used": 26,
+        "dsp_used": 0,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.013,
+        "total_power_w": 0.083
+      },
+      "adopted": false,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+        "sha256": "41fc727de8dcccb0cd5bdb99fea5b1276c59eb13d188f4bf686a6bbe38d3d8df"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\sync_fifo.v",
+        "sha256": "8d8da6d54a47800a7130c68a020c9e061ff8bd9d68c020ee29c18f12b85fc5aa"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "9862fa4dbf18c765d384bd936ab4d1786aa1b94a5647d22b3f594745f2021ba2"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "3abab304576552f7f62eba7747c6201e1dfd8bcf520736d00e155b623e20589c"
+    },
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656"
+  },
+  "artifacts": {}
+}

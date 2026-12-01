@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `skid_buffer_core`, replace the nested `head_data` writes with one shared clock enable that fires outside reset when a pop promotes the tail or when a push supplies the new head after retirement, including a push into an empty queue. Feed the existing head FFs through four `LUT6_2` cells, one per bit pair, using four payload inputs and `tail_valid` on the five shared inputs and tying the sixth input high so O5 and O6 independently select each bit\u2019s tail or input value. Keep the tail and valid updates and top wiring as supplied, including `// @latency 1` on `skid_buffer`, synchronous reset priority, registered data and valid, combinational ready, stall stability, and full simultaneous pop/push. Leave invalid payload unspecified and check the head-enable cases against the independent queue model, particularly empty capture with earliest retirement on the following edge and full replacement with the old tail becoming the new head.",
+  "artifacts": {}
+}

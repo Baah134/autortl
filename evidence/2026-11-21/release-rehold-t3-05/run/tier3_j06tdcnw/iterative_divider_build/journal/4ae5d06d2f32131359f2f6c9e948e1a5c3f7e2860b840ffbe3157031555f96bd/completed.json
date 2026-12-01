@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "Starting from the supplied seed, keep `busy`, `result_valid`, and `iterations_left_minus_one`, and replace the `trial_remainder` and `trial_difference` pattern with a `WIDTH`-bit shifted trial and a `WIDTH+1`-bit zero-extended unsigned subtraction whose top bit is the borrow. The truncation is exact on every compute edge because the stored remainder is bounded by the already consumed dividend prefix, so appending the next dividend bit gives a trial bounded by the next prefix, which fits in `WIDTH` bits even for divisor zero. Use the inverse borrow as the quotient bit and select the low `WIDTH` difference bits on success or the shifted trial on borrow, forming the shift so it works at `WIDTH=1`. Preserve the existing capture, reset, and hold branches, exactly `WIDTH` compute edges, atomic registered result availability and the retirement bubble, and keep `iterative_divider_core` live under `iterative_divider` with the top\u2019s `// @latency 9` annotation.",
+  "artifacts": {}
+}

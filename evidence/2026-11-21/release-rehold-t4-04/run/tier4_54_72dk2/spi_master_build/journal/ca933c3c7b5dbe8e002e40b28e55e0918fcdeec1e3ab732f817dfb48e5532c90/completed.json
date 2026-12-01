@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_2:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 2,
+    "instruction": "In `spi_master_core`, move the three-bit `bit_count` increment into the common falling-SCLK half-period tick so it also executes on the final falling edge, and remove the acceptance-time clear while retaining the synchronous reset to zero and holding the counter on all other edges. Decode completion from the pre-edge count of seven, so the same edge still ends the frame, clears MOSI, and asserts response valid while the counter wraps to zero for the next command. Keep the shared shift register, registered output behavior, reset priority, and handshake schedule for every `HALF_PERIOD` from 1 th",
+    "candidates": [
+      {
+        "iteration": 2,
+        "mutation": "standard",
+        "instruction": "In `spi_master_core`, move the three-bit `bit_count` increment into the common falling-SCLK half-period tick so it also executes on the final falling edge, and remove the acceptance-time clear while retaining the synchronous reset to zero and holding the counter on all other edges. Decode completion from the pre-edge count of seven, so the same edge still ends the frame, clears MOSI, and asserts response valid while the counter wraps to zero for the next command. Keep the shared shift register, registered output behavior, reset priority, and handshake schedule for every `HALF_PERIOD` from 1 th",
+        "generated_source_sha256": "67b095fc5e44f3261ae4b8b6ab842e25c17aaed0cbb63c1e2e37d4fcb50de6fe",
+        "final_source_sha256": "67b095fc5e44f3261ae4b8b6ab842e25c17aaed0cbb63c1e2e37d4fcb50de6fe",
+        "generated_code_hash": "f41023a01f647781",
+        "final_code_hash": "f41023a01f647781",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -0.002,
+          "whs_ns": 0.143,
+          "lut_used": 19,
+          "ff_used": 26,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.014,
+          "total_power_w": 0.084
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\cand_standard\\synth.tcl",
+          "sha256": "a895f60d39b0e8d8229b361b0642ec5ccb9bb7a3c56e42457e03293eeba85677"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\cand_standard\\spi_master.v",
+          "sha256": "03beee104a9f23cef4be06aa6bb01cea697f23c3452370a68a958d5bc427502d"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "policy_improvement",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": true,
+        "wns_ns": 0.302,
+        "whs_ns": 0.189,
+        "lut_used": 21,
+        "ff_used": 26,
+        "dsp_used": 0,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.015,
+        "total_power_w": 0.085
+      },
+      "adopted": true,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\cand_standard\\spi_master.v",
+        "sha256": "03beee104a9f23cef4be06aa6bb01cea697f23c3452370a68a958d5bc427502d"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\doctor_rtl_surgery_trial\\spi_master.v",
+        "sha256": "46eb72f8e29fc5eaf7d4865a1df5679b919cb5f2841f33548850a80cec5228ca"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\spi_master_build\\iter_002\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "8cac58eee2788a31953360d5d50bd87e258450ff33af13de1f8f68b5aee529e6"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "7030b8141697843b559fd0e159ddc2ba0a94283754b65e22b908972069cb04d7"
+    },
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "7030b8141697843b559fd0e159ddc2ba0a94283754b65e22b908972069cb04d7"
+  },
+  "artifacts": {}
+}

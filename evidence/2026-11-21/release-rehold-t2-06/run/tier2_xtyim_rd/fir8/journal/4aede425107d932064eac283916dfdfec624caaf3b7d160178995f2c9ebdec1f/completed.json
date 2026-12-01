@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the eight-term expression feeding `y_out` with eight independent signed 16\u00d716 products feeding a combinational 3:2 carry-save tree that reduces eight 32-bit rows to two in four layers, followed by one 32-bit carry-propagate add. Keep DSP48E1 inference available for the standalone products, preserve each product\u2019s full 32-bit two\u2019s-complement representation, and discard carries only above bit 31 to preserve modulo-2\u00b3\u00b2 behavior for every coefficient override. Preserve the exact interface, signed parameter defaults, `// @latency 1`, existing tap and output registers, and synchronous active-high reset priority, so every non-reset rising edge registers the sum of the pre-edge taps while shifting in `x_in`. For independent checking, compare every output cycle against a history-based signed dot product reduced modulo 2\u00b3\u00b2, exercising asymmetric coefficients, signed extrema, overflow, consecutive samples and reset midstream, with qualified one-cycle-delay and sign-bit mutants to check detection.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace the circular storage, read/write pointers, and asynchronous `storage[read_ptr]` read with exactly `DEPTH` ordered, `WIDTH`-bit register slots, with slot zero driving `out_data` directly. On a pop, shift the surviving words one slot toward the head, then place any simultaneous push at the first free slot using occupancy after the pop, so empty capture and depth-one replacement both write slot zero on the accepting edge. Keep the existing occupancy-based ready and valid equations, make synchronous reset clear occupancy and override slot updates, and leave invalid payload unspecified while preserving stalled-head stability, full-rate replacement, and minimum transfer age one. Keep the fixed wrapper, its live core instance, and top `// @latency 1`, then use the frozen independent queue checks and matched post-route reports to verify behavior across the tested depths and widths, direct register-to-OBUF mapping, and full-chip setup and hold.",
+  "artifacts": {}
+}

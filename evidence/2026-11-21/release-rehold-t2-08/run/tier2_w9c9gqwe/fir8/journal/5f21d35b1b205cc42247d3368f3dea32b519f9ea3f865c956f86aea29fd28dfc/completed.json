@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n\n## Contract check\n\n- Interface and parameter declarations: PASS \u2014 The top name, port names, directions, widths, signedness, and eight coefficient defaults match the frozen source.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top latency.\n- Cycle, throughput, and reset behavior: PASS \u2014 Each sample contributes tap 0 to the registered output one edge after capture and advances one tap per cycle thereafter. Active-high synchronous reset clears all product and result registers and takes priority over updates.\n- Signed arithmetic and parameter behavior: PASS \u2014 The coefficient bounds preserve signed products and partial sums at narrower widths. At 32 bits, the grouped additions preserve the frozen output\u2019s modulo-\\(2^{32}\\) arithmetic.\n- Static checks, tool exits, synthesis, and simulation: PASS \u2014 The authoritative five-rung ladder is ALIVE, the process exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Fixed flow and constraints: PASS \u2014 The retained script and logs show the frozen testbench, `xc7a35tcpg236-1`, out-of-context implementation, and the matching 6.667 ns `clk` constraint.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured timing and utilization metrics.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence does not identify a separate independent-reference result.\n- Timing closure: PASS \u2014 `timing_met=true`, with setup WNS of +1.024 ns and hold WHS of +0.053 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. Register-to-register setup WNS fell from +4.725 ns to +1.024 ns, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate closes timing at the fixed clock period, but the previous best already closes timing. The mandatory `maximize_freq` metric regressed by 3.701 ns, which disqualifies iteration 6 from promotion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

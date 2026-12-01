@@ -1,0 +1,13 @@
+# PLAN — iteration 2
+
+## Current state assessment
+
+Iteration 1 is the verified incumbent and qualifies as `timing_progress`. Routed setup WNS improved from −9.981 ns to −1.796 ns, with hold WHS at +0.172 ns. The incumbent uses 335 LUTs, 160 FFs, two DSP48E1s and no BRAM. Its advisory worst path spans nine logic levels from `p4/CLK` to `y_reg_reg[30]/D`. The separate Doctor trial retained a DSP48E1 launch from `p4` and regressed to −3.766 ns WNS. Compare against the verified incumbent in Vivado 2025.2 on `xc7a35tcpg236-1` under the fixed 6.667 ns out-of-context `clk` constraint, which leaves data I/O unconstrained. Promotion requires static and latency checks, successful tool exits, the frozen testbench’s standalone `TEST PASSED`, `SYNTH_COMPLETE`, valid routed timing and utilization evidence, and evaluator `ACCEPT` with zero failures. With `timing_met=true` and nonnegative WNS and WHS, classify the result as `timing_recovery`. If timing remains infeasible, require WNS strictly above −1.796 ns and WHS within the harness tolerance of +0.172 ns for `timing_progress`.
+
+## Hypothesis
+
+Factoring the default coefficient symmetry and reducing shifted tap-pair sums in a 23-bit fabric carry-save tree should eliminate the DSP48E1 launch path and improve routed WNS above −1.796 ns, with the added pre-adders and fabric routing as the main timing trade-offs.
+
+## Instruction for generator
+
+In `fir8`, add an elaboration-time branch selected only when all eight coefficients equal their defaults, replacing the eight products in that branch with four signed 17-bit pre-adds of tap pairs `(0,7)`, `(1,6)`, `(2,5)` and `(3,4)`, mapped to `CARRY4` where applicable. Sign-extend each pair sum to 23 bits before shifting, encode the weights as `2+1`, `8−1`, `8+4` and `16+2`, and feed the eight shifted terms into a 3:2 carry-save tree with the `−1` term represented by a complemented pair sum plus a unit correction, followed by one 23-bit carry-propagate addition and sign extension to 32 bits. Retain the seed’s full-width signed product and carry-save path for every other coefficient tuple, and preserve the frozen interface and parameter declarations, tap updates, registered output, active-high synchronous reset priority and `// @latency 1` without adding a pipeline stage. Check both branches against an independent cycle-by-cycle signed convolution reference using consecutive samples, signed extrema, asymmetric coefficient overrides, 32-bit wraparound and reset with populated history, and qualify the reference with mutants that omit the unit correction or shift the output by one cycle.

@@ -1,0 +1,13 @@
+# PLAN — iteration 6
+
+## Current state assessment
+
+Iteration 5 is the verified incumbent at the fixed 6.667 ns `clk` period on `xc7a35tcpg236-1`. It achieved +0.345 ns routed register-to-register and full setup WNS, +0.176 ns WHS, and used 344 LUTs, 151 FFs, zero DSP48s and zero BRAMs. The supplied seed contains a six-stage Dadda heap, but the available evidence does not identify its routed critical path or independently establish that it produced those measurements. Iteration 3’s segmented final adder failed setup, and iteration 4’s coefficient override bug escaped the frozen impulse bench. TIMING-18 reflects the fixed out-of-context scope, which leaves data I/O unconstrained. Promote only with evaluator ACCEPT and zero failed criteria, successful tool exits and `SYNTH_COMPLETE`, the frozen bench’s standalone `TEST PASSED` verdict with no failure verdict, a passing independent reference, and valid routed reports and receipts showing `timing_met=true`, full WNS and WHS ≥ 0, and strictly better register-to-register WNS than +0.345 ns when both values are finite, otherwise strictly better full WNS for both.
+
+## Hypothesis
+
+Feeding the earliest available bits into each Dadda compressor should reduce the depth of the paths feeding the final `CARRY4` adder and improve routed setup slack with the same register count and no added DSP48 or BRAM use.
+
+## Instruction for generator
+
+In `default_coefficients.reduce_stage.reduce_column`, replace the fixed first-slot operand selection with a compile-time permutation of live prior-stage bits ordered by estimated LUT depth, breaking ties by original slot index. Start seed bits at depth zero, assign each compressor output one plus the maximum operand depth, preserve depth on pass-throughs, and feed the shallowest bits to the scheduled full adders and then the half adder, passing the rest through exactly once and admitting incoming carries only into the next heap. Keep the existing stage heights, sign corrections and 23-bit final adder, preserve the entire signed modulo-\(2^{32}\) override branch, and retain the exact interface, `// @latency 1`, synchronous reset priority and registered pre-edge-tap output. Independently compare every output cycle against a signed dot product reduced modulo \(2^{32}\), covering sustained signed extrema, alternating signs, midstream reset, extreme coefficient overrides and the `C3=1` unit impulse, and retain counterexamples and mutant results for dropped heap bits and duplicated override operands.

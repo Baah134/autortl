@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "Remove `frame_crc` and its per-accept frame-end assignment, and feed the existing `crc_update` with `0xFFFF` when retained `slot_last` is set or with retained `slot_crc` otherwise. Change the synchronous reset value of `slot_crc` to `0xFFFF` while keeping `slot_last` and `slot_valid` reset to zero, so feedback starts at the required seed and the changed reset payload appears only while invalid. Update `slot_crc` and `slot_last` only on reset or byte acceptance, holding both through a pop without a push so the next accepted byte uses the correct frame history even after an idle gap. Keep the to",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "Remove `frame_crc` and its per-accept frame-end assignment, and feed the existing `crc_update` with `0xFFFF` when retained `slot_last` is set or with retained `slot_crc` otherwise. Change the synchronous reset value of `slot_crc` to `0xFFFF` while keeping `slot_last` and `slot_valid` reset to zero, so feedback starts at the required seed and the changed reset payload appears only while invalid. Update `slot_crc` and `slot_last` only on reset or byte acceptance, holding both through a pop without a push so the next accepted byte uses the correct frame history even after an idle gap. Keep the to",
+        "generated_source_sha256": "1183017599b7b3f0eaee62c7bd06d4b3ffc355a98f123ab1beb091e594e3f30f",
+        "final_source_sha256": "1183017599b7b3f0eaee62c7bd06d4b3ffc355a98f123ab1beb091e594e3f30f",
+        "generated_code_hash": "a7becd41012a41b4",
+        "final_code_hash": "a7becd41012a41b4",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.449,
+          "whs_ns": 0.083,
+          "lut_used": 16,
+          "ff_used": 18,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.017,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "1540357affb4978fd07f5b007451114c7e362c543dc56594b9700269ffbee3b7"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-03\\tier4_yzyo9bx_\\crc16_stream_build\\iter_001\\cand_standard\\crc16_stream.v",
+          "sha256": "b6c11ab0ef3bcc6d00ee7e95f6853f934c42206f7c8eb0db606f083a5ba2e818"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "1183017599b7b3f0eaee62c7bd06d4b3ffc355a98f123ab1beb091e594e3f30f"
+  },
+  "artifacts": {}
+}

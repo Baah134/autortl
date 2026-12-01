@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `rx_fifo`, replace the `count + 1` and `count - 1` update branches with one next-state equation per bit that XORs the current bit with its toggle condition: toggle bit zero on exactly one accepted push or pop, and toggle each higher bit on a push-only edge when all lower bits are one or on a pop-only edge when all lower bits are zero. Keep the full `ADDR_BITS+1` count width and synchronous reset priority, and preserve the seed\u2019s push and pop equations, registered head, pointers, distributed RAM, and overflow register. Check the occupancy transitions for `ADDR_BITS=1..4`, including the first write to empty, the last pop to zero, a stalled full write, and a full simultaneous pop and push that holds occupancy while advancing the queue. Keep all three required children live and testbench-compatible, and preserve the UART sampling cycles, counter pulse timing, and unannotated top interface.",
+  "artifacts": {}
+}

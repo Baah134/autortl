@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-5 `biased_accumulator` addition and the `positive_saturation` and `negative_saturation` equations with one combinational DSP48E1 that adds one to the sign-extended `accumulator[27:10]`, uses P bits 17 through 1 as the signed rounded value, and disables internal registers and pattern-triggered reset. Configure pattern detection to compare only P bits 17 and 16 against binary `01`, using `PATTERNDETECT` for positive saturation and `PATTERNBDETECT` for negative saturation, so the DSP handles both rounding and rail detection. Keep `saturated_low` and the slot-5 `result` register, feeding the clamp from the detector outputs and the result sign from P bit 17, while preserving all five slot enables, synchronous reset priority, accepted-sample history, and the top\u2019s `// @latency 5`. Use the frozen direct-form integration testbench and existing deterministic ladder to check signed extremes, both rails, rounding ties, stalls and resets, then check retained routed utilization and setup and hold timing, including the detector-to-`result` paths.",
+  "artifacts": {}
+}

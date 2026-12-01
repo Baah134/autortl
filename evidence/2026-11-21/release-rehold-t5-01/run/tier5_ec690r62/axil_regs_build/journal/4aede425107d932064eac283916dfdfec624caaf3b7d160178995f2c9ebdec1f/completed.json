@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `axil_regbank`, replace the resettable, `wr_en`-enabled `write_count + 1` register with one DSP48E1 configured for registered 48-bit `P + 1` feedback, with only the P pipeline register enabled, `CEP` driven by `wr_en`, and synchronous `RSTP` driven by `rst` with reset priority. Use `P[31:0]` as the existing WRITE_COUNT read source so it wraps modulo 2\u00b3\u00b2 and an AR acceptance coincident with a write commit captures the pre-edge count in the existing read response register. Preserve all other AXI channel, register-bank and reset logic, including the increment for every in-range commit even with zero strobes or a read-only index, and the hold on out-of-range writes. Use the frozen top-level reference to check response stalls, same-edge read and write ordering, and busy reset, and review full-width rollover and reset coincident with count enable directly against the accumulator configuration.",
+  "artifacts": {}
+}

@@ -1,0 +1,91 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Sun Nov 29 11:32:12 2026
+| Host         : Baah running 64-bit major release  (build 9200)
+| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/ar/logs/release-rehold-t3-04/tier3_d00lpukd/signed_fir4_build/iter_003/cand_standard/timing_reg2reg.rpt
+| Design       : signed_fir4
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             3.168ns  (required time - arrival time)
+  Source:                 u_signed_fir4_core/prev3_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_signed_fir4_core/data1_reg[12]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        6.832ns  (logic 2.860ns (41.861%)  route 3.972ns (58.139%))
+  Logic Levels:           8  (CARRY4=5 LUT3=2 LUT5=1)
+  Clock Path Skew:        -0.026ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.279ns = ( 14.279 - 10.000 ) 
+    Source Clock Delay      (SCD):    4.640ns
+    Clock Pessimism Removal (CPR):    0.335ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+    M18                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    M18                  IBUF (Prop_ibuf_I_O)         0.938     0.938 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     2.910    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.006 r  clk_IBUF_BUFG_inst/O
+                         net (fo=67, routed)          1.634     4.640    u_signed_fir4_core/CLK
+    SLICE_X5Y7           FDRE                                         r  u_signed_fir4_core/prev3_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X5Y7           FDRE (Prop_fdre_C_Q)         0.456     5.096 f  u_signed_fir4_core/prev3_reg[0]/Q
+                         net (fo=2, routed)           1.003     6.098    u_signed_fir4_core/prev3[0]
+    SLICE_X3Y7           LUT3 (Prop_lut3_I0_O)        0.150     6.248 r  u_signed_fir4_core/fir_result__31_carry_i_2/O
+                         net (fo=2, routed)           1.099     7.347    u_signed_fir4_core/fir_result__31_carry_i_2_n_0
+    SLICE_X3Y7           CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.606     7.953 r  u_signed_fir4_core/fir_result__31_carry/CO[3]
+                         net (fo=1, routed)           0.000     7.953    u_signed_fir4_core/fir_result__31_carry_n_0
+    SLICE_X3Y8           CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     8.287 r  u_signed_fir4_core/fir_result__31_carry__0/O[1]
+                         net (fo=4, routed)           0.824     9.111    u_signed_fir4_core/fir_result__31_carry__0_n_6
+    SLICE_X5Y8           LUT3 (Prop_lut3_I1_O)        0.303     9.414 r  u_signed_fir4_core/fir_result__59_carry__0_i_12/O
+                         net (fo=1, routed)           1.047    10.461    u_signed_fir4_core/fir_result__59_carry__0_i_12_n_0
+    SLICE_X4Y8           LUT5 (Prop_lut5_I1_O)        0.124    10.585 r  u_signed_fir4_core/fir_result__59_carry__0_i_7/O
+                         net (fo=1, routed)           0.000    10.585    u_signed_fir4_core/fir_result__59_carry__0_i_7_n_0
+    SLICE_X4Y8           CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550    11.135 r  u_signed_fir4_core/fir_result__59_carry__0/CO[3]
+                         net (fo=1, routed)           0.000    11.135    u_signed_fir4_core/fir_result__59_carry__0_n_0
+    SLICE_X4Y9           CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.249 r  u_signed_fir4_core/fir_result__59_carry__1/CO[3]
+                         net (fo=1, routed)           0.000    11.249    u_signed_fir4_core/fir_result__59_carry__1_n_0
+    SLICE_X4Y10          CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.223    11.472 r  u_signed_fir4_core/fir_result__59_carry__2/O[0]
+                         net (fo=1, routed)           0.000    11.472    u_signed_fir4_core/fir_result[12]
+    SLICE_X4Y10          FDRE                                         r  u_signed_fir4_core/data1_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+    M18                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    M18                  IBUF (Prop_ibuf_I_O)         0.805    10.805 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    12.673    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    12.764 r  clk_IBUF_BUFG_inst/O
+                         net (fo=67, routed)          1.515    14.279    u_signed_fir4_core/CLK
+    SLICE_X4Y10          FDRE                                         r  u_signed_fir4_core/data1_reg[12]/C
+                         clock pessimism              0.335    14.614    
+                         clock uncertainty           -0.035    14.579    
+    SLICE_X4Y10          FDRE (Setup_fdre_C_D)        0.062    14.641    u_signed_fir4_core/data1_reg[12]
+  -------------------------------------------------------------------
+                         required time                         14.641    
+                         arrival time                         -11.472    
+  -------------------------------------------------------------------
+                         slack                                  3.168    
+
+
+
+

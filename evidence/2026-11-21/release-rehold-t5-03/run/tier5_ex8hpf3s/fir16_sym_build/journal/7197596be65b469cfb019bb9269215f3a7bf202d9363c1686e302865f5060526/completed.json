@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_7:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace only the reset and shift assignments for `history[14]` with a DSP48E1 that passes sign-extended `history[13]` from the unregistered C input through the ALU into `PREG=1`, and feed the signed low 16 bits of P to tap 0. Drive `RSTP` directly with synchronous active-high `rst` and reuse the history advance enable for `CEP` so the tail clears on reset, captures the old `history[13]` on acceptance, and holds through bubbles and stalls. Preserve the signed FIR arithmetic, rounding and saturation, all five elastic slots, the registered stalled output, the five-cycle minimum transfer age, and the top `// @latency 5` annotation. Use the unchanged frozen direct-form checker to verify the candidate and qualify a separate mutant that feeds the tail from `history[12]`, retaining its valid-payload failure evidence.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the `saturated` block\u2019s two signed comparisons and priority selection with a bit-level clamp driven by the signed 17-bit rounded quotient, preserving the full-width addition of 1024 before the arithmetic shift by 11. Drive output bit 15 from quotient bit 16, and map the lower 15 bits two per `LUT6_2` with one unpaired bit, passing each quotient bit when bits 16 and 15 agree and driving the inverse of bit 16 when they differ. Keep `result5` registered on its existing enable and synchronous reset, preserve the accepted-sample history and all five elastic slots, and retain the exact `fir16_sym` interface and top `// @latency 5`, including earliest transfer at edge `k+5` for a sample accepted at edge `k`. Use the frozen independent checker to verify signed extremes, rounding ties, both saturation rails, stalls, bubble collapse and synchronous reset, and qualify its sensitivity with a clamp fault that corrupts a valid saturated result.",
+  "artifacts": {}
+}

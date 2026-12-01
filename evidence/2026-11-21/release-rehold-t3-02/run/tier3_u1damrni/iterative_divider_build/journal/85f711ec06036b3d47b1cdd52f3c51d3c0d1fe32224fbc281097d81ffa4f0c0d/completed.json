@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Top interface and compilation boundary: PASS \u2014 `iterative_divider` preserves its fixed unsigned ports and unconditionally instantiates `iterative_divider_core`, which drives the top outputs.\n- Top latency annotation: PASS \u2014 `// @latency 9` matches the authoritative declaration.\n- Parameterized arithmetic and iterative structure: PASS \u2014 The core performs one restoring division step per compute edge for `WIDTH=1..16`. Each trial is bounded by the consumed dividend prefix, so the narrowed trial retains all required bits. A zero divisor produces an all-ones quotient and the captured dividend as remainder.\n- Cycle behavior and handshakes: PASS \u2014 Both counters execute exactly `WIDTH` compute steps after capture. The registered result becomes valid at age `WIDTH`, first transfers at age `WIDTH+1`, holds under backpressure, and prevents input acceptance on the retirement edge.\n- Reset and RTL rules: PASS \u2014 Synchronous active-high reset overrides transfers and clears all state. The sequential logic uses nonblocking assignments, with one driver per signal and no synthesis initial blocks.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, fixed tools, `xc7a35tcpg236-1`, the 10 ns `clk`, and zero I/O delays.\n- Deterministic verification and tool receipts: PASS \u2014 The five-rung ladder is ALIVE, the process-exit gate passed, the independent integration testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured measurements, including 23 LUTs and 38 FFs.\n- Timing feasibility: PASS \u2014 `timing_met=true`, with routed setup WNS of +0.303 ns and hold WHS of +0.069 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate's `(23 LUTs, 38 FFs)` is lexicographically worse than the previous best's `(23 LUTs, 37 FFs)`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes timing. It ties the previous best at 23 LUTs and uses one additional FF, so it fails the strict `minimize_luts` comparison.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

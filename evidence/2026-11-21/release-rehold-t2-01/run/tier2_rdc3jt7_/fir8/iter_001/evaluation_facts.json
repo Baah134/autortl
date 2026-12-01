@@ -1,0 +1,391 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 2,
+    "dynamic_power_w": 0.021,
+    "ff_pct": 0.38461538461538464,
+    "ff_total": 41600,
+    "ff_used": 160,
+    "lut_pct": 1.6105769230769231,
+    "lut_total": 20800,
+    "lut_used": 335,
+    "reg2reg_wns_ns": -1.881,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": false,
+    "total_power_w": 0.089,
+    "whs_ns": 0.172,
+    "wns_ns": -1.881
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\fir8.v",
+    "sha256": "c53254e3a5b095231177d6fa3db17175df9810920ec99f44a38c70925b289f16",
+    "text": "`timescale 1ns/1ps\r\n// @latency 1\r\nmodule fir8 (\r\n    input  wire               clk,\r\n    input  wire               rst,\r\n    input  wire signed [15:0] x_in,\r\n    output wire signed [31:0] y_out\r\n);\r\n    parameter signed [15:0] C0 = 16'd3,  C1 = 16'd7,\r\n                            C2 = 16'd12, C3 = 16'd18,\r\n                            C4 = 16'd18, C5 = 16'd12,\r\n                            C6 = 16'd7,  C7 = 16'd3;\r\n\r\n    reg signed [15:0] d [0:7];\r\n    reg signed [31:0] y_out_reg;\r\n    integer i;\r\n\r\n    wire signed [31:0] p0, p1, p2, p3, p4, p5, p6, p7;\r\n    wire [31:0] sum_1a, carry_1a, sum_1b, carry_1b;\r\n    wire [31:0] sum_2a, carry_2a, sum_2b, carry_2b;\r\n    wire [31:0] sum_3, carry_3;\r\n    wire [31:0] sum_4, carry_4;\r\n\r\n    // Return the shifted carry and sum as two words modulo 2**32.\r\n    function [63:0] compress3;\r\n        input [31:0] a, b, c;\r\n        reg [31:0] majority;\r\n        begin\r\n            majority = (a & b) | (a & c) | (b & c);\r\n            compress3 = {majority[30:0], 1'b0, (a ^ b ^ c)};\r\n        end\r\n    endfunction\r\n\r\n    assign p0 = d[0] * C0;\r\n    assign p1 = d[1] * C1;\r\n    assign p2 = d[2] * C2;\r\n    assign p3 = d[3] * C3;\r\n    assign p4 = d[4] * C4;\r\n    assign p5 = d[5] * C5;\r\n    assign p6 = d[6] * C6;\r\n    assign p7 = d[7] * C7;\r\n\r\n    // Layer 1 leaves p6 and p7 for layer 2.\r\n    assign {carry_1a, sum_1a} = compress3(p0, p1, p2);\r\n    assign {carry_1b, sum_1b} = compress3(p3, p4, p5);\r\n\r\n    assign {carry_2a, sum_2a} = compress3(sum_1a, carry_1a, p6);\r\n    assign {carry_2b, sum_2b} = compress3(sum_1b, carry_1b, p7);\r\n\r\n    // Layer 3 leaves carry_2b for layer 4.\r\n    assign {carry_3, sum_3} = compress3(sum_2a, carry_2a, sum_2b);\r\n    assign {carry_4, sum_4} = compress3(sum_3, carry_3, carry_2b);\r\n\r\n    assign y_out = y_out_reg;\r\n\r\n    always @(posedge clk) begin\r\n        if (rst) begin\r\n            for (i = 0; i < 8; i = i + 1)\r\n                d[i] <= 16'sd0;\r\n            y_out_reg <= 32'sd0;\r\n        end else begin\r\n            d[0] <= x_in;\r\n            for (i = 1; i < 8; i = i + 1)\r\n                d[i] <= d[i-1];\r\n            y_out_reg <= sum_4 + carry_4;\r\n        end\r\n    end\r\n\r\n    // Frozen testbench, independent FIR checks, and routed timing were not run.\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": false,
+  "doctor_trial": {
+    "action": "rtl_surgery",
+    "first_violated_path_excerpt": {
+      "category": "setup",
+      "destination": "y_out_reg_reg[29]/D",
+      "fanout": 161,
+      "logic_levels": 9,
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\timing_routed.rpt",
+      "preview_policy": "First complete identifiable violated path in report order, at most 6000 characters. Slack, endpoints, levels and fanout describe this path only, not global WNS/WHS. Resource text is retained verbatim; absent fields are unknown.",
+      "sha256": "088a647b98e98a17d2049692a21447e7d44744f9b27eefaae74bb7564368b659",
+      "slack_ns": -4.298,
+      "source": "p4/CLK",
+      "text": "Slack (VIOLATED) :        -4.298ns  (required time - arrival time)\r\n  Source:                 p4/CLK\r\n                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Destination:            y_out_reg_reg[29]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            6.667ns  (clk rise@6.667ns - clk rise@0.000ns)\r\n  Data Path Delay:        10.862ns  (logic 6.200ns (57.080%)  route 4.662ns (42.920%))\r\n  Logic Levels:           9  (CARRY4=3 LUT3=1 LUT5=2 LUT6=3)\r\n  Clock Path Skew:        -0.130ns (DCD - SCD + CPR)\r\n    Destination Clock Delay (DCD):    1.453ns = ( 8.120 - 6.667 ) \r\n    Source Clock Delay      (SCD):    1.662ns\r\n    Clock Pessimism Removal (CPR):    0.079ns\r\n  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE\r\n    Total System Jitter     (TSJ):    0.071ns\r\n    Total Input Jitter      (TIJ):    0.000ns\r\n    Discrete Jitter          (DJ):    0.000ns\r\n    Phase Error              (PE):    0.000ns\r\n\r\n    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)\r\n  -------------------------------------------------------------------    -------------------\r\n                         (clock clk rise edge)        0.000     0.000 r  \r\n                                                      0.000     0.000 r  clk (IN)\r\n                         net (fo=161, unset)          1.662     1.662    clk\r\n    DSP48_X0Y19          DSP48E1                                      r  p4/CLK\r\n  -------------------------------------------------------------------    -------------------\r\n    DSP48_X0Y19          DSP48E1 (Prop_dsp48e1_CLK_P[8])\r\n                                                      4.009     5.671 r  p4/P[8]\r\n                         net (fo=4, routed)           0.887     6.558 ",
+      "truncated": true
+    },
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\fir8.v",
+      "sha256": "c53254e3a5b095231177d6fa3db17175df9810920ec99f44a38c70925b289f16",
+      "text": "",
+      "truncated": true
+    },
+    "measured_metrics": {
+      "bram_total": 50.0,
+      "bram_used": 0.0,
+      "dsp_total": 90,
+      "dsp_used": 2,
+      "dynamic_power_w": 0.026,
+      "ff_pct": 0.38461538461538464,
+      "ff_total": 41600,
+      "ff_used": 160,
+      "lut_pct": 1.7980769230769231,
+      "lut_total": 20800,
+      "lut_used": 374,
+      "reg2reg_wns_ns": -4.298,
+      "sim_error": "",
+      "sim_passed": true,
+      "synth_error": "",
+      "timing_met": false,
+      "total_power_w": 0.094,
+      "whs_ns": 0.08,
+      "wns_ns": -4.298
+    },
+    "proposed_source_text_sha256": "9a71d6de170ed60d8db69ca6ddfa4f77235388af3085dbc8b12e97a051c1a843",
+    "reason": "timing_not_closed",
+    "reports": [
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\power.rpt",
+        "sha256": "a26e871eb12ee8725c206f7c94d9d1ed0bbcaf2116e0f96287e7c57cfa6ad176"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\timing.rpt",
+        "sha256": "5fe9652a4ea7457dee9242cd365aad8d7afbc2a1e0699e1ef885ab15c96a938c"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\timing_reg2reg.rpt",
+        "sha256": "5ce54b4a988122c7e5192f2ac604d1e2290d6cba74f73d5aa3e4ea750d55f25e"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\timing_routed.rpt",
+        "sha256": "088a647b98e98a17d2049692a21447e7d44744f9b27eefaae74bb7564368b659"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\utilization.rpt",
+        "sha256": "99c6e20e39ce9859ecc64f7de6b5dc2439144a4d10f07d0c3dcab38d6afaad31"
+      },
+      {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\utilization_routed.rpt",
+        "sha256": "ac4cc69defdad5d15170560d3ab71f9acf6468543006215106f02a8ce90e416f"
+      }
+    ],
+    "reports_truncated": false,
+    "scope": "Trial observations only; these do not replace candidate or incumbent metrics.",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "bf493f8780e15e8717035915a3e775caa052c1a58e29becea56781b2d4b63f38",
+      "text": "",
+      "truncated": true
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\doctor_rtl_surgery_trial\\fir8.v",
+      "sha256": "b8c3f29b7519d29cc58480e1a5ca3bc9343f504f14238af2a2b0fdca843b8264",
+      "text": "`timescale 1ns/1ps\r\n// @latency 1\r\nmodule fir8 (\r\n    input  wire               clk,\r\n    input  wire               rst,\r\n    input  wire signed [15:0] x_in,\r\n    output wire signed [31:0] y_out\r\n);\r\n    parameter signed [15:0] C0 = 16'd3,  C1 = 16'd7,\r\n                            C2 = 16'd12, C3 = 16'd18,\r\n                            C4 = 16'd18, C5 = 16'd12,\r\n                            C6 = 16'd7,  C7 = 16'd3;\r\n\r\n    reg signed [15:0] d [0:7];\r\n    reg signed [31:0] y_out_reg;\r\n    integer i;\r\n\r\n    wire signed [31:0] p0, p1, p2, p3, p4, p5, p6, p7;\r\n    wire [31:0] sum_1a, carry_1a, sum_1b, carry_1b;\r\n    wire [31:0] sum_2a, carry_2a, sum_2b, carry_2b;\r\n    wire [31:0] sum_3, carry_3;\r\n    wire [31:0] sum_4, carry_4;\r\n    wire [31:0] final_sum;\r\n    wire [2:0] block_generate;\r\n    wire [2:1] block_propagate;\r\n    wire [3:0] block_cin;\r\n    genvar block;\r\n\r\n    // Return the shifted carry and sum as two words modulo 2**32.\r\n    function [63:0] compress3;\r\n        input [31:0] a, b, ",
+      "truncated": true
+    }
+  },
+  "first_violated_path_excerpt": {
+    "category": "setup",
+    "destination": "y_out_reg_reg[30]/D",
+    "fanout": 161,
+    "logic_levels": 11,
+    "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing_routed.rpt",
+    "preview_policy": "First complete identifiable violated path in report order, at most 6000 characters. Slack, endpoints, levels and fanout describe this path only, not global WNS/WHS. Resource text is retained verbatim; absent fields are unknown.",
+    "sha256": "16ae34288e9fd959d4cb7fc39e3769e2484294491e77742e35e2b6c7d499be52",
+    "slack_ns": -1.881,
+    "source": "p4/CLK",
+    "text": "Slack (VIOLATED) :        -1.881ns  (required time - arrival time)\r\n  Source:                 p4/CLK\r\n                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Destination:            y_out_reg_reg[30]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            6.667ns  (clk rise@6.667ns - clk rise@0.000ns)\r\n  Data Path Delay:        8.498ns  (logic 5.926ns (69.731%)  route 2.572ns (30.269%))\r\n  Logic Levels:           11  (CARRY4=7 LUT3=2 LUT5=1 LUT6=1)\r\n  Clock Path Skew:        -0.124ns (DCD - SCD + CPR)\r\n    Destination Clock Delay (DCD):    1.446ns = ( 8.113 - 6.667 ) \r\n    Source Clock Delay      (SCD):    1.649ns\r\n    Clock Pessimism Removal (CPR):    0.079ns\r\n  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE\r\n    Total System Jitter     (TSJ):    0.071ns\r\n    Total Input Jitter      (TIJ):    0.000ns\r\n    Discrete Jitter          (DJ):    0.000ns\r\n    Phase Error              (PE):    0.000ns\r\n\r\n    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)\r\n  -------------------------------------------------------------------    -------------------\r\n                         (clock clk rise edge)        0.000     0.000 r  \r\n                                                      0.000     0.000 r  clk (IN)\r\n                         net (fo=161, unset)          1.649     1.649    clk\r\n    DSP48_X1Y11          DSP48E1                                      r  p4/CLK\r\n  -------------------------------------------------------------------    -------------------\r\n    DSP48_X1Y11          DSP48E1 (Prop_dsp48e1_CLK_P[4])\r\n                                                      4.009     5.658 r  p4/P[4]\r\n                         net (fo=3, routed)           0.866     6.524    p4_n_101\r\n    SLICE_X55Y24         LUT3 (Prop_lut3_I0_O)        0.124     6.648 r  y_out_reg[8]_i_41/O\r\n                         net (fo=2, routed)           0.414     7.062    compress3_return010_out[4]\r\n    SLICE_X55Y24         LUT5 (Prop_lut5_I3_O)        0.124     7.186 r  y_out_reg[8]_i_24/O\r\n                         net (fo=4, routed)           0.439     7.625    y_out_reg[8]_i_24_n_0\r\n    SLICE_X57Y23         LUT3 (Prop_lut3_I2_O)        0.124     7.749 r  y_out_reg[8]_i_33/O\r\n                         net (fo=1, routed)           0.853     8.602    compress3_return01_out__0[4]\r\n    SLICE_X56Y25         LUT6 (Prop_lut6_I5_O)        0.124     8.726 r  y_out_reg[8]_i_9/O\r\n                         net (fo=1, routed)           0.000     8.726    y_out_reg[8]_i_9_n_0\r\n    SLICE_X56Y25         CARRY4 (Prop_carry4_S[0]_CO[3])\r\n                                                      0.513     9.239 r  y_out_reg_reg[8]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.239    y_out_reg_reg[8]_i_1_n_0\r\n    SLICE_X56Y26         CARRY4 (Prop_carry4_CI_CO[3])\r\n                                                      0.117     9.356 r  y_out_reg_reg[12]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.356    y_out_reg_reg[12]_i_1_n_0\r\n    SLICE_X56Y27         CARRY4 (Prop_carry4_CI_CO[3])\r\n                                                      0.117     9.473 r  y_out_reg_reg[16]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.473    y_out_reg_reg[16]_i_1_n_0\r\n    SLICE_X56Y28         CARRY4 (Prop_carry4_CI_CO[3])\r\n                                                      0.117     9.590 r  y_out_reg_reg[20]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.590    y_out_reg_reg[20]_i_1_n_0\r\n    SLICE_X56Y29         CARRY4 (Prop_carry4_CI_CO[3])\r\n                                                      0.117     9.707 r  y_out_reg_reg[24]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.707    y_out_reg_reg[24]_i_1_n_0\r\n    SLICE_X56Y30         CARRY4 (Prop_carry4_CI_CO[3])\r\n                                                      0.117     9.824 r  y_out_reg_reg[28]_i_1/CO[3]\r\n                         net (fo=1, routed)           0.000     9.824    y_out_reg_reg[28]_i_1_n_0\r\n    SLICE_X56Y31         CARRY4 (Prop_carry4_CI_O[1])\r\n                                                      0.323    10.147 r  y_out_reg_reg[31]_i_1/O[1]\r\n                         net (fo=1, routed)           0.000    10.147    p_0_in[30]\r\n    SLICE_X56Y31         FDRE                                         r  y_out_reg_reg[30]/D\r\n  -------------------------------------------------------------------    -------------------\r\n\r\n                         (clock clk rise edge)        6.667     6.667 r  \r\n                                                      0.000     6.667 r  clk (IN)\r\n                         net (fo=161, unset)          1.446     8.113    clk\r\n    SLICE_X56Y31         FDRE                                         r  y_out_reg_reg[30]/C\r\n                         clock pessimism              0.079     8.192    \r\n                         clock uncertainty           -0.035     8.157    \r\n    SLICE_X56Y31         FDRE (Setup_fdre_C_D)        0.109     8.266    y_out_reg_reg[30]\r\n  -------------------------------------------------------------------\r\n                         required time                          8.266    \r\n                         arrival time                         -10.147    \r\n  -------------------------------------------------------------------\r\n                         slack                                 -1.881    ",
+    "truncated": false
+  },
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\synth.tcl",
+      "sha256": "ebdc9e9b2606829f3904b7168156603a79e6e9c86821b3c840c47a7cd0e3fd7b",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/fir8.v\"\r\nset fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 6.667 -name clk [get_ports clk]}\r\nputs $fp {set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing.xdc\"\r\nsynth_design -top fir8 -flatten_hierarchy rebuilt -mode out_of_context \r\nset fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_virtual.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 6.667 -name clk}}\r\nputs $fp {set regs [all_registers]; if {[llength $regs] == 0 || [llength [get_timing_paths -quiet -from $regs -to $regs -max_paths 1]] == 0} {set data_inputs [get_ports -quiet -filter {DIRECTION == IN && NAME != clk}]; if {[llength $data_inputs] > 0} {set_input_delay -clock clk 0.000 $data_inputs; if {[llength $regs] > 0} {set_false_path -hold -from $data_inputs -to $regs}}; if {[llength [all_outputs]] > 0} {set_output_delay -clock clk 0.000 [all_outputs]}; set autortl_ports_timed 1}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_virtual.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing.rpt\"\r\nopt_design\r\nif {[llength [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE}]] == 0} {\r\n    report_utilization -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/utilization_routed.rpt\"\r\n    report_timing_summary -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_routed.rpt\"\r\n    if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"empty_netlist period_ns 6.667\"; close $fp }\r\n    puts \"SYNTH_COMPLETE\"\r\n    exit 0\r\n}\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/methodology.rpt\" }\r\n# report_qor_suggestions crashes Vivado 2025.2 (EXCEPTION_ACCESS_VIOLATION) once the\r\n# port guard above set an input-hold false path; it is advisory, so skip it then.\r\nif {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/qor_suggestions.rpt\" } }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 6.667\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing.xdc",
+      "sha256": "952d85aec49f6e20f2003112943b665b86d078d91c18438bd81498e37ec1a892",
+      "text": "create_clock -period 6.667 -name clk [get_ports clk]\r\nset_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": "timing_progress",
+  "measured_improvement": true,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "maximize_freq",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 6,
+    "dynamic_power_w": 0.012,
+    "ff_pct": 0.3076923076923077,
+    "ff_total": 41600,
+    "ff_used": 128,
+    "lut_pct": 0.4855769230769231,
+    "lut_total": 20800,
+    "lut_used": 101,
+    "reg2reg_wns_ns": -9.981,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": false,
+    "total_power_w": 0.081,
+    "whs_ns": 0.171,
+    "wns_ns": -9.981
+  },
+  "previous_best_timing_feasible": false,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "60d9440a1c60f96bf58bca9827f13dd9c2abe09934537a353d0997ae5e71e801",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Thu Nov 26 05:22:11 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/power.rpt\r\n| Design           : fir8\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.089        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.021        |\r\n| Device Static (W)        | 0.068        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.6         |\r\n| Junction Temperature (C) | 25.4     ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "c73e3e58e2f23a600b335944e7186ceff0eeb65071502687d8acbcfa8e14ff22",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 05:19:20 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing.rpt\r\n| Design       : fir8\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay E",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "5ce2fe343d79e27d38922a10f1d4d590edf1a474c6ca9205e7c5994df25126f4",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 05:22:10 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_reg2reg.rpt\r\n| Design       : fir8\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (VIOLATED) :        -1.881ns  (required time - arrival time)\r\n  Source:                 p4/CLK\r\n                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Destination:            y_out_reg_reg[30]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.333ns period=6.667ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            6.667ns  (clk rise@6.667ns - cl",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "16ae34288e9fd959d4cb7fc39e3769e2484294491e77742e35e2b6c7d499be52",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Thu Nov 26 05:22:10 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/timing_routed.rpt\r\n| Design       : fir8\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "3a6c641e8e58d4471981856f2fc927ff55ae293b44a60541f6de7cc14da335eb",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Thu Nov 26 05:19:20 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/utilization.rpt\n| Design       : fir8\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*             |  315 |     0 |          0 |     20800 |  1.51 |\n|   LUT as Logic          |  315 |     0 |          0 |     20800 |  1.51 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers        ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "3817374c8bdce50366573bca3e3c7448bd1b0f7d8dfd445d3c759be1787eac9d",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Thu Nov 26 05:22:09 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/utilization_routed.rpt\n| Design       : fir8\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs              |  335 |     0 |          0 |     20800 |  1.61 |\n|   LUT as Logic          |  335 |     0 |          0 |     20800 |  1.61 |\n|   LUT as Memory         |    0 |     0 |          0 | ",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "60d9440a1c60f96bf58bca9827f13dd9c2abe09934537a353d0997ae5e71e801"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "c73e3e58e2f23a600b335944e7186ceff0eeb65071502687d8acbcfa8e14ff22"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "5ce2fe343d79e27d38922a10f1d4d590edf1a474c6ca9205e7c5994df25126f4"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "16ae34288e9fd959d4cb7fc39e3769e2484294491e77742e35e2b6c7d499be52"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "3a6c641e8e58d4471981856f2fc927ff55ae293b44a60541f6de7cc14da335eb"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "3817374c8bdce50366573bca3e3c7448bd1b0f7d8dfd445d3c759be1787eac9d"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "94d7dbafd7e510a248af4b7f12a1286e27591b3f675dba4fdef168e9761bcd59",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "f35354b37b7986ee18717af427880a64af20b431259481a9d7a6c1ba554a24df",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "6fd4433a80b3205a64379646e6c5293b591e85d969c2913104c9d126b6122999",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "87ca98772e8887a486908783fe8931f1503aaf802eb379e4a77a9306b5dbbb1f",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 3.5894428999999946,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "dab713c6433fc80f1824d84b5958bbf7fb33e7e1f2673667a5693c4a621c201c",
+        "pid": 23048,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 3.609253099999478,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "87ca98772e8887a486908783fe8931f1503aaf802eb379e4a77a9306b5dbbb1f",
+        "pid": 1208,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 4.381678500001726,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "f35354b37b7986ee18717af427880a64af20b431259481a9d7a6c1ba554a24df",
+        "pid": 15956,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 5.692199699999037,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "6fd4433a80b3205a64379646e6c5293b591e85d969c2913104c9d126b6122999",
+        "pid": 12944,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 361.67719790000046,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "94d7dbafd7e510a248af4b7f12a1286e27591b3f675dba4fdef168e9761bcd59",
+        "pid": 12296,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "f07cdd9dc3430c91a463f5b17ec1df97a0a0bc4470d6552b5c6b4cd74305389b",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/fir8.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module fir8\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/inputs/testbench_path.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module fir8_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "87ca98772e8887a486908783fe8931f1503aaf802eb379e4a77a9306b5dbbb1f",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe fir8_tb -s fir8_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.fir8\r\nCompiling module work.fir8_tb\r\nBuilt simulation snapshot fir8_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "f35354b37b7986ee18717af427880a64af20b431259481a9d7a6c1ba554a24df",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Thu Nov 26 05:16:09 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/fir8_tb_snap/xsim_script.tcl\r\n# xsim {fir8_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\nTEST PASSED\r\n$finish called at time : 156 ns : File \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/inputs/testbench_path.v\" Line 31\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Thu Nov 26 05:16:12 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "6fd4433a80b3205a64379646e6c5293b591e85d969c2913104c9d126b6122999",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Thu Nov 26 05:16:16 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:28 ; elapsed = 00:00:23 . Memory (MB): peak = 540.789 ; gain = 225.020\r\n# read_verilog \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/fir8.v\"\r\n# set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/relea",
+      "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-01\\tier2_rdc3jt7_\\fir8\\iter_001\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "94d7dbafd7e510a248af4b7f12a1286e27591b3f675dba4fdef168e9761bcd59",
+      "tail": "XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nWARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# if {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/qor_suggestions.rpt\" } }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.063 . Memory (MB): peak = 1936.977 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 1:42.10:57.90\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.089 . Memory (MB): peak = 1936.977 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/Downloads/autortl-work/.claude/worktrees/funny-cohen-818d66/logs/release-rehold-t2-01/tier2_rdc3jt7_/fir8/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 6.667\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Thu Nov 26 05:22:13 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

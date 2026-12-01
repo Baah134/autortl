@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `uart_fifo` preserves the required ports and has no top parameters. The complete unit defines `uart_tx` and instantiates it unconditionally to drive `tx`.\n- Top latency annotation: PASS \u2014 Authoritative numeric latency is unknown, so the top requires no numeric annotation.\n- FIFO behavior: PASS \u2014 The shared adder increments on enqueue alone, decrements on dequeue alone, and holds occupancy otherwise. Reset priority, pointer wrapping, full-queue backpressure, and next-edge eligibility after an empty enqueue are preserved.\n- UART behavior and registered output: PASS \u2014 The UART logic is unchanged across the supported bit periods. It samples the raw FIFO head only on a valid dequeue, preserving frame timing, back-to-back starts, and synchronous reset behavior.\n- RTL coding rules: PASS \u2014 State has single drivers, sequential assignments are nonblocking, and the source uses no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The candidate uses the frozen testbench and the prescribed chip-top device, 10 ns `clk`, zero I/O delays, and severity promotions.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Verified tool exits were zero, the independent integration simulation emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Retained routed reports support the structured metrics, with routed utilization confirming 33 LUTs.\n- Timing closure: PASS \u2014 `timing_met=true` with routed setup WNS of +0.296 ns and hold WHS of +0.088 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and the `(LUTs, FFs)` tuple improves from `(34, 27)` to `(33, 27)`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 6 saves one routed LUT with the same FF count and meets both setup and hold requirements. The occupancy arithmetic preserves the enqueue and dequeue rules, and the UART samples the raw FIFO head only when it accepts a queued byte. The authoritative deterministic gates passed.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

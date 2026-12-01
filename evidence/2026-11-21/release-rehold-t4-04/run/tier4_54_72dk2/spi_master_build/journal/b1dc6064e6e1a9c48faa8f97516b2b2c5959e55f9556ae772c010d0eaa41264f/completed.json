@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `spi_master_core`, replace the three-bit `half_count` up-counter with a countdown of `max(1, ceil(log2(HALF_PERIOD)))` bits, synchronously loaded with `HALF_PERIOD-1` on reset. On each busy edge, tick when the pre-edge count is zero and reload `HALF_PERIOD-1` on that same edge, including the final falling edge, otherwise decrement once, and hold the count outside busy so command acceptance needs no divider write. Specialize `HALF_PERIOD=1` to tick on every busy edge, and preserve the seed\u2019s bit-counter update, shared shift register, SPI outputs, handshake and reset priority. Keep the live core instance and top `// @latency 33`, and check that for every supported `H=1..8` the first tick is at `k+H`, response valid asserts at `k+16H`, and the earliest response transfer remains at `k+16H+1` after both normal completion and a reset followed by a fresh command.",
+  "artifacts": {}
+}

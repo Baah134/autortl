@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the seed-select-plus-eight-step CRC pattern with explicit GF(2) XOR equations factored around the eight-bit mix of `in_data` and the upper byte of `slot_crc`, forcing each upper feedback bit to one when `slot_last` is set. Derive the mix contribution from polynomial `0x1021` and fold each lower-byte feedback term, forced to one by `slot_last`, directly into its corresponding upper output equation so Vivado can pack the seed logic into the CRC LUTs. Set `slot_last` synchronously on reset, clear `slot_valid` with reset priority, and retain t",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the seed-select-plus-eight-step CRC pattern with explicit GF(2) XOR equations factored around the eight-bit mix of `in_data` and the upper byte of `slot_crc`, forcing each upper feedback bit to one when `slot_last` is set. Derive the mix contribution from polynomial `0x1021` and fold each lower-byte feedback term, forced to one by `slot_last`, directly into its corresponding upper output equation so Vivado can pack the seed logic into the CRC LUTs. Set `slot_last` synchronously on reset, clear `slot_valid` with reset priority, and retain t",
+        "generated_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe",
+        "final_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe",
+        "generated_code_hash": "fef25bbe9ca7ce0e",
+        "final_code_hash": "fef25bbe9ca7ce0e",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.087,
+          "whs_ns": 0.086,
+          "lut_used": 15,
+          "ff_used": 18,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.018,
+          "total_power_w": 0.088
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "de8e718530080b55e6a21ad6cd3c5344367f4a67244b4ebb1ccd3a3acd09cccb"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard\\crc16_stream.v",
+          "sha256": "5b662ca80ef09d94c9925dad3549e4bb46977c01de2dfb7ee4a14a23971fe9f4"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe"
+  },
+  "artifacts": {}
+}

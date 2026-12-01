@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace the registered head\u2019s `promote_tail`-then-`load_input` update with one shared clock enable and a two-input tuple mux selected solely by `has_tail_tuple`, selecting `tail_front` when set and `input_tuple` otherwise. Enable the head on a non-reset edge when an empty FIFO accepts input, or when a valid head retires and either a tail tuple exists or an input is accepted on that edge. Keep the occupancy flags, tail write and pointer logic, and depth-one branch, and check that a stalled head holds while full simultaneous pop/push captures the old tail front even when its slot is written on the same edge. Keep the fixed wrapper and live core interface, the top\u2019s `// @latency 1`, synchronous reset priority, and the one-edge minimum transfer age across the supported widths and depths.",
+  "artifacts": {}
+}

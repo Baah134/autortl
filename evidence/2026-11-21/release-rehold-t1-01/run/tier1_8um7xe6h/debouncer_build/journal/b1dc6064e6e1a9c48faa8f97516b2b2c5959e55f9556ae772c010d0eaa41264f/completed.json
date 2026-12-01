@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace `u_debouncer` inside `debouncer_top` with three shift-state `FDRE`s and one `clean` `FDRE`, preserving the exact interface and `// @latency 0` and leaving the frozen companion untouched. Use the sequence `000 \u2192 001 \u2192 011 \u2192 111 \u2192 110 \u2192 101 \u2192 010 \u2192 100 \u2192 000`, wire two shift stages directly from FF outputs, and use one LUT to drive all three counter reset pins with `rst` OR sample equality. Pack the remaining shift feedback and the `100` terminal decode into one `LUT6_2` using shared state inputs and `I5` tied high for independent output functions. Drive the `clean` FF\u2019s D from `noisy`, its CE from the terminal decode, and its synchronous reset from `rst`, so a terminal match reloads the held value and the eighth mismatch updates `clean` on the same edge that the counter returns to zero.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `debouncer_top`, replace the seed\u2019s `count_next` and `clean_next` equations and reset process with four always-enabled `FDRE`s on `clk`, one `LUT6_2` producing mismatch and `rst` OR sample-match, and one `CARRY4` seeded by mismatch with zero data inputs and select inputs ordered from count bit 0 through count bit 2 to `clean_reg`. Feed the four carry XOR outputs to the corresponding register data inputs, use the combined synchronous reset for the count and `rst` alone for `clean_reg`, and preserve the exact ports and `// @latency 0`. Independently check all 64 combinations of the 16 decoded states and four binary input pairs against the typed transition rules, including a match or reset at count seven, and confirm that in both directions the eighth pre-edge sample sees the old `clean` and the ninth sees the update. Promote only after the unchanged harness passes all verification and receipt gates, the retained routed reports confirm nonnegative setup and hold slack and a strict improvement over `(2, 4)`, and the evaluator returns `ACCEPT` with zero failures.",
+  "artifacts": {}
+}

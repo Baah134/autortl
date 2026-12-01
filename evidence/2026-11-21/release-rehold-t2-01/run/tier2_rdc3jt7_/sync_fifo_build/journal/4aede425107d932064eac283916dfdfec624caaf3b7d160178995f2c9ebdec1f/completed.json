@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace `storage[read_ptr]` as the direct `out_data` driver in `sync_fifo_core` with a `WIDTH`-bit head register and a circular tail of `DEPTH-1` slots, omitting tail storage at depth one and explicitly wrapping tail pointers at their last slot. Capture `in_data` directly into the head on an empty push or a simultaneous pop and push at occupancy one, promote the pre-edge oldest tail word on a pop at occupancy two or greater even if that slot is rewritten on the same edge, and append every other accepted input to the tail while holding a valid stalled head. Retain the occupancy-based ready and valid equations, full simultaneous transfer, synchronous active-high reset priority over all transfers, and one-cycle minimum transfer age, with invalid payload unspecified. Keep `sync_fifo_core` live under the unchanged `sync_fifo` interface and retain the top `// @latency 1` annotation, preserving full-width payload and capacity for every supported parameter pair without adding a pipeline cycle.",
+  "artifacts": {}
+}

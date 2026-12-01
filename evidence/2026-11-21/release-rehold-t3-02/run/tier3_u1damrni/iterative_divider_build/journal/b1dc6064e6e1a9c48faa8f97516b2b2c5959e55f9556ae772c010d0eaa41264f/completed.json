@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `iterative_divider_core`, replace the seed\u2019s zero-loaded `iteration` up-counter, conditional increment, and `LAST_ITERATION` comparison with an unsigned down-counter of `max(1, ceil(log2(WIDTH)))` bits, cleared by synchronous reset and loaded with `WIDTH - 1` only on accepted input. Decrement on every busy edge, including the terminal edge, and use the pre-edge zero test only to finish computation and assert `result_valid`, so the terminal wrap is ignored and the next capture reloads the counter. Preserve the seed\u2019s restoring datapath and registered payloads, including high-bit arithmetic and divide-by-zero behavior across `WIDTH=1..16`, along with reset priority, stall stability, result availability at age `WIDTH`, earliest retirement at age `WIDTH+1`, and the retirement-edge input bubble. Keep `iterative_divider_core` testbench-compatible and unconditionally instantiated by the fixed top, with the top\u2019s `// @latency 9` annotation.",
+  "artifacts": {}
+}

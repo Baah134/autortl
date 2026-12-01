@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The source defines the complete unit with `crc16_stream` last and preserves the top ports, widths, signedness, and parameter contract.\n- Top latency annotation: PASS \u2014 `// @latency 1` matches the authoritative top declaration.\n- CRC behavior: PASS \u2014 The XOR equations implement the CCITT-FALSE byte update. The retained CRC supplies the running state, and the last-byte flag selects the `0xFFFF` seed after reset or frame end.\n- Handshake, throughput, and registered outputs: PASS \u2014 The one-slot design preserves backpressure, stall stability, same-edge retire and replace, and a minimum transfer age of one cycle.\n- Reset: PASS \u2014 Synchronous active-high reset overrides capture, clears validity, and restarts the frame without combinational reset gating.\n- RTL coding rules: PASS \u2014 Signals have single drivers, combinational assignments are complete, and sequential updates use nonblocking assignments.\n- Fixed testbench, tools, and constraints: PASS \u2014 Candidate evidence shows the frozen integration testbench, prescribed Vivado flow, fixed device, 10 ns `clk`, zero I/O delays, and unchanged severity promotions.\n- Deterministic verification and process receipts: PASS \u2014 All five ladder rungs survived, required tool exits were verified, the independent integration test emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the candidate\u2019s routed reports, and structured utilization agrees with the routed preview at 16 LUTs and 18 FFs.\n- Setup and hold closure: PASS \u2014 `timing_met=true`, with WNS of +0.404 ns and WHS of +0.178 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible and tie at (16 LUTs, 18 FFs). The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 10 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes the behavioral, verification, and timing gates. Its setup and hold margins improve over the timing-feasible incumbent, but both designs use 16 LUTs and 18 FFs. The fixed `minimize_luts` objective requires a strict lexicographic improvement, so the candidate is ineligible for promotion.",
+      "recommendation": "REJECT",
+      "passed": 10,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

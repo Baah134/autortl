@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `uart_tx`, replace the separate `active` register with idle code 10 in `bit_index`, retain codes 0 through 9 for frame bits, and decode `tx_ready` from idle or code 9 at `last_phase`. Set the index to 10 on synchronous reset or an unaccepted frame completion and to 0 on acceptance, giving acceptance priority over completion so the registered `tx` starts the next frame on that same edge. Preserve the phase counter, payload shift and reset behavior for every `CLKS_PER_BIT` from 2 through 255, including bit 7 delivery, final-stop readiness, and off-edge reset pulses. Keep `uart_tx` directly testbench-instantiable and live under `uart_fifo`, and retain the seed\u2019s FIFO logic with its full-FIFO rejection and one-edge minimum transfer age.",
+  "artifacts": {}
+}

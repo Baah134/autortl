@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-2 update of `product[0]` with the signed 27-bit result of multiplying `pair_sum[0]` by \u22126 and adding 1024, targeting the same DSP48E1\u2019s multiplier and C-input adder under the existing slot-2 enable. Keep the seed\u2019s slot-3 and slot-4 sum expressions and signed 28-bit accumulator width, then replace the slot-5 bias addition and wide comparisons with saturation decoded from accumulator bits 27 and 26, using `01` for positive saturation, `10` for negative saturation, and bits 26 through 11 for the in-range result. Preserve the exact top interface and `// @latency 5`, all five elastic slots and enables, accepted-only history, synchronous reset priority, registered output, and stall stability, with invalid output payload left unspecified. Confirm the multiply-add mapping and compare the routed slot-2 and slot-4 paths, using the frozen independent checker and existing qualified mutants to verify signed extremes, rounding ties, both saturation rails, stalls, and reset.",
+  "artifacts": {}
+}

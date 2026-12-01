@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_3:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 3,
+    "instruction": "In `packet_fifo_core`, replace the global push/pop occupancy update and per-slot `load_input` decode with a slot-local next-occupancy function driven by `out_ready`, `in_valid` and neighboring occupancy bits. For the head, use `in_valid` OR the successor\u2019s occupied bit when ready, or OR the head\u2019s occupied bit when stalled, treating a missing successor as empty. For every later slot, compute next occupancy as successor occupied OR (input valid AND current slot occupied) when ready, or current slot occupied OR (input valid AND predecessor occupied) when stalled. Use that same next-occupancy val",
+    "candidates": [
+      {
+        "iteration": 3,
+        "mutation": "standard",
+        "instruction": "In `packet_fifo_core`, replace the global push/pop occupancy update and per-slot `load_input` decode with a slot-local next-occupancy function driven by `out_ready`, `in_valid` and neighboring occupancy bits. For the head, use `in_valid` OR the successor\u2019s occupied bit when ready, or OR the head\u2019s occupied bit when stalled, treating a missing successor as empty. For every later slot, compute next occupancy as successor occupied OR (input valid AND current slot occupied) when ready, or current slot occupied OR (input valid AND predecessor occupied) when stalled. Use that same next-occupancy val",
+        "generated_source_sha256": "1de3c209300179f4aa04a31613a745ca90222f9a3ebb14bc561504b5ba73cd03",
+        "final_source_sha256": "1de3c209300179f4aa04a31613a745ca90222f9a3ebb14bc561504b5ba73cd03",
+        "generated_code_hash": "5fabebe1d0eca682",
+        "final_code_hash": "5fabebe1d0eca682",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.317,
+          "whs_ns": 0.13,
+          "lut_used": 25,
+          "ff_used": 30,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.014,
+          "total_power_w": 0.084
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\packet_fifo_build\\iter_003\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\packet_fifo_build\\iter_003\\cand_standard\\synth.tcl",
+          "sha256": "b50385ec6cd934b93c26c668a06685d0d912a49ecaae062751f208e1740fb37e"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-06\\tier2_xtyim_rd\\packet_fifo_build\\iter_003\\cand_standard\\packet_fifo.v",
+          "sha256": "42857914f1a2877820b476725344f5b99b309fcccec74f810463f1cd93274036"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "1de3c209300179f4aa04a31613a745ca90222f9a3ebb14bc561504b5ba73cd03"
+  },
+  "artifacts": {}
+}

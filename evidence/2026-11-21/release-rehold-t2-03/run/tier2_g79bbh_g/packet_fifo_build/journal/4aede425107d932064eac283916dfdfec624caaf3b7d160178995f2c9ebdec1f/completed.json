@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace the direct `storage[read_ptr]` output with a `WIDTH+1`-bit head register that drives `out_data` and `out_last`, backed by a distributed-RAM tail ring with exactly `DEPTH\u22121` slots and explicit wrap at its last slot. On a push into empty or a simultaneous pop and push at occupancy one, load the incoming tuple directly into the head at that edge. When popping with occupancy above one, promote the oldest tail tuple on that edge, and enqueue any concurrent push behind the remaining tuples, using the pre-edge tail value if the read and write addresses coincide. Specialize `DEPTH=1` to the head alone, preserve exact capacity, combinational ready, valid and payload stability during stalls, synchronous reset priority, and minimum transfer age one across the supported widths and depths, and keep `packet_fifo_core` live under the fixed wrapper with top `// @latency 1`.",
+  "artifacts": {}
+}

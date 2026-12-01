@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\uart_rx_fifo_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "da0c6bb334e7e10b",
+      "final_source_sha256": "e48cfa8276698edb9e561f3f7e7254b18862f404d0b60bb2e13d109d3c975dff",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\uart_rx_fifo_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "4dfc677c4b7e3cc6c1ccafadf62949fac2b5e2958e041f3a3540229d75b3ec9c"
+      },
+      "generated_code_hash": "da0c6bb334e7e10b",
+      "generated_source_sha256": "e48cfa8276698edb9e561f3f7e7254b18862f404d0b60bb2e13d109d3c975dff",
+      "instruction": "In `uart_rx_core`, replace the fixed 10-bit `phase` register and phase constants with widths derived from `$clog2(16 * OVERSAMPLE_DIV)`, preserving the phase range through 1023 at divisor 64. For power-of-two divisors, let the width-limited increment roll over naturally in `BUSY` and use the pre-edge `LAST_PHASE` match to advance `bit_index`. For other divisors, retain explicit wrap at `LAST_PHASE` and advance `bit_index` on that same edge. Preserve reset to phase zero, phase one on start detection, the pre-edge vote comparisons at `7D`, `8D` and `9D`, and the stop decision at `e0 + 153D` acro",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.004,
+        "ff_used": 58,
+        "lut_used": 52,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.075,
+        "whs_ns": 0.095,
+        "wns_ns": 0.105
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-05\\tier5_19u36jwi\\uart_rx_fifo_build\\iter_003\\cand_standard\\uart_rx_fifo.v",
+        "sha256": "7346dfaf0781fd0a5f0adcf2b95df840a01072958545eb6bec85b24231c5e0c6"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `uart_rx_core`, replace the fixed 10-bit `phase` register and phase constants with widths derived from `$clog2(16 * OVERSAMPLE_DIV)`, preserving the phase range through 1023 at divisor 64. For power-of-two divisors, let the width-limited increment roll over naturally in `BUSY` and use the pre-edge `LAST_PHASE` match to advance `bit_index`. For other divisors, retain explicit wrap at `LAST_PHASE` and advance `bit_index` on that same edge. Preserve reset to phase zero, phase one on start detection, the pre-edge vote comparisons at `7D`, `8D` and `9D`, and the stop decision at `e0 + 153D` acro",
+  "is_best": true,
+  "iteration": 3,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "e48cfa8276698edb9e561f3f7e7254b18862f404d0b60bb2e13d109d3c975dff"
+}

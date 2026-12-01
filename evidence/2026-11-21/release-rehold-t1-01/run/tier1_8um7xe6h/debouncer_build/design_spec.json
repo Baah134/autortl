@@ -1,0 +1,32 @@
+{
+  "top_name": "debouncer_top",
+  "modules": [
+    {
+      "name": "debouncer",
+      "behavior": "On each rising edge of clk, synchronous active-high rst takes priority, setting the registered clean output to 0 and clearing the consecutive-sample count. With rst low, count consecutive rising-edge samples of noisy that differ from clean. A sample equal to clean clears the count. On the eighth consecutive differing sample, update clean to noisy at that rising edge and clear the count. Until that edge, clean holds its previous value. A 3-bit count shared by both transition directions and the clean register are sufficient. Fixed latency 0 observes the current registered clean value before the next rising edge.",
+      "ports": [
+        {"name": "clk", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "rst", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "noisy", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+        {"name": "clean", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"}
+      ],
+      "latency": 0,
+      "compare_mode": "fixed_latency",
+      "reset": {"signal": "rst", "kind": "sync", "active_high": true, "duration_cycles": 5},
+      "clock_domains": ["clk"],
+      "parameters": {},
+      "examples": [
+        {"inputs": {"rst": 0, "noisy": 1}, "expected": {"clean": 0}, "after_cycles": 7},
+        {"inputs": {"rst": 0, "noisy": 1}, "expected": {"clean": 1}, "after_cycles": 8},
+        {"inputs": {"rst": 1, "noisy": 1}, "expected": {"clean": 0}, "after_cycles": 8}
+      ]
+    }
+  ],
+  "connections": [],
+  "external_ports": [
+    {"name": "clk", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "rst", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "noisy", "direction": "input", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"},
+    {"name": "clean", "direction": "output", "width": 1, "signed": false, "packed_dimensions": null, "clock_domain": "clk", "protocol": "none"}
+  ]
+}

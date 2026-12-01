@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `rx_fifo`, replace the `storage[read_ptr]` output mux and empty mask with an 8-bit registered head that directly drives `out_data`, plus a circular tail of `DEPTH\u22121` bytes with explicit pointer wrap for every `ADDR_BITS` value from 1 through 4. On the existing FIFO edge, load the head directly from `wr_data` on an accepted push into empty or a simultaneous pop and push at occupancy one, promote the oldest tail byte on a pop at higher occupancy, clear the head on reset or a final pop without replacement, and hold it otherwise. Append every other accepted push to the tail, use the pre-edge tail byte on full pop-plus-push even when the tail has only one slot, and preserve total occupancy, `out_valid`, full-rate replacement, the registered overflow pulse, and synchronous reset priority. Keep the child interfaces and live top instances, preserve the UART and counter event edges and the earliest transfer edge, and leave the top unannotated.",
+  "artifacts": {}
+}

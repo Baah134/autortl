@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `pwm`, narrow the internal counter from 32 unsigned bits to 8 and replace the explicit count-255 clear and 32-bit increment with an 8-bit increment on every non-reset rising edge of `clk`. The source reset establishes count zero, and the original transition keeps every subsequent count in 0\u2013255, so the discarded upper bits stay zero and overflow implements the same 255-to-0 transition. Replace the zero-extended comparison with an unsigned 8-bit strict less-than comparison of the pre-edge counter against `duty` sampled on that edge, keeping `pwm_out` registered and preserving the active-high synchronous reset\u2019s priority and zeroing of both registers. Preserve the exact interface and startup behavior, keep the existing register stages, and leave the top unannotated.",
+  "artifacts": {}
+}

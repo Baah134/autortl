@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-07\\tier5_w4f1tkru\\uart_rx_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "52b7062f4df143ce",
+      "final_source_sha256": "2190e1bc494b661dd5e4fa9c93a6a33ea7ba9e36e808e315af1ebbb6cb518997",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-07\\tier5_w4f1tkru\\uart_rx_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "fdc9c146139a980c8bf8727fa56b0587daae9cee5c201ec1987d214d45a18bdf"
+      },
+      "generated_code_hash": "52b7062f4df143ce",
+      "generated_source_sha256": "2190e1bc494b661dd5e4fa9c93a6a33ea7ba9e36e808e315af1ebbb6cb518997",
+      "instruction": "In the complete source unit, replace `rx_fifo`\u2019s `out_valid ? storage[read_ptr] : 8'h00` output mux with a synchronous eight-bit head register that drives `out_data` directly, retaining the circular storage and existing pre-edge push, pop, count and overflow rules. Clear the head on reset or a pop that empties the FIFO, load `wr_data` on an accepted write into an empty FIFO or a simultaneous pop and push at occupancy one, load the entry at the wrapped next read pointer on a pop at occupancy greater than one, and otherwise hold the head. Preserve count-derived `out_valid`, zero data when empty,",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.004,
+        "ff_used": 63,
+        "lut_used": 61,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.074,
+        "whs_ns": 0.089,
+        "wns_ns": 0.015
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-07\\tier5_w4f1tkru\\uart_rx_fifo_build\\iter_001\\cand_standard\\uart_rx_fifo.v",
+        "sha256": "49fe1b2f451cf739e2f92dea1ef7bc35a805025c3152ecd510f742547adf7e08"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In the complete source unit, replace `rx_fifo`\u2019s `out_valid ? storage[read_ptr] : 8'h00` output mux with a synchronous eight-bit head register that drives `out_data` directly, retaining the circular storage and existing pre-edge push, pop, count and overflow rules. Clear the head on reset or a pop that empties the FIFO, load `wr_data` on an accepted write into an empty FIFO or a simultaneous pop and push at occupancy one, load the entry at the wrapped next read pointer on a pop at occupancy greater than one, and otherwise hold the head. Preserve count-derived `out_valid`, zero data when empty,",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "2190e1bc494b661dd5e4fa9c93a6a33ea7ba9e36e808e315af1ebbb6cb518997"
+}

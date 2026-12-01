@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "be6331f55b6b8d3b",
+      "final_source_sha256": "3a555cc7a4b8bc455b1261b2de6404e5a7725b3cae4a06743f5f460ebfc36340",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "22a8c1d0d72624c8570cd9f7def54930e04c9c103422d3de12c6cafbc9bbb6b1"
+      },
+      "generated_code_hash": "be6331f55b6b8d3b",
+      "generated_source_sha256": "3a555cc7a4b8bc455b1261b2de6404e5a7725b3cae4a06743f5f460ebfc36340",
+      "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both wrap pointers with `DEPTH` compacted, edge-enabled `WIDTH+1`-bit tuple registers, wire slot zero directly to `out_data` and `out_last`, and keep the core live under `packet_fifo` with the top\u2019s `// @latency 1`. On each non-reset edge, shift surviving tuples one slot toward the head only on a pop, then place a pushed tuple at index equal to pre-edge occupancy minus the pop, giving the append priority at that index and updating occupancy by push minus pop. Preserve the exact combinational ready and occupancy-derived valid functions, syn",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.014,
+        "ff_used": 29,
+        "lut_used": 23,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.084,
+        "whs_ns": 0.063,
+        "wns_ns": -0.332
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+        "sha256": "bd579358c8632fc8938cad7330a4c6fa77479d1d9c89b1209423c8518b38b7e4"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": true,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\cand_standard\\packet_fifo.v",
+      "sha256": "bd579358c8632fc8938cad7330a4c6fa77479d1d9c89b1209423c8518b38b7e4"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.014,
+      "ff_used": 30,
+      "lut_used": 18,
+      "sim_passed": true,
+      "timing_met": true,
+      "total_power_w": 0.084,
+      "whs_ns": 0.151,
+      "wns_ns": 0.161
+    },
+    "proposed_source_text_sha256": "0013ba954cb7a18580fbcde43278bddf6ce1b3386a7fd198b4600f0b8da9dd64",
+    "reason": "policy_improvement",
+    "status": "ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "1b612355ad669d539ca8a94874a41c0afd3bd18666f48fe7557a5838ac14d8a5"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-04\\tier2_o1jd5wu3\\packet_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\packet_fifo.v",
+      "sha256": "561fef9cb902744475e890aaac5a7a783c3608ee02d2ec389471277b97970fef"
+    }
+  },
+  "instruction": "In `packet_fifo_core`, replace `storage[read_ptr]` and both wrap pointers with `DEPTH` compacted, edge-enabled `WIDTH+1`-bit tuple registers, wire slot zero directly to `out_data` and `out_last`, and keep the core live under `packet_fifo` with the top\u2019s `// @latency 1`. On each non-reset edge, shift surviving tuples one slot toward the head only on a pop, then place a pushed tuple at index equal to pre-edge occupancy minus the pop, giving the append priority at that index and updating occupancy by push minus pop. Preserve the exact combinational ready and occupancy-derived valid functions, syn",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "0013ba954cb7a18580fbcde43278bddf6ce1b3386a7fd198b4600f0b8da9dd64"
+}

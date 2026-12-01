@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "Replace the eight-term multiply-add expression driving `y_out` with eight independent signed 16\u00d716 products, each explicitly 32 bits, and reduce them through a fabric 3:2 carry-save tree with row counts 8\u21926\u21924\u21923\u21922, followed by one 32-bit addition that can map to CARRY4. Use bitwise XOR for each compressor sum and a one-bit-left-shifted majority for its carry, with every row held to 32 bits so the result exactly preserves modulo-\\(2^{32}\\) arithmetic for all signed coefficient overrides. Preserve the eight sample registers, registered `y_out` computed from pre-edge tap values, active-high synchr",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "Replace the eight-term multiply-add expression driving `y_out` with eight independent signed 16\u00d716 products, each explicitly 32 bits, and reduce them through a fabric 3:2 carry-save tree with row counts 8\u21926\u21924\u21923\u21922, followed by one 32-bit addition that can map to CARRY4. Use bitwise XOR for each compressor sum and a one-bit-left-shifted majority for its carry, with every row held to 32 bits so the result exactly preserves modulo-\\(2^{32}\\) arithmetic for all signed coefficient overrides. Preserve the eight sample registers, registered `y_out` computed from pre-edge tap values, active-high synchr",
+        "generated_source_sha256": "9fd629b23512c174ab473ed4c53223f1e78a9f8f3b770a2e883fd5c1371de908",
+        "final_source_sha256": "9fd629b23512c174ab473ed4c53223f1e78a9f8f3b770a2e883fd5c1371de908",
+        "generated_code_hash": "fa687e7f2119fdb8",
+        "final_code_hash": "fa687e7f2119fdb8",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -1.994,
+          "whs_ns": 0.111,
+          "lut_used": 335,
+          "ff_used": 160,
+          "dsp_used": 2,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.021,
+          "total_power_w": 0.089
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "9a788e7d751cde3742e35f5ec2f9d813437f803f0abed14cf7922fcf0a8c738f"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\cand_standard\\fir8.v",
+          "sha256": "fea27fb373e36d76f8b0af0a854f06c41ce59df6c37107d56ac9f317219080d0"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "NOT_ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "timing_not_closed",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": false,
+        "wns_ns": -3.869,
+        "whs_ns": 0.18,
+        "lut_used": 416,
+        "ff_used": 160,
+        "dsp_used": 2,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.029,
+        "total_power_w": 0.097
+      },
+      "adopted": false,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\cand_standard\\fir8.v",
+        "sha256": "fea27fb373e36d76f8b0af0a854f06c41ce59df6c37107d56ac9f317219080d0"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\doctor_rtl_surgery_trial\\fir8.v",
+        "sha256": "0fc3d0d9d0898dd0c101e19538710aef55efde8440e1f1151384488a398af7ec"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02\\tier2_9qshkcy5\\fir8\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "b78dc3f2aca34d526a6693a2219aa74857482d6367796375a2eff4c21eabde27"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "ffb3f9284d194337ef85ec7552e3520c234a54599addc681aaa3ea0ab7e66abc"
+    },
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "9fd629b23512c174ab473ed4c53223f1e78a9f8f3b770a2e883fd5c1371de908"
+  },
+  "artifacts": {}
+}

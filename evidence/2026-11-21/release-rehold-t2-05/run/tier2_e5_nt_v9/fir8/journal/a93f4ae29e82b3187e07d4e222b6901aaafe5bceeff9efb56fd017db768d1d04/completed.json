@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves the port names, directions, widths and signedness, and all eight signed coefficient parameters retain their order and defaults.\n- Declared latency: PASS \u2014 The candidate carries the required `// @latency 1` annotation.\n- Observable behavior: PASS \u2014 The registered cascade produces the same signed FIR convolution modulo \\(2^{32}\\) on the same edge for every coefficient setting. It accepts one sample per cycle and preserves the registered output and synchronous active-high reset priority.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, Vivado toolchain, device, out-of-context flow and `clk` constraint.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence contains the frozen-testbench verdict but does not identify a separate independent-reference result.\n- Routed metric integrity: PASS \u2014 The retained routed report manifest and supplied excerpts support the structured metrics. The register-to-register report identifies a clocked DSP48E1 path, consistent with zero slice FFs.\n- Timing closure: PASS \u2014 `timing_met=true`, setup WNS is +4.725 ns, and hold WHS is +0.479 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and report the same register-to-register WNS of +4.725 ns. The recorded `measured_improvement=false` and `improvement_kind=null` agree with the strict `maximize_freq` comparison.\n\n## Summary\n\n- Passed: 7 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 meets setup and hold timing, but the timing-feasible previous best already achieves the same register-to-register setup slack at the same clock period. The lower measured power does not satisfy the mandatory `maximize_freq` objective, so iteration 3 cannot be promoted.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

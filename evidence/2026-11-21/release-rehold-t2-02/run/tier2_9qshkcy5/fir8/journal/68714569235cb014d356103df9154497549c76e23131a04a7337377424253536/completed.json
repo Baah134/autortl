@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves port names, directions, widths and signedness, as well as all eight coefficient parameters and defaults. `y_out` is driven directly by the signed 32-bit output register.\n- Declared latency and cycle behavior: PASS \u2014 `// @latency 1` matches the authoritative declaration. The output register still captures the result from the pre-edge tap values, with one sample accepted per non-reset clock edge.\n- Reset behavior: PASS \u2014 The active-high synchronous reset retains priority and clears all eight sample registers and the output register.\n- Arithmetic and high bits: PASS \u2014 The eight signed products retain their full 32-bit width. Each carry-save stage preserves the sum modulo \\(2^{32}\\), matching the frozen output arithmetic for all supported coefficients.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, the specified device and the out-of-context flow with the unchanged `clk` constraint.\n- Deterministic execution and simulation: PASS \u2014 The authoritative ladder reports five live rungs, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed reports and structured metrics support the measured comparison.\n- Timing progress: PASS \u2014 Setup WNS improved from \u22129.981 ns to \u22121.994 ns. Hold WHS remains positive at +0.111 ns, down from +0.171 ns, and the harness records `timing_progress`.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the frozen FIR behavior and improves setup WNS by 7.987 ns over the timing-infeasible incumbent. Acceptance is for the recorded `timing_progress` comparison. Timing remains open at the fixed clock period.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

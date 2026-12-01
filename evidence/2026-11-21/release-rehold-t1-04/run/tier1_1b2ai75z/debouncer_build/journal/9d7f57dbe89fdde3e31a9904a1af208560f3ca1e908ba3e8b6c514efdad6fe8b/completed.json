@@ -1,0 +1,5 @@
+{
+  "stage": "module_debouncer@rev1:model:generator.golden_model:0",
+  "result": "def init():\n    return {\"clean\": 0, \"counter\": 0}\n\n\ndef step(state, inputs):\n    clean = state[\"clean\"]\n    counter = state[\"counter\"]\n    outputs = {\"clean\": clean}\n\n    rst = inputs.get(\"rst\", 0) & 1\n    noisy = inputs.get(\"noisy\", 0) & 1\n\n    if rst:\n        clean = 0\n        counter = 0\n    elif noisy == clean:\n        counter = 0\n    elif counter == 7:\n        clean = noisy\n        counter = 0\n    else:\n        counter += 1\n\n    return {\"clean\": clean, \"counter\": counter}, outputs",
+  "artifacts": {}
+}

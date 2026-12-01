@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `debouncer_top` preserves the exact ports and parameter-free interface. The equivalent logic is inlined within the editable top, and the frozen `debouncer` companion remains in the build.\n- Declared latency: PASS \u2014 `// @latency 0` matches the authoritative current-top declaration.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset clears both registers with priority. A matching sample clears the count. The eighth consecutive differing sample updates registered `clean` and clears the count on the same edge.\n- Fixed testbench and implementation flow: PASS \u2014 The run uses the frozen testbench and fixed chip-top flow on `xc7a35tcpg236-1`, with a 10 ns `clk`, zero data I/O delays, and the required severity promotions.\n- Deterministic verification and tool receipts: PASS \u2014 The five-rung ladder is ALIVE, the process-exit gate passed, simulation emitted the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Retained routed timing and utilization reports are identified by hash, and the harness supplies the parsed metrics.\n- Timing feasibility: PASS \u2014 `timing_met=true`, with setup WNS of +0.570 ns and hold WHS of +0.054 ns.\n- Strict objective improvement: FAIL \u2014 Both designs are timing-feasible and use 3 LUTs and 4 FFs. The tuples tie under `minimize_luts`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate preserves the defined behavior and passes verification and timing. Promotion requires a strictly smaller `(LUTs, FFs)` tuple because the previous best already meets timing. Both designs measured `(3, 4)`, so the previous best is retained.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

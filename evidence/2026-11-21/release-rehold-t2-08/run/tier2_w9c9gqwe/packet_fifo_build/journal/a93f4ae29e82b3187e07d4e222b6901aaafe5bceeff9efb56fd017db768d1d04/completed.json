@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `packet_fifo` preserves its fixed ports, and `packet_fifo_core` is defined in the same source unit and instantiated unconditionally to drive the top outputs.\n- Top latency declaration: PASS \u2014 `packet_fifo` declares `// @latency 1`, matching the authoritative top latency.\n- FIFO behavior and parameter semantics: PASS \u2014 The occupancy and slot logic preserve exact capacity, full-width tuple ordering, stall stability and simultaneous push/pop across the supported width and depth ranges.\n- Reset and cycle behavior: PASS \u2014 Synchronous active-high reset clears occupancy and blocks slot writes. The registered head preserves a minimum transfer age of one cycle without empty bypass.\n- Fixed implementation flow: PASS \u2014 The candidate uses the frozen testbench, prescribed tools, `xc7a35tcpg236-1` device, and 10 ns `clk` with unchanged chip-top I/O constraints.\n- Verification and tool completion: PASS \u2014 The standard ladder survived all five rungs. Required tool exits were verified, the independent scoreboard emitted the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metrics and timing: PASS \u2014 Retained routed evidence supports the reported utilization and timing. Setup WNS is +0.074 ns, hold WHS is +0.091 ns, and `timing_met` is true.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate uses 25 LUTs and 30 FFs versus the previous best\u2019s 17 LUTs and 30 FFs. The higher primary count fails `minimize_luts`, consistent with the recorded `improvement_kind: null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes the verification and timing gates, but the previous best already meets setup and hold. The contract therefore requires a strict lexicographic improvement in LUTs and FFs. Iteration 3 uses eight more LUTs with the same FF count, so it cannot replace the previous best.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

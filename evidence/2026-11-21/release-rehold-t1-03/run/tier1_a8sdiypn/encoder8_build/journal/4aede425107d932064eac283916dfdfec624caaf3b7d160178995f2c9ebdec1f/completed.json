@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `priority_encoder8_core`, replace the descending `if`/`else if` chain with split-nibble logic and use one 7-series `LUT6_2` to compute upper presence from bits 7 through 4 and the upper winner\u2019s low index bit, which is set by bit 7 or by bit 5 when bit 6 is clear. Use upper presence as the next MSB and as the selector for the next LSB, taking the packed upper result when present and otherwise using bit 3 or bit 1 with bit 2 clear. Set the next middle bit when bit 7 or 6 is set, or when the upper nibble is empty and bit 3 or 2 is set, and compute next `valid` from upper presence or any set bit in the lower nibble. Keep the four existing output FFs on rising `clk` with synchronous active-high `rst` clearing both outputs with priority, preserve one-cycle updates and between-edge hold, and keep the top interface and its `// @latency 1` annotation.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `packet_fifo_core`, replace `append_boundary`, `append_here`, and the append-priority payload updates with a shared write enable per slot and a shared two-input payload mux for each non-tail slot, keeping `occupied_after_pop` for the occupancy update. For slot `i`, select the successor tuple when `out_ready` is high and the successor is occupied, treating the successor beyond the tail as vacant. Otherwise select the input tuple and enable its capture when `in_valid` is high and either the FIFO already has exactly `i` tuples with no retirement or it has exactly `i+1` tuples with `out_ready` high, decoding those counts from adjacent occupancy bits and allowing an empty head to capture regardless of `out_ready`. Gate every slot write with `!rst`, preserve the occupancy update and handshake equations, and keep the live core instance and top `// @latency 1` so depth-one replacement, full simultaneous pop/push, valid stall stability, and full-width tuple order retain their exact cycles.",
+  "artifacts": {}
+}

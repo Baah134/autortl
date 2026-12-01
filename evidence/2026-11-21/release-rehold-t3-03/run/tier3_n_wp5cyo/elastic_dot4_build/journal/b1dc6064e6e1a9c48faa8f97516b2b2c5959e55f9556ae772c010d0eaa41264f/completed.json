@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `elastic_dot4_core`, replace the inferred `addend_ab` and `addend_c` addition and conditional `result` register with an explicit add-only DSP48E1 that sums the two zero-extended 17-bit partials through A:B and C, with `PREG=1`, all other DSP pipeline registers disabled, and `out_data` driven from P bits 17 through 0. Drive `CEP` with the existing `capture_result` condition and tie `RSTP` inactive so the P register captures only when the second slot advances with valid data. Preserve the first-stage arithmetic, both valid-slot updates, synchronous reset priority, exact ready/valid behavior, stall stability, full-rate replacement, the two-edge minimum retirement age, and the top\u2019s `// @latency 2` annotation. Promote only after all fixed gates pass, including the frozen scoreboard\u2019s standalone `TEST PASSED`, verified tool exits and `SYNTH_COMPLETE`, valid routed metrics with `timing_met=true` and nonnegative WNS and WHS, a strict improvement over `(3, 20)`, and evaluator `ACCEPT` with zero failures.",
+  "artifacts": {}
+}

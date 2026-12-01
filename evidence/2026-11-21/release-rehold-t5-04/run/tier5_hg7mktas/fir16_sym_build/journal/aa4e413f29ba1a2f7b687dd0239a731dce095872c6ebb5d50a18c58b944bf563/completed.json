@@ -1,0 +1,81 @@
+{
+  "stage": "iteration_1:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 1,
+    "instruction": "In `fir16_sym_core`, replace the slot-4 `accumulator` update and the slot-5 `rounded` addition with a signed 28-bit biased accumulator that registers `lower_sum + upper_sum + 1024` under the existing slot-4 enable, targeting the DSP48E1 final reduction ALU with the bias as its constant third operand. In slot 5, take bits 27 through 11 of the biased accumulator, pass through the low 16 bits of that slice when its top two bits agree, and otherwise select the saturation rail using its sign bit. Preserve the exact signed 17-bit pair sums, products and subtotals, top interface and `// @latency 5`, ",
+    "candidates": [
+      {
+        "iteration": 1,
+        "mutation": "standard",
+        "instruction": "In `fir16_sym_core`, replace the slot-4 `accumulator` update and the slot-5 `rounded` addition with a signed 28-bit biased accumulator that registers `lower_sum + upper_sum + 1024` under the existing slot-4 enable, targeting the DSP48E1 final reduction ALU with the bias as its constant third operand. In slot 5, take bits 27 through 11 of the biased accumulator, pass through the low 16 bits of that slice when its top two bits agree, and otherwise select the saturation rail using its sign bit. Preserve the exact signed 17-bit pair sums, products and subtotals, top interface and `// @latency 5`, ",
+        "generated_source_sha256": "7ca3125665ba18169ab0799d2cf99dd7927d244501b0c1df004a22933127b781",
+        "final_source_sha256": "7ca3125665ba18169ab0799d2cf99dd7927d244501b0c1df004a22933127b781",
+        "generated_code_hash": "da2c3b2f33f9c433",
+        "final_code_hash": "da2c3b2f33f9c433",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": false,
+          "wns_ns": -1.768,
+          "whs_ns": 0.081,
+          "lut_used": 21,
+          "ff_used": 273,
+          "dsp_used": 11,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.02,
+          "total_power_w": 0.088
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\cand_standard\\synth.tcl",
+          "sha256": "c6b41132567956d6d7e1ed4d04287feb09f76ff4390f72aafcb5e6404091a4b9"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\cand_standard\\fir16_sym.v",
+          "sha256": "bb43fc157c8f26d1c169c68d21823c9f4819c5aa6d8931ff28ddae340f9e9d93"
+        }
+      }
+    ],
+    "doctor": {
+      "status": "NOT_ADOPTED",
+      "action": "rtl_surgery",
+      "reason": "timing_not_closed",
+      "tools_ran": true,
+      "measured_metrics": {
+        "sim_passed": true,
+        "timing_met": false,
+        "wns_ns": -1.768,
+        "whs_ns": 0.081,
+        "lut_used": 21,
+        "ff_used": 273,
+        "dsp_used": 11,
+        "bram_used": 0.0,
+        "dynamic_power_w": 0.02,
+        "total_power_w": 0.088
+      },
+      "adopted": false,
+      "input_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\cand_standard\\fir16_sym.v",
+        "sha256": "bb43fc157c8f26d1c169c68d21823c9f4819c5aa6d8931ff28ddae340f9e9d93"
+      },
+      "trial_source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\doctor_rtl_surgery_trial\\fir16_sym.v",
+        "sha256": "692aaf7d496159e89b0761c21e8921f8bbc70314abed83aca1ad0c9e7f22d974"
+      },
+      "trial_flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-04\\tier5_hg7mktas\\fir16_sym_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+        "sha256": "c862eb097ab169faff1482996db5b8adc72215d49e685b08245cf9dbac4f58b1"
+      },
+      "identity_count": 3,
+      "proposed_source_text_sha256": "14c5ac79236329ed0cecbcce3b1f6bfe0fafe93d9ff79c5ba224692a5ca7e1a3"
+    },
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "7ca3125665ba18169ab0799d2cf99dd7927d244501b0c1df004a22933127b781"
+  },
+  "artifacts": {}
+}

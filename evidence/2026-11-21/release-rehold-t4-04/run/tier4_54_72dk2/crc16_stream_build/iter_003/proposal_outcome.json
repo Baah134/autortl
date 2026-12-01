@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "fef25bbe9ca7ce0e",
+      "final_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "de8e718530080b55e6a21ad6cd3c5344367f4a67244b4ebb1ccd3a3acd09cccb"
+      },
+      "generated_code_hash": "fef25bbe9ca7ce0e",
+      "generated_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe",
+      "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the seed-select-plus-eight-step CRC pattern with explicit GF(2) XOR equations factored around the eight-bit mix of `in_data` and the upper byte of `slot_crc`, forcing each upper feedback bit to one when `slot_last` is set. Derive the mix contribution from polynomial `0x1021` and fold each lower-byte feedback term, forced to one by `slot_last`, directly into its corresponding upper output equation so Vivado can pack the seed logic into the CRC LUTs. Set `slot_last` synchronously on reset, clear `slot_valid` with reset priority, and retain t",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.018,
+        "ff_used": 18,
+        "lut_used": 15,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.088,
+        "whs_ns": 0.086,
+        "wns_ns": 0.087
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_003\\cand_standard\\crc16_stream.v",
+        "sha256": "5b662ca80ef09d94c9925dad3549e4bb46977c01de2dfb7ee4a14a23971fe9f4"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `crc16_stream_core`, remove `frame_crc` and replace the seed-select-plus-eight-step CRC pattern with explicit GF(2) XOR equations factored around the eight-bit mix of `in_data` and the upper byte of `slot_crc`, forcing each upper feedback bit to one when `slot_last` is set. Derive the mix contribution from polynomial `0x1021` and fold each lower-byte feedback term, forced to one by `slot_last`, directly into its corresponding upper output equation so Vivado can pack the seed logic into the CRC LUTs. Set `slot_last` synchronously on reset, clear `slot_valid` with reset priority, and retain t",
+  "is_best": false,
+  "iteration": 3,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "958c80a54cb7d73600604877002cf357f63d9aebddeddfcdaa5054df127c5fbe"
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `axil_rd_if`, replace the `araddr[5]` ternary on the `rdata_q` update with a synchronous clear that takes priority over capture and asserts on `rst` or on an accepted out-of-range AR request, using `arvalid && arready` to qualify the address. Feed the existing binary-indexed `regs_flat` slice directly to the data inputs of `rdata_q`, with capture on the existing AR handshake and hold on all other edges. Keep `rvalid_q` and `rresp_q` sequencing intact so an accepted in-range read samples pre-edge bank state, an accepted out-of-range read returns zero with SLVERR, and the registered payload survives stalls and retirement until the next accepted read or reset. Use the frozen independent top-level checker unchanged and inspect the mapped `rdata_q` reset and enable pins and routed LUT count to determine whether Vivado absorbed the per-bit zeroing into the shared control.",
+  "artifacts": {}
+}

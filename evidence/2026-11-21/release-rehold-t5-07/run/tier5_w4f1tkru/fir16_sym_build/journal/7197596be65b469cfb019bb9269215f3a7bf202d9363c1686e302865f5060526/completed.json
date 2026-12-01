@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_7:decision:instruction:0",
+  "result": "Replace the `sample5` saturation ternary and fabric register in `fir16_sym_core` with one DSP48E1 whose P register implements the existing slot-5 data register, with its input and control registers disabled. With the ALU in add mode and Y and carry-in zero, use `overflow4` to select zero-extended `rounded4[15:0]` through Z from C with X zero, or the zero-extended rail through X from A:B with Z zero, using `rounded4[16]` to form `0x8000` or `0x7FFF`. Drive `out_sample` from P\u2019s low 16 bits, enable P only when `!rst && ready5 && v4`, and preserve the existing ready and valid logic, synchronous history reset, accepted-sample arithmetic, and top `// @latency 5` declaration. Check both saturation boundaries and rounding ties against the frozen direct-form reference, including full stalls, bubble collapse, reset with pending samples, and off-edge reset pulses, then inspect routed utilization and the paths into the DSP\u2019s select and clock-enable inputs.",
+  "artifacts": {}
+}

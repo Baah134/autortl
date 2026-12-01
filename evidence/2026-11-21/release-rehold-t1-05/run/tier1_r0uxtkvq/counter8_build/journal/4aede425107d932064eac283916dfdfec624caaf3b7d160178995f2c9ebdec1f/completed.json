@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `counter8_core`, replace the conditional `count_reg + 8'd1` update with two cascaded `CARRY4` primitives, driving each `S` input from its corresponding current count bit and tying each `DI` input low. Feed `enable` into the low block's `CYINIT` with its `CI` low, connect the low block's final carry to the high block's `CI` with high-block `CYINIT` low, and drive eight `FDRE` data inputs directly from the eight XOR outputs. Tie each `FDRE` clock enable high, connect `rst` to its synchronous reset, and drive `count` directly from the registered outputs, preserving reset priority, modulo-256 wrap, disabled hold, one update per rising `clk` edge, and the exact `counter8` interface and `// @latency 1` annotation. Independently check all 256 current states against all four reset/enable combinations and check output stability between edges, qualify the checks with reset-priority, disabled-hold and broken-cascade mutants, and retain any failing cases.",
+  "artifacts": {}
+}

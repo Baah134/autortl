@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_4:decision:instruction:0",
+  "result": "In `uart_tx`, change only the `elapsed` next-state logic so that at elaboration a power-of-two `CLKS_PER_BIT` selects an unconditional `TIMER_WIDTH`-bit increment on every busy edge, including `LAST_CYCLE`, while other supported divisors retain the explicit clear at `LAST_CYCLE`. Keep the synchronous reset and ready-state clears, and retain the existing `LAST_CYCLE` and `NEXT_TO_LAST_CYCLE` checks for frame advancement and ready assertion. Check the rollover invariant across `CLKS_PER_BIT=2\u2013255`, including the one-bit timer at 2, the four-bit rollover at 16, and the explicit clear at 255, with particular attention to reset on a bit boundary and acceptance immediately after the final stop cycle. Preserve the registered `tx`, the live `uart_tx` instance, and the FIFO\u2019s registered admission, byte ordering, and minimum one-edge wait before an empty-queue arrival can reach the transmitter.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "module_signed_fir4_core:model:generator.golden_model:0",
+  "result": "def init():\n    return {\"previous1\": 0, \"previous2\": 0, \"previous3\": 0}\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0):\n        return init(), {\"out_data\": 0}\n\n    x = inputs.get(\"x\", 0) & 255\n    if x >= 128:\n        x = x - 256\n\n    previous1 = state[\"previous1\"]\n    previous2 = state[\"previous2\"]\n    previous3 = state[\"previous3\"]\n    result = 3 * x - 5 * previous1 + 7 * previous2 - 2 * previous3\n\n    state[\"previous3\"] = previous2\n    state[\"previous2\"] = previous1\n    state[\"previous1\"] = x\n\n    return state, {\"out_data\": result & 8191}",
+  "artifacts": {}
+}

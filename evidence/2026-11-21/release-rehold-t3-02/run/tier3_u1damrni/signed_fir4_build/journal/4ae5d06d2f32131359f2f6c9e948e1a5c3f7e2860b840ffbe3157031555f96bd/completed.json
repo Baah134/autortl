@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the common 13-bit sizing of `sample0`\u2013`sample3` and `term0`\u2013`term3` with signed arithmetic sized to 10, 11, 11, and 9 bits for `3*x`, `5*history1`, `7*history2`, and `2*history3`, respectively, extending each signed sample before shifting. Form `term0 - term1` in signed 11 bits and `term2 - term3` in signed 12 bits, extending both operands to the target width before each subtraction, then sign-extend both differences to 13 bits before the final addition so the output covers \u22122169 through +2166 exactly. Keep the registered `full` ready path, accepted-sample history enables, synchronous reset priority, and all three elastic slots with their existing enables, blocked-output stability, and full retire-and-replace throughput. Preserve the `signed_fir4` interface and its `// @latency 3` annotation, including minimum transfer age 3.",
+  "artifacts": {}
+}

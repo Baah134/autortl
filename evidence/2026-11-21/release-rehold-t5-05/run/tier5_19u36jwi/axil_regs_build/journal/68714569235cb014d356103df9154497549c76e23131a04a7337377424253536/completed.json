@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete compilation unit defines `axil_regs` with the required port names, directions, widths and signedness. The top has no parameters.\n- Top latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric annotation is required.\n- Observable cycles, handshakes and reset: PASS \u2014 Source comparison preserves independent AW and W capture, response timing and hold behavior, pre-edge read sampling, and synchronous active-high reset priority. No pipeline stage was added.\n- Register semantics and coding rules: PASS \u2014 The widened write accumulator exposes only its low 32 bits, preserving modulo-2\u00b3\u00b2 wrap, reset and enable behavior. Byte strobes, IRQ set priority and registered STATUS sampling are preserved. The source uses single drivers and nonblocking sequential assignments.\n- Fixed implementation flow: PASS \u2014 The retained flow uses `xc7a35tcpg236-1`, the 10 ns `clk` constraint, out-of-context synthesis and the required severity promotions.\n- Tool execution and synthesis: PASS \u2014 The process exit gate passed with verified zero exits for all required tools, and the candidate log contains `SYNTH_COMPLETE`.\n- Independent integration simulation: PASS \u2014 The frozen cycle-exact top-level testbench produced the standalone `TEST PASSED` verdict across 3,407 cycles.\n- Routed metrics and timing: PASS \u2014 Retained routed reports support the structured metrics. Setup WNS is +5.934 ns, hold WHS is +0.151 ns, and `timing_met=true`.\n- Optimization objective: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(103 LUTs, 222 FFs)` is worse than the previous best\u2019s `(96 LUTs, 254 FFs)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes the verification and timing gates. The previous best already meets timing, so promotion requires strict lexicographic improvement under `minimize_luts`. The candidate adds seven LUTs, and the 32-FF reduction cannot offset a higher primary count.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

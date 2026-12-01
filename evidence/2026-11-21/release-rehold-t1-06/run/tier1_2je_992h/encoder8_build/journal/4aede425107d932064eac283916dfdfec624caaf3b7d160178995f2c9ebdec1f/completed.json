@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the descending `if`/`else` encoder and separate eight-bit `valid` reduction in `priority_encoder8_core` with two nibble summaries, each using one `LUT6_2` to produce an any-request flag and a flag indicating that the highest asserted bit within that nibble has an odd index, with the odd flag clear for an empty nibble. Drive `index[2]` from the upper any flag, drive `index[1]` when either request bit 7 or 6 is set or when the upper nibble is empty and either bit 3 or 2 is set, select the upper odd flag for `index[0]` when the upper nibble is nonempty and the lower odd flag otherwise, and derive `valid` by ORing the two any flags. Feed these functions into the existing four output registers, preserving rising-edge `clk` sampling every cycle, synchronous active-high `rst` priority, both outputs zero on reset or an empty request, between-edge hold, the exact top interface and top `// @latency 1` annotation.",
+  "artifacts": {}
+}

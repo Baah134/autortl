@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `iterative_divider_core`, replace the fixed four-bit `iterations_remaining` and `FIRST_ITERATION` widths with `max(1, ceil(log2(WIDTH)))`, and size the reset value, zero comparison, and decrement operand to the same width. Keep the capture load at `WIDTH - 1`, decrement only on nonfinal compute edges, and use the pre-edge zero count to finish on edge `k+WIDTH`, giving exactly one compute edge at `WIDTH=1`, representing the initial count of 15 at `WIDTH=16`, and allowing retirement no earlier than `k+WIDTH+1`. Preserve unsigned restoring arithmetic and divide-by-zero behavior, the shared registered payload and stall hold, synchronous reset priority, the retirement-edge acceptance bubble, the live core instance, and the top\u2019s `// @latency 9`. Use the frozen arithmetic and temporal checks to exercise high bits, zero divisors, width extremes, operand changes after capture, stalls, and reset aborts.",
+  "artifacts": {}
+}

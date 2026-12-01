@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `clamped_low` and the slot-5 `result` register with a DSP48E1 in logic mode, using its P register as the existing slot-5 register and `write5` as its enable, with no input or mode pipeline registers. Feed the 16-bit word formed from `biased_acc[27]` and `biased_acc[25:11]` into the logic unit, using the documented AND mode with `0x8000` for negative overflow, OR mode with `0x7fff` for positive overflow, and OR mode with zero when bits 27 and 26 agree. Preserve the full signed FIR and rounding through slot 4, the exact ready and valid equations, synchronous reset priority and accepted history, stable registered output during stalls, and the top interface and `// @latency 5` annotation. Check both saturation transitions, signed rounding ties, and enabled capture after a stall or reset with the frozen direct-form scoreboard, then inspect routed LUT/FF counts and the new DSP data and mode-control paths against the incumbent and fixed timing gates.",
+  "artifacts": {}
+}

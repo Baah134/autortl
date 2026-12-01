@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `byte_fifo`, replace the combinational `in_ready` assignment with the direct output of a `clk`-clocked readiness flag that synchronously sets high on `rst` and uses pre-edge `in_ready` and `out_valid` to determine accepted transfers. On enqueue alone, set readiness low exactly when the advanced write address equals the stationary read address and their wrap bits differ, using the existing `DEPTH`-aware rollover for both address and wrap; on dequeue alone set readiness high, and on both or neither hold the flag. Preserve the distributed RAM, empty-data mask, and asynchronous head read, so a full FIFO blocks an offered byte on the dequeue edge and reopens immediately afterward, while an enqueue into empty can first start the UART on the following edge. Keep `uart_tx` live and preserve its registered timing over `CLKS_PER_BIT` 2\u2013255, and use the frozen independent queue/frame model and receiver to check wraparound, full stalls, joint transfers, byte order including bit 7, back-to-back frames, and reset with and without a rising edge.",
+  "artifacts": {}
+}

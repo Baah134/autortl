@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the left-associated sum assigned to `y_out` with eight independent signed 16\u00d716 products, each represented in 32 bits, and reduce them with fabric 3:2 carry-save compressors in an 8\u21926\u21924\u21923\u21922 schedule followed by one 32-bit carry-propagate add. Keep DSP inference available for individual products, direct the reduction to LUT and CARRY4 fabric, and preserve modulo-2\u00b3\u00b2 arithmetic by retaining all 32 result bits and discarding only carries above bit 31. Preserve the exact interface, independently overridable signed coefficients and their defaults, the `// @latency 1` annotation, and the existing register stages, including active-high synchronous reset priority and the output update from the pre-edge tap values on every non-reset edge. Independently check every output edge against a signed convolution model with 32-bit wraparound using asymmetric overrides, signed extrema, overflow and midstream reset, and verify that the checks detect tap swaps, high-bit loss and a one-cycle shift.",
+  "artifacts": {}
+}

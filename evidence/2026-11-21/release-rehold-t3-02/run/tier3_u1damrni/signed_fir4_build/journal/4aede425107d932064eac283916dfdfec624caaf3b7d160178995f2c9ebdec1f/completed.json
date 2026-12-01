@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `signed_fir4_core`, replace the `in_ready` assignment from `ready1` with the OR of current `out_ready` and the inverse of a registered `full` bit, while retaining the existing internal `ready1`/`ready2`/`ready3` equations and enables. On each rising edge, synchronously clear `full` when `rst` is asserted and otherwise load the AND of the three next-valid bits, each derived from its existing ready-controlled update or hold rule. Preserve the signed FIR datapath, accepted-sample history, three elastic slots, registered output, exact top interface, and top `// @latency 3` annotation. Check the invariant that `full` equals the AND of the current valid bits across all slot states, especially full stalls, same-cycle `out_ready` changes, retire-and-replace, and off-edge reset pulses, then confirm the mapped LUT and compare routed setup and hold under the fixed constraints.",
+  "artifacts": {}
+}

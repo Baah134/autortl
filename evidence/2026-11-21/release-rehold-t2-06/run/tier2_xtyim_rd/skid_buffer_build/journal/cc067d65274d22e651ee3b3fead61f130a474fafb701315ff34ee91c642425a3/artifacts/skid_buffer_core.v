@@ -1,0 +1,49 @@
+`timescale 1ns/1ps
+// @latency 1
+module skid_buffer_core (
+    input  wire       clk,
+    input  wire       rst,
+    input  wire [7:0] in_data,
+    input  wire       in_valid,
+    output wire       in_ready,
+    output wire [7:0] out_data,
+    output wire       out_valid,
+    input  wire       out_ready
+);
+
+    reg [1:0] occupancy;
+    reg [7:0] head_data;
+    reg [7:0] tail_data;
+
+    wire full;
+    wire push;
+    wire pop;
+
+    assign full = (occupancy == 2'd2);
+    assign out_valid = (occupancy != 2'd0);
+    assign in_ready = !full || out_ready;
+    assign out_data = head_data;
+
+    assign push = in_valid && in_ready;
+    assign pop = out_valid && out_ready;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            occupancy <= 2'd0;
+        end else begin
+            if (push && !pop)
+                occupancy <= occupancy + 2'd1;
+            else if (pop && !push)
+                occupancy <= occupancy - 2'd1;
+
+            if (full && pop)
+                head_data <= tail_data;
+            else if (push && (!out_valid || pop))
+                head_data <= in_data;
+
+            if (push && (full || (out_valid && !pop)))
+                tail_data <= in_data;
+        end
+    end
+
+endmodule

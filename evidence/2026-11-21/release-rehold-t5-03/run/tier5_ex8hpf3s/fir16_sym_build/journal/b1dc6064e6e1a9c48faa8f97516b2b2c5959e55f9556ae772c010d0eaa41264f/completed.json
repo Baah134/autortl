@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace `clamp`, `rail_bit`, `gen_clamp_pair`, and the bit-14 mux with seven `LUT6_2` cells driven directly by `quotient[16]`, `quotient[15]`, and their two payload bits, plus one three-input LUT for bit 14. Tie `I5` high and encode one lane in each INIT half, using the same truth rule for both lanes and bit 14: when the high bits agree, pass the payload bit, and when they differ, drive the complement of `quotient[16]`; keep `saturated[15]` driven directly by `quotient[16]`. Preserve the signed 17-bit rounded quotient, both saturation rails, all five elastic slots, registered output hold, synchronous reset priority and history clearing, and the exact `fir16_sym` interface and top `// @latency 5` annotation. Use the unchanged direct-form checker to exercise both rails, signed rounding ties, extreme inputs, stalls and resets, then inspect routed packing and quotient-bit fanout to determine whether the shared decode was eliminated within the fixed timing and area gates.",
+  "artifacts": {}
+}

@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_2:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 2,
+    "instruction": "In `crc16_stream_core`, replace the eight-step loop in `update_crc` with a combinational calculation that forms an eight-bit `x` by XORing the selected CRC state's high byte with `in_data`, then folds `x` by XORing it with itself shifted right by four. Form the 16-bit result by XORing the selected state's low byte shifted left by eight with the folded byte zero-extended to 16 bits and its copies shifted left by five and twelve, truncating to 16 bits. Keep the `slot_last` selection of `0xFFFF` ahead of the byte update, preserve the existing register and handshake logic, and retain `// @latency ",
+    "candidates": [
+      {
+        "iteration": 2,
+        "mutation": "standard",
+        "instruction": "In `crc16_stream_core`, replace the eight-step loop in `update_crc` with a combinational calculation that forms an eight-bit `x` by XORing the selected CRC state's high byte with `in_data`, then folds `x` by XORing it with itself shifted right by four. Form the 16-bit result by XORing the selected state's low byte shifted left by eight with the folded byte zero-extended to 16 bits and its copies shifted left by five and twelve, truncating to 16 bits. Keep the `slot_last` selection of `0xFFFF` ahead of the byte update, preserve the existing register and handshake logic, and retain `// @latency ",
+        "generated_source_sha256": "9ed487258a933b2094920f3a14a895a4125e09ebc0407ff99d55c8817ec4d1b3",
+        "final_source_sha256": "9ed487258a933b2094920f3a14a895a4125e09ebc0407ff99d55c8817ec4d1b3",
+        "generated_code_hash": "03390a49e59ee52d",
+        "final_code_hash": "03390a49e59ee52d",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.062,
+          "whs_ns": 0.002,
+          "lut_used": 16,
+          "ff_used": 18,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.018,
+          "total_power_w": 0.088
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_002\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_002\\cand_standard\\synth.tcl",
+          "sha256": "8d90447e5199a9eaea374268a4d2a53e16fcf1c7229d654e2eb19f3fa1adb0fb"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-01\\tier4_i3wfbtoa\\crc16_stream_build\\iter_002\\cand_standard\\crc16_stream.v",
+          "sha256": "ce33a94bb9c2a5ddb2ee17b6a585686ce7154a284df935c63a95c10359a6da50"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "9ed487258a933b2094920f3a14a895a4125e09ebc0407ff99d55c8817ec4d1b3"
+  },
+  "artifacts": {}
+}

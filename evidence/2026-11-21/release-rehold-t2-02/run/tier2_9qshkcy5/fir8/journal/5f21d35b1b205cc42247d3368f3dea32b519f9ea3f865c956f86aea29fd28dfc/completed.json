@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves port names, directions, widths, signedness, and all eight coefficient declarations and defaults.\n- Declared latency: PASS \u2014 The candidate includes the required `// @latency 1`.\n- Reset and cycle behavior: PASS \u2014 The active-high synchronous reset clears the tap history and output register. Each non-reset edge shifts the taps and registers the sum of the pre-edge tap values.\n- Signed arithmetic and parameter overrides: PASS \u2014 The default-coefficient sum fits in signed 23 bits and is sign-extended to 32 bits. The override path uses signed 32-bit products and preserves the sum modulo \\(2^{32}\\).\n- Fixed implementation flow: PASS \u2014 The retained script and constraints preserve the device, out-of-context mode, `clk` period, and clock source.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. The required tool exits were verified, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence includes source-level analysis and the frozen testbench verdict. It does not identify a separate independent-reference verdict.\n- Routed metric integrity: PASS \u2014 Retained routed reports are hash-identified, and the visible routed LUT count and register-to-register WNS agree with the structured metrics.\n- Timing closure: PASS \u2014 `timing_met=true`, with setup WNS of +0.284 ns and hold WHS of +0.200 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. Register-to-register WNS fell from +0.345 ns to +0.284 ns, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate closes timing at the fixed clock period, and the previous best was already timing-feasible. The `maximize_freq` contract therefore requires strictly higher register-to-register WNS. The candidate trails the incumbent by 0.061 ns, which fails the mandatory promotion criterion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete unit defines the child first and `fir16_sym` last, with the required ports, widths, signedness, and parameter-free interface.\n- Top latency annotation: PASS \u2014 `fir16_sym` declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and reset: PASS \u2014 The five elastic slots preserve the minimum five-cycle transfer age, one-sample-per-cycle throughput, bubble collapse, and registered output hold under backpressure. Synchronous active-high reset still clears history and slot validity and overrides acceptance.\n- FIR arithmetic: PASS \u2014 The tap arithmetic is preserved. Accumulator bit 10 supplies the round-half-up increment to the signed floor quotient, which fits in 17 bits after rounding. A mismatch between the top two bits detects signed 16-bit overflow, and the sign selects the correct saturation rail.\n- Fixed verification and implementation context: PASS \u2014 The candidate uses the frozen integration testbench, the required Vivado flow, and the same out-of-context device and clock constraints. The retained script preserves the required severity promotions.\n- Deterministic verification: PASS \u2014 The authoritative ladder is ALIVE through five rungs. The process-exit gate passed, the independent scoreboard emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Retained routed reports support the structured metrics, and the routed utilization excerpt confirms 18 LUTs and 301 FFs.\n- Setup timing: PASS \u2014 Routed WNS is +0.407 ns and `timing_met=true`.\n- Hold timing: PASS \u2014 Routed WHS is +0.165 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and `(18 LUTs, 301 FFs)` strictly improves on `(33 LUTs, 301 FFs)` under `minimize_luts`, consistent with the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate passes all mandatory gates and preserves the FIR\u2019s defined arithmetic, reset, and five-slot handshake behavior. Under the same routed constraints, it saves 15 LUTs (45.5%) with the same FF count and closes setup and hold timing.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

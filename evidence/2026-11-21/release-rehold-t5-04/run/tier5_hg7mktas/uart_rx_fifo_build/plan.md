@@ -1,0 +1,13 @@
+# PLAN — iteration 1
+
+## Current state assessment
+
+The incumbent passed simulation and uses 59 LUTs and 55 FFs with zero DSP48s and BRAMs, but fails setup at 10 ns on `xc7a35tcpg236-1` in Vivado 2025.2 chip-top mode. Routed WNS is −1.284 ns and WHS is +0.087 ns. Register-to-register WNS is +4.323 ns, and the reported failing path runs from `read_ptr_reg[1]` through RAMD32, a LUT4 and the output buffer to `out_data[4]`. Timing recovery takes priority over LUT savings. The top’s numeric latency is unknown and its absent annotation is acceptable. Compare retained routed reports under the same clock and I/O constraints and require static/interface checks, verified successful tool exits, `SYNTH_COMPLETE`, the frozen independent checker’s standalone `TEST PASSED`, metric and receipt integrity, and evaluator ACCEPT with zero failed criteria. Closure requires `timing_met=true` and nonnegative WNS and WHS. An infeasible candidate can qualify only as timing progress with strictly better WNS and WHS within the allowed regression tolerance. Once both designs close timing, compare LUTs first and FFs on a tie.
+
+## Hypothesis
+
+Driving `out_data` directly from an eight-bit FIFO head register will remove the RAMD32 and LUT4 from the reported output path and improve routed setup slack, at the expected cost of eight data FFs and input-selection logic.
+
+## Instruction for generator
+
+In `rx_fifo`, replace the `out_valid`-gated `mem[read_ptr]` output with a head register whose Q drives `out_data` directly, retaining the distributed-RAM ring, occupancy, pointers and pre-edge push/pop rules. Give synchronous reset priority and clear the head on reset or when a pop empties the FIFO, load `wr_data` on an empty push or a simultaneous pop and push at occupancy one, load the pre-edge RAM byte at the wrapped `read_ptr + 1` on a pop with occupancy greater than one, and hold the head otherwise. Preserve first-word visibility immediately after the accepting edge, stalled data, full-capacity replacement, overflow timing, and all supported parameter values, and keep the three testbench-instantiated children live under the existing top. Check the head invariant against the independent queue model, including all eight bits, empty and single-entry transitions, full replacement across pointer wrap at depths 2 through 16, and reset during traffic, with a delayed-head or missing-forwarding mutant to check that the reference detects the targeted cycle errors.

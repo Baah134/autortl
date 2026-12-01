@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_6:decision:instruction:0",
+  "result": "Replace `d[0]` with synchronously reset fabric registers that capture each signed constant product of `x_in` on the original input-capture edge, and replace each `d[0] * COEFFICIENT + next_tap` with a fabric addition of the corresponding registered product and the previous-cycle next-tap state. Distinguish this trial from iteration 5 by bounding each tap\u2019s signed state width at elaboration from 32768 times the sum of coefficient magnitudes from that tap through tap 7, evaluating the bound in widened arithmetic and capping the required signed width at 32 bits for modulo wraparound. For each addition, use CARRY4-aligned four-bit groups with parallel group carry generation and local carry chains, then register the result at the original tap edge and sign-extend registered tap 0 to 32 bits where needed. Preserve the exact interface, all signed coefficient parameters and defaults, active-high synchronous reset priority for all state, one sample per clock, and the registered one-cycle output with `// @latency 1`.",
+  "artifacts": {}
+}

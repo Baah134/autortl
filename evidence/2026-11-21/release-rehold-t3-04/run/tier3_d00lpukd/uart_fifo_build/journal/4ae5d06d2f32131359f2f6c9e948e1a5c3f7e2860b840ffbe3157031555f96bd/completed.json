@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `byte_fifo`, expose the existing unmasked `head_data` on an internal child port while preserving the zero-when-empty behavior of `out_data`, then connect the raw port to the live `uart_tx` instance\u2019s `tx_data` in `uart_fifo`. Keep the seed\u2019s occupancy arithmetic, SRL tap selection, and enqueue gating, and preserve the UART\u2019s reset-first priority and payload capture only on `tx_valid && tx_ready`, which makes the raw tap irrelevant while the FIFO is empty. Check that an enqueue into empty can start a frame only on the next edge, a full FIFO blocks enqueue on its dequeue edge, and a simultaneous transfer loads the pre-edge oldest byte, including at a back-to-back frame boundary. Use the unchanged integration checker to verify byte order, high bits, stalls, and reset behavior, and use routed utilization to determine whether Vivado removed the mask and retained the eight shift-register LUTs.",
+  "artifacts": {}
+}

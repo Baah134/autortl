@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "Replace the `case (last)` priority chain and `1 << winner` grant decode in `rr_arbiter4` with four parallel grant equations, each true only when its requester is asserted and all requesters earlier in the cyclic order after `last` are clear. Drive `grant_reg` from those equations and encode the selected requester into two bits for the existing address/data mux and `last` update, preserving idle pointer hold, zero idle outputs, and reset priority with `last` returning to 3. Retain the distributed RAM, validity mask and existing register edges so a request selected at edge N writes at edge N+1 unless reset blocks it, and a same-edge read still captures the old logical value. Keep the `rr_regfile` interface and unannotated top, and cross-check all 64 pointer/request combinations against the cyclic scan, including idle and wraparound.",
+  "artifacts": {}
+}

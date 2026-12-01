@@ -1,0 +1,80 @@
+{"source_files": 364, "freeze": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-05-source-freeze.json"}
+{"exit_code": 0, "seconds": 533.0711836999981, "summary": "2385 passed, 1 skipped in 531.70s (0:08:51)", "source_unchanged": true, "source_files": 364, "source_freeze_sha256": "cf6bb94ac5edd1a1d626ac4484587a680689af7a4a0ebd1bd46ab178199339da"}
+{"prelaunch": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-05-prelaunch.json", "budgets_per_entry": {"iterations": null, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60, "infra_retries": 1}}
+[bench] uart_fifo_build: meta.yaml sets max_vivado_minutes = 90.0; the bench value 40.0 does not apply to it
+[bench] uart_fifo_build: meta.yaml sets max_wall_minutes = 150.0; the bench value 60.0 does not apply to it
+[bench] dot4_pipeline_build: finished (1/5)
+[bench] elastic_dot4_build: finished (2/5)
+[bench] iterative_divider_build: finished (3/5)
+[bench] signed_fir4_build: finished (4/5)
+[bench] uart_fifo_build: finished (5/5)
+[module elastic_dot4_core] golden model + testbench...
+[module elastic_dot4_core] tb qualification: detected stuck-zero outputs
+[module elastic_dot4_core] independent tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: elastic_dot4_core + elastic_dot4; verified by the trusted integration testbench
+[iter 0] baseline LUTs=328 FFs=54 WNS=0.108
+[iter 1] *** NEW BEST *** LUTs=52 FFs=54 WNS=0.165
+[doctor] wns=-0.017 category=port_path action=rtl_surgery
+[iter 2] REJECT LUTs=52 (best iter 1, stall 1)
+[iter 3] *** NEW BEST *** LUTs=36 FFs=37 WNS=0.004
+
+DONE — best from iter 3: LUTs=36 FFs=37 WNS=0.004
+[module signed_fir4_core] golden model + testbench...
+[module signed_fir4_core] tb qualification: detected stuck-zero outputs
+[module signed_fir4_core] independent tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: signed_fir4_core + signed_fir4; verified by the trusted integration testbench
+[iter 0] baseline LUTs=48 FFs=66 WNS=-0.43
+[iter 1] *** NEW BEST *** LUTs=50 FFs=67 WNS=0.337
+[iter 2] REJECT LUTs=60 (best iter 1, stall 1)
+[doctor] wns=-0.005 category=port_path action=rtl_surgery
+[iter 3] REJECT LUTs=49 (best iter 1, stall 2)
+
+DONE — best from iter 1: LUTs=50 FFs=67 WNS=0.337
+[module dot4_pair01] golden model + testbench...
+[module dot4_pair01] tb qualification: detected stuck-zero outputs
+[module dot4_pair23] golden model + testbench...
+[module dot4_pair23] tb qualification: detected stuck-zero outputs
+[module dot4_merge] golden model + testbench...
+[module dot4_merge] tb qualification: detected stuck-zero outputs
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: dot4_pair01, dot4_pair23, dot4_merge + dot4_pipeline; verified by the trusted integration testbench
+[iter 0] baseline LUTs=325 FFs=52 WNS=0.087
+[iter 1] *** NEW BEST *** LUTs=0 FFs=18 WNS=0.408
+
+DONE — best from iter 1: LUTs=0 FFs=18 WNS=0.408
+[module iterative_divider_core] golden model + testbench...
+[module iterative_divider_core] tb qualification: detected flip == to !=
+[module iterative_divider_core] independent tb qualification: detected flip == to !=
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: iterative_divider_core + iterative_divider; verified by the trusted integration testbench
+[iter 0] baseline LUTs=28 FFs=38 WNS=0.315
+[doctor] wns=-0.389 category=port_path action=rtl_surgery
+[iter 1] REJECT LUTs=30 (best iter 0, stall 1)
+[iter 2] *** NEW BEST *** LUTs=27 FFs=38 WNS=0.315
+[iter 3] *** NEW BEST *** LUTs=25 FFs=37 WNS=0.205
+
+DONE — best from iter 3: LUTs=25 FFs=37 WNS=0.205
+[module byte_fifo] golden model + testbench...
+[module byte_fifo] tb qualification: detected flip < to >
+[module uart_tx] golden model + testbench...
+[module uart_tx] tb qualification: detected flip == to !=
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: byte_fifo, uart_tx + uart_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=36 FFs=27 WNS=0.073
+[iter 1] REJECT LUTs=36 (best iter 0, stall 1)
+[iter 2] REJECT LUTs=40 (best iter 0, stall 2)
+[iter 3] *** NEW BEST *** LUTs=34 FFs=27 WNS=0.134
+[iter 4] REJECT LUTs=34 (best iter 3, stall 1)
+[iter 5] REJECT LUTs=36 (best iter 3, stall 2)
+[iter 6] *** NEW BEST *** LUTs=33 FFs=27 WNS=0.296
+
+DONE — best from iter 6: LUTs=33 FFs=27 WNS=0.296
+[bench] dot4_pipeline_build: PASS (mandatory gates passed)
+[bench] elastic_dot4_build: PASS (mandatory gates passed)
+[bench] iterative_divider_build: PASS (mandatory gates passed)
+[bench] signed_fir4_build: PASS (mandatory gates passed)
+[bench] uart_fifo_build: PASS (mandatory gates passed)
+[bench] tier 3: 5/5; held=True; streak=3
+{"exit_code": 0, "wall_seconds": 2404.1250830999343, "source_unchanged": true, "router_stats_prefix_unchanged": true, "history_prefix_unchanged": true, "ended_utc": "2026-11-29T21:08:40.007220+00:00"}

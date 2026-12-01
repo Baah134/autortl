@@ -1,0 +1,5 @@
+{
+  "stage": "module_signed_fir4_core:model:generator.golden_model:0",
+  "result": "def init():\n    return dict(x1=0, x2=0, x3=0)\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0):\n        return init(), dict(out_data=0)\n\n    x = inputs.get(\"x\", 0) & 255\n    if x >= 128:\n        x = x - 256\n\n    x1 = state[\"x1\"]\n    x2 = state[\"x2\"]\n    x3 = state[\"x3\"]\n    result = 3 * x - 5 * x1 + 7 * x2 - 2 * x3\n\n    return dict(x1=x, x2=x1, x3=x2), dict(out_data=result & 8191)",
+  "artifacts": {}
+}

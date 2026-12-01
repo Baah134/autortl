@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `spi_master` preserves the top interface and unconditionally instantiates `spi_master_core`, whose outputs drive the top outputs.\n- Top latency declaration: PASS \u2014 `// @latency 33` matches the authoritative top latency.\n- Cycle behavior and parameter semantics: PASS \u2014 The three-bit reload represents `HALF_PERIOD - 1` for every supported value from 1 through 8. The shared shift register preserves MSB-first transmission, rising-edge MISO sampling, and the minimum transfer age of `16H+1` cycles.\n- Reset, handshakes, and registered outputs: PASS \u2014 Synchronous active-high reset takes priority. A pending response holds its valid payload until retirement, and the next command can be accepted on the following edge. Outputs derive from registered state.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers and nonblocking sequential assignments, with no synthesis initial blocks.\n- Compile, elaboration, and independent reference: PASS \u2014 The authoritative ladder survived all five rungs. Candidate compile and elaboration exited successfully, and the frozen cycle-exact testbench produced the standalone `TEST PASSED` verdict.\n- Implementation flow and process receipts: PASS \u2014 The retained flow uses the fixed device, 10 ns `clk`, and zero I/O delays. The process exit gate passed, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured metrics, including 24 LUTs and 26 FFs.\n- Timing closure: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.157 ns and hold WHS of +0.158 ns.\n- Optimization objective: FAIL \u2014 Both designs meet timing. Under `minimize_luts`, the candidate\u2019s `(24, 26)` is worse than the previous best\u2019s `(19, 26)`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nBoth designs meet timing, so promotion requires a strict improvement in the ordered pair of LUT and FF counts. Iteration 3 uses five more LUTs than the previous best with the same FF count, failing the mandatory optimization objective.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

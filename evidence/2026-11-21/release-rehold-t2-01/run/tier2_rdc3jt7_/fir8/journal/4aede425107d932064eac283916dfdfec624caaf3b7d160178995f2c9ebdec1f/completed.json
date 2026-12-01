@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace the left-associated eight-product expression feeding `y_out` with eight parallel 32-bit signed products and four combinational layers of bitwise 3:2 compressors reducing eight operands to six, four, three and then two, followed by one 32-bit carry-propagate addition. Keep every product at full signed 16-by-16 precision and retain the low 32 bits of each sum and shifted carry, preserving modulo-\\(2^{32}\\) wraparound for every coefficient override. Keep the existing ports and parameter defaults, `clk`, synchronous active-high reset priority, eight-tap shift register, and registered `y_out` update from the pre-edge tap values, with one sample accepted per non-reset edge and `// @latency 1`. Alongside the unchanged frozen testbench, compare every output edge against an independent signed FIR model using asymmetric coefficient overrides, zero and signed extrema, overflow into the high bits, and reset with nonzero tap history, and retain counterexamples from qualified checks for tap order, sign, truncation and cycle alignment.",
+  "artifacts": {}
+}

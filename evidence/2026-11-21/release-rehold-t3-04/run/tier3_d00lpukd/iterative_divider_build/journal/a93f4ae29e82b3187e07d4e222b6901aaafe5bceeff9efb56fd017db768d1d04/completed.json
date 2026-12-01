@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The top preserves its fixed unsigned ports and unparameterized interface. It unconditionally instantiates the required core, whose outputs directly drive the top outputs.\n- Declared top latency: PASS \u2014 `// @latency 9` matches the authoritative 9-cycle declaration.\n- Parameterized arithmetic and iterative structure: PASS \u2014 The counter supports `WIDTH` 1 through 16. The dividend-prefix bound ensures the discarded trial bit is zero on every compute edge, preserving unsigned division and the specified divide-by-zero result.\n- Cycle behavior, handshakes, and reset: PASS \u2014 The core performs one step per compute edge and registers both results after exactly `WIDTH` steps. Earliest retirement remains at age `WIDTH+1`, with stable stalled outputs, the retirement-edge acceptance bubble, and synchronous active-high reset priority.\n- Fixed flow and constraints: PASS \u2014 The retained flow uses the frozen testbench, prescribed tools, `xc7a35tcpg236-1`, and the 10 ns `clk` with zero I/O delays.\n- Deterministic verification: PASS \u2014 The authoritative ladder reports five surviving rungs. The required process exits are verified, the frozen arithmetic and temporal testbench reports standalone `TEST PASSED`, and Vivado emits `SYNTH_COMPLETE`.\n- Routed evidence and timing: PASS \u2014 The retained reports support the structured metrics. Full routed setup WNS is +0.302 ns and hold WHS is +0.008 ns, consistent with `timing_met=true`.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(32 LUTs, 44 FFs)` is worse than the previous best\u2019s `(26 LUTs, 37 FFs)` under `minimize_luts`, consistent with the null `improvement_kind`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate preserves the divider contract and closes setup and hold timing. It uses six more LUTs than the timing-feasible previous best, so it fails the mandatory strict improvement under `minimize_luts`.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

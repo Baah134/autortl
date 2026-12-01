@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_6:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 6\n## Contract check\n\n- Top interface and compilation boundary: PASS \u2014 The source contains the complete editable unit with `fir16_sym` last and preserves the top port names, directions, widths, signedness, and parameter list.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior, handshakes, and reset: PASS \u2014 The RTL preserves five elastic slots, a minimum transfer age of five cycles, one-sample-per-cycle throughput, registered output and stall hold, and synchronous active-high reset priority.\n- FIR arithmetic: PASS \u2014 The taps, accepted-sample history, and rounding bias are preserved. The upper two quotient bits detect signed 16-bit overflow and select the correct saturation rail.\n- RTL coding rules: PASS \u2014 Driven bits have a single driver, sequential assignments are nonblocking, and the RTL uses no synthesis initial blocks.\n- Fixed verification and implementation context: PASS \u2014 The candidate uses the frozen testbench, specified tools and device, and the fixed out-of-context clock constraints.\n- Deterministic verification: PASS \u2014 All five standard ladder rungs survived, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed utilization report confirms 17 LUTs and 245 FFs, consistent with the structured metrics.\n- Setup and hold: PASS \u2014 `timing_met=true` agrees with setup WNS of +1.265 ns and hold WHS of +0.178 ns.\n- Strict objective improvement: FAIL \u2014 Both designs meet timing and have the same `(LUTs, FFs)` tuple of `(17, 245)`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 6 passes behavioral verification and closes timing. The previous best also closes timing, so promotion requires a strict lexicographic improvement in LUTs and FFs. Both designs use 17 LUTs and 245 FFs, leaving the mandatory objective criterion unsatisfied.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

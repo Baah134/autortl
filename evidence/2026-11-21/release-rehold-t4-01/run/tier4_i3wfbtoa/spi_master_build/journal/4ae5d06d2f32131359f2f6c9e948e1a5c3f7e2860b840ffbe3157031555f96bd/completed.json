@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `spi_master_core`, replace `tx_shift` and `rx_shift` with one synchronously reset eight-bit register that loads all of `cmd_data` on acceptance, shifts in pre-edge `miso` on each of the eight rising-SCLK events, and directly drives `rsp_data`. Keep `mosi_reg` loading `cmd_data[7]` on acceptance, taking the shared register\u2019s MSB on each nonfinal falling-SCLK event, and clearing on the final falling event and on reset. Leave the seed\u2019s divider and modulo-eight bit index in place, preserve reset priority and response hold through retirement, and verify for every `HALF_PERIOD` from 1 through 8 that the eighth sample completes the byte, the final falling edge asserts `rsp_valid`, and the earliest retirement remains `16H+1` cycles after acceptance. Keep `spi_master_core` live under `spi_master` in the complete source unit and retain the top\u2019s `// @latency 33` annotation.",
+  "artifacts": {}
+}

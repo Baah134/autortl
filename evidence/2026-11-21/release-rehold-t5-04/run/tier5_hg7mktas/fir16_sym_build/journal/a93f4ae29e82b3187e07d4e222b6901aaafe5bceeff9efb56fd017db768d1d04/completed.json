@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete editable unit defines `fir16_sym` last and preserves all port names, directions, widths, signedness and the parameterless interface.\n- Top latency annotation: PASS \u2014 `fir16_sym` declares `// @latency 5`, matching the authoritative top latency.\n- Cycle behavior and handshakes: PASS \u2014 Five elastic slots preserve the minimum accepted-transfer age of five cycles, one-sample-per-cycle throughput, bubble collapse and registered output stability under backpressure.\n- Reset and history: PASS \u2014 Synchronous active-high reset takes priority over acceptance and clears the valid bits and sample history. History advances only on accepted inputs.\n- FIR arithmetic: PASS \u2014 Moving the 1024 rounding bias into the first product preserves the exact biased sum without overflow. The accumulator sign and range bits implement saturation at both signed 16-bit limits.\n- Compilation and independent simulation: PASS \u2014 `xvlog`, `xelab` and `xsim -runall` exited successfully, and the frozen integration testbench emitted the standalone `TEST PASSED` verdict.\n- Implementation flow and process receipts: PASS \u2014 The candidate retained the fixed device, clock, constraints and out-of-context flow. Required process receipts passed, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports and authoritative structured metrics support the reported utilization and timing.\n- Setup and hold closure: PASS \u2014 `timing_met=true`, with setup WNS of +0.188 ns and hold WHS of +0.118 ns.\n- Objective improvement: FAIL \u2014 Both designs meet timing. Under `minimize_luts`, the candidate\u2019s (19 LUTs, 269 FFs) is worse than the previous best\u2019s (17 LUTs, 269 FFs). The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 10\n- Failed: 1 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate preserves the required behavior and passes the verification and timing gates. Promotion requires a strict lexicographic improvement over the timing-feasible previous best. The candidate uses two more LUTs with the same FF count, so the previous best remains.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

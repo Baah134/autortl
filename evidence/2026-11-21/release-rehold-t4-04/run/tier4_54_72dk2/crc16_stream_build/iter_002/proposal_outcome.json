@@ -1,0 +1,45 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_002\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "4fc89b74c75c3c8d",
+      "final_source_sha256": "d251530a93a4c241a42ed6d3f9c016b301f415b4d1c460421c016b2e54ddf3f6",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_002\\cand_standard\\synth.tcl",
+        "sha256": "9a36bcda2b03422e44f1124336df2a34b2d79e2d6f820e447bca21566a6ac45f"
+      },
+      "generated_code_hash": "4fc89b74c75c3c8d",
+      "generated_source_sha256": "d251530a93a4c241a42ed6d3f9c016b301f415b4d1c460421c016b2e54ddf3f6",
+      "instruction": "In `crc16_stream_core`, remove `frame_crc` and its accepted-last reload, and synchronously set `slot_last` on reset so the empty slot seeds the next accepted byte from `0xFFFF`. Replace iteration 1\u2019s full-width state selection with four LUT6_2 pairs that each compute two high-byte terms, where each term XORs an input data bit with the OR of its corresponding stored CRC bit and `slot_last`; the two terms in a pair share five inputs. Apply the eight MSB-first `0x1021` shift steps to those terms and the low byte of `slot_crc` with `slot_last` ORed into each bit. Keep the top interface and `// @la",
+      "iteration": 2,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.018,
+        "ff_used": 18,
+        "lut_used": 15,
+        "sim_passed": true,
+        "timing_met": true,
+        "total_power_w": 0.088,
+        "whs_ns": 0.086,
+        "wns_ns": 0.087
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t4-04\\tier4_54_72dk2\\crc16_stream_build\\iter_002\\cand_standard\\crc16_stream.v",
+        "sha256": "cf0ae7a2f5c5f6a63995c2c8de86133bf689b8e9a020dde809e2087765405075"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": null,
+  "instruction": "In `crc16_stream_core`, remove `frame_crc` and its accepted-last reload, and synchronously set `slot_last` on reset so the empty slot seeds the next accepted byte from `0xFFFF`. Replace iteration 1\u2019s full-width state selection with four LUT6_2 pairs that each compute two high-byte terms, where each term XORs an input data bit with the OR of its corresponding stored CRC bit and `slot_last`; the two terms in a pair share five inputs. Apply the eight MSB-first `0x1021` shift steps to those terms and the low byte of `slot_crc` with `slot_last` ORed into each bit. Keep the top interface and `// @la",
+  "is_best": false,
+  "iteration": 2,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "d251530a93a4c241a42ed6d3f9c016b301f415b4d1c460421c016b2e54ddf3f6"
+}

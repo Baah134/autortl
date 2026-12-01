@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n\n## Contract check\n\n- Interface and compilation boundary: PASS \u2014 `pwm` preserves all port names, directions, widths and signedness. The top has no parameters or companion modules.\n- Reset and initialization: PASS \u2014 The active-high synchronous reset retains priority and clears both phase and output on the rising edge of `clk`. The RTL adds no initialization.\n- Cycle behavior and arithmetic: PASS \u2014 The low eight accumulator bits reproduce the original modulo-256 phase. The 48-bit subtraction sign implements the strict unsigned `phase < duty` comparison across the full duty range. `pwm_out` is driven by a register that captures the comparison using the pre-edge phase and current duty, preserving the wrap edge and per-cycle updates.\n- Declared latency: PASS \u2014 The authoritative top latency is unknown, so a numeric annotation is optional.\n- Fixed flow and constraints: PASS \u2014 The retained flow uses the frozen testbench and Vivado toolchain, `xc7a35tcpg236-1`, chip-top implementation, a 10 ns `clk` and zero I/O delays.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. Verified tool exits were zero, and retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained report manifest supports the authoritative routed metrics of 0 LUTs, 0 slice FFs and 2 DSPs. The routed register-to-register path identifies DSP48E1 storage.\n- Timing closure: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +0.140 ns and hold WHS of +0.360 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The `(LUTs, FFs)` pair improves from `(6, 8)` to `(0, 0)`, consistent with the recorded `objective` improvement.\n\n## Summary\n\n- Passed: 9 of 9\n- Failed: 0 of 9\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the registered PWM's reset and cycle behavior and passes the deterministic verification and routed timing gates. It uses one additional DSP while reducing LUT usage from six to zero, which satisfies the fixed `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

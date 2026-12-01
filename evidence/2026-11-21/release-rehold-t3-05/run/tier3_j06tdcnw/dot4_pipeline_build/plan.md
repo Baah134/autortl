@@ -1,0 +1,13 @@
+# PLAN — iteration 1
+
+## Current state assessment
+
+The supplied seed matches the measured incumbent source. It computes four unsigned products and registers two 17-bit pair sums before the live `dot4_merge` registers the 18-bit result. The incumbent passed simulation and routed in Vivado 2025.2 on `xc7a35tcpg236-1` at 10 ns with 325 LUTs, 52 slice FFs, zero DSP48s, and zero BRAMs. Full setup WNS is +0.087 ns and hold WHS is +0.202 ns. The +7.022 ns register-to-register WNS leaves the pad-inclusive paths as the main timing risk for this change. The top’s declared numeric latency is unknown, and the frozen scoreboard checks that each sample appears at the next rising edge after capture. Promotion requires static and interface checks, successful tool exits, the unchanged testbench’s standalone `TEST PASSED`, `SYNTH_COMPLETE`, independent reference checks, valid routed reports and receipts, `timing_met=true`, nonnegative full setup and hold slack under the fixed chip-top constraints, and evaluator ACCEPT with zero failed criteria. The routed objective is fewer than 325 LUTs, or exactly 325 LUTs with a finite FF count below 52.
+
+## Hypothesis
+
+Mapping both pair multiply-adds to four DSP48E1 slices should reduce routed LUTs below 325 and absorb 34 pair-sum slice FFs into DSP output registers without consuming BRAM, provided the pad-to-DSP and cascade routes meet setup and hold at 10 ns.
+
+## Instruction for generator
+
+In `dot4_pair01` and `dot4_pair23`, replace each pair of fabric multipliers, fabric adder, and 17-bit `sum_reg` with two DSP48E1s: zero-extend each 8-bit operand into the signed multiplier inputs, send the first combinational product through `PCOUT` to `PCIN`, and add it to the second product in the downstream DSP. Enable only the downstream `PREG`, clock it with `clk`, tie its enable high, drive its synchronous active-high reset from `rst`, and take the low 17 bits of its registered result to preserve the full pair sum and one sample per edge. Keep the top interface and unannotated top declaration, and retain the unconditional live `dot4_merge` with its original registered 18-bit addition over the full unsigned 17-bit input domain and its synchronous reset. Use an independent unsigned arithmetic and cycle scoreboard to check high-bit operands, all-maximum inputs, consecutive samples, occupied-stage reset, first-edge reset release, off-edge reset pulses, and standalone merge carry cases, qualifying the checks with unsignedness, carry-loss, and early-output mutants and retaining any counterexamples.

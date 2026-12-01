@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `pwm`, replace the zero-extended less-than expression feeding `pwm_out` with four unsigned two-bit comparisons of `counter[7:0]` against `duty`, ordered from least to most significant and each producing equality and strict less-than in a `LUT6_2`. Feed equality to each `CARRY4` select input and strict less-than to its data input, seed the carry low, and use the final carry as the comparison result, since the counter\u2019s upper 24 bits remain zero after reset. Preserve the seed\u2019s 32-bit counter, explicit wrap at 255, and synchronous active-high reset priority, and register the result from the pre-edge count and the duty sampled on that edge. Independently check all 65,536 post-reset count/duty pairs and cycle traces with changing duty, reset reassertion, and the 255-to-0 wrap, using equality-inclusive and next-count mutants to qualify the checks and retaining any counterexamples.",
+  "artifacts": {}
+}

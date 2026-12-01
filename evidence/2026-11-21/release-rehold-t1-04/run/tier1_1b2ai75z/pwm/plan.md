@@ -1,0 +1,12 @@
+# PLAN — iteration 1
+## Current state assessment
+
+The verified `pwm` incumbent passed simulation and routed at 7 LUTs, 9 FFs, zero DSP48s and zero BRAMs on `xc7a35tcpg236-1`, with setup WNS of +0.553 ns and hold WHS of +0.135 ns. The frozen `chip_top` flow uses Vivado 2025.2, a 10 ns `clk`, and zero I/O delays, so both timing gates include pad paths. The incumbent’s internal timing excerpt ends at a counter register’s synchronous reset pin, consistent with terminal-count logic worth targeting. Numeric top latency is unknown, so the top stays unannotated. The frozen testbench counts pulses at duties 64 and 0, leaving exact edge behavior to independent reference checking.
+
+## Hypothesis
+
+Replacing the explicit terminal-count reset with native 8-bit rollover can remove the wrap decoder and its reset fanout, allowing Vivado to map the increment onto CARRY4 logic and route at 6 or fewer LUTs with 9 FFs, zero DSP48s and zero BRAMs while meeting setup and hold.
+
+## Instruction for generator
+
+Replace the seed’s 32-bit counter, explicit equality-to-255 branch, and zero-extended duty comparison with an unsigned 8-bit phase counter that increments modulo 256 and compares directly with unsigned `duty`, using the fact that reset establishes phase zero and every subsequent phase lies in 0–255. Keep the exact interface and registered `pwm_out`, with active-high synchronous reset taking priority and clearing both registers on the rising edge of `clk`, and on every other rising edge compare the pre-increment phase with duty sampled on that edge. Check cycle-by-cycle against an independent phase model at wrap, at duties 0, 1, 128 and 255, at phase–duty equality, during per-cycle duty changes and across mid-period reset, qualifying the checks with off-by-one and reset-priority mutants and retaining failing traces. Keep the frozen bench and constraints, and promote only after static/interface and independent reference checks pass, all required tool exits succeed, simulation reports standalone `TEST PASSED` with no `TEST FAILED`, synthesis emits `SYNTH_COMPLETE`, retained routed reports and receipts pass integrity checks, `timing_met=true` with nonnegative full WNS and WHS, and the evaluator returns `ACCEPT` with zero failed criteria for fewer than 7 LUTs or exactly 7 LUTs with fewer than 9 FFs.

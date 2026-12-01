@@ -1,0 +1,5 @@
+{
+  "stage": "module_rx_fifo:model:generator.golden_model:0",
+  "result": "ADDR_BITS = 2\n\n\ndef init():\n    return {\"queue\": [], \"depth\": 1 << ADDR_BITS, \"overflow\": 0}\n\n\ndef step(state, inputs):\n    queue = state[\"queue\"]\n    overflow = 0\n\n    if inputs.get(\"rst\", 0) & 1:\n        queue = []\n    else:\n        if (inputs.get(\"out_ready\", 0) & 1) and len(queue) != 0:\n            queue.pop(0)\n\n        if inputs.get(\"wr_en\", 0) & 1:\n            if len(queue) < state[\"depth\"]:\n                queue.append(inputs.get(\"wr_data\", 0) & 255)\n            else:\n                overflow = 1\n\n    state[\"queue\"] = queue\n    state[\"overflow\"] = overflow\n\n    out_valid = int(len(queue) != 0)\n    out_data = 0\n    if out_valid:\n        out_data = queue[0]\n\n    outputs = {\n        \"out_data\": out_data,\n        \"out_valid\": out_valid,\n        \"overflow\": state[\"overflow\"],\n    }\n    return state, outputs",
+  "artifacts": {}
+}

@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_4:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 4,
+    "instruction": "In `uart_tx`, change only the `elapsed` next-state logic so that at elaboration a power-of-two `CLKS_PER_BIT` selects an unconditional `TIMER_WIDTH`-bit increment on every busy edge, including `LAST_CYCLE`, while other supported divisors retain the explicit clear at `LAST_CYCLE`. Keep the synchronous reset and ready-state clears, and retain the existing `LAST_CYCLE` and `NEXT_TO_LAST_CYCLE` checks for frame advancement and ready assertion. Check the rollover invariant across `CLKS_PER_BIT=2\u2013255`, including the one-bit timer at 2, the four-bit rollover at 16, and the explicit clear at 255, with",
+    "candidates": [
+      {
+        "iteration": 4,
+        "mutation": "standard",
+        "instruction": "In `uart_tx`, change only the `elapsed` next-state logic so that at elaboration a power-of-two `CLKS_PER_BIT` selects an unconditional `TIMER_WIDTH`-bit increment on every busy edge, including `LAST_CYCLE`, while other supported divisors retain the explicit clear at `LAST_CYCLE`. Keep the synchronous reset and ready-state clears, and retain the existing `LAST_CYCLE` and `NEXT_TO_LAST_CYCLE` checks for frame advancement and ready assertion. Check the rollover invariant across `CLKS_PER_BIT=2\u2013255`, including the one-bit timer at 2, the four-bit rollover at 16, and the explicit clear at 255, with",
+        "generated_source_sha256": "9e4668109f34564a6201434edd717a8be9fa103a66487ba7ba6d6cc82ac6f6ed",
+        "final_source_sha256": "9e4668109f34564a6201434edd717a8be9fa103a66487ba7ba6d6cc82ac6f6ed",
+        "generated_code_hash": "80ef564935503f11",
+        "final_code_hash": "80ef564935503f11",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.481,
+          "whs_ns": 0.075,
+          "lut_used": 34,
+          "ff_used": 29,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.011,
+          "total_power_w": 0.082
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_004\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_004\\cand_standard\\synth.tcl",
+          "sha256": "53a350708e09f877086d67375d4a16505061d204a36cf8af91c3e16f709deadc"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-03\\tier3_n_wp5cyo\\uart_fifo_build\\iter_004\\cand_standard\\uart_fifo.v",
+          "sha256": "1911d48692ded5b4c79639f604e86d9822608f89a63c04ece0e6932384aa14e9"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "9e4668109f34564a6201434edd717a8be9fa103a66487ba7ba6d6cc82ac6f6ed"
+  },
+  "artifacts": {}
+}

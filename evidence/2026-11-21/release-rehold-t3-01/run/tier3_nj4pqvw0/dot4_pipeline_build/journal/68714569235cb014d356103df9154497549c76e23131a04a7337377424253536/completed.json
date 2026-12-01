@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n\n## Contract check\n\n- Top interface: PASS \u2014 `dot4_pipeline` preserves the required port names, directions, widths, unsigned types, and parameter-free interface.\n- Edit boundary: PASS \u2014 The candidate is a self-contained unit with the top last. `dot4_merge` is instantiated unconditionally and drives the top output.\n- Arithmetic: PASS \u2014 Zero-extended operands preserve unsigned multiplication. Each pair sum fits in 17 bits, and the merge preserves the carry across the full 17-bit input domain.\n- Cycle behavior and reset: PASS \u2014 Both register stages retain synchronous active-high reset priority, one sample per rising edge, and output hold between edges. The first edge after reset release delivers zero from the cleared pair registers.\n- Latency annotation: PASS \u2014 The authoritative top latency is unknown, so no numeric top annotation is required.\n- Fixed flow: PASS \u2014 The retained run uses the frozen testbench, the fixed Vivado flow, `xc7a35tcpg236-1`, the 10 ns `clk`, and zero I/O delays.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required processes exited successfully, simulation emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the candidate reports, and routed utilization agrees with the structured counts of 17 LUTs and 18 FFs.\n- Setup and hold: PASS \u2014 `timing_met=true` agrees with routed WNS of +0.354 ns and WHS of +0.254 ns.\n- Optimization objective: PASS \u2014 Both designs are timing-feasible. The `(LUTs, FFs)` tuple improves from `(325, 52)` to `(17, 18)`, matching the recorded `objective` classification.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the required arithmetic, registered cycle behavior, and reset semantics. It passes the authoritative verification ladder and closes both setup and hold under the fixed constraints. The reduction from 325 to 17 LUTs satisfies the strict `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

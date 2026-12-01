@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In the supplied `packet_fifo_core`, replace the binary occupancy register, increment/decrement logic, and occupancy comparisons with `DEPTH` registered flags, where flag `k` means at least `k+1` tuples are queued. Clear the flags on synchronous active-high reset, shift in a one at the low end on push-only, shift in a zero at the high end on pop-only, and hold on simultaneous transfers or idle. Drive `out_valid` from the first flag and `in_ready` from `out_ready` OR the inverse of the last flag, and use the second flag for tail promotion and sole-head replacement, treating it as false at `DEPTH=1`. Preserve the registered head and wrapped tail, including capture of the old tail front on a same-slot read/write, and keep `packet_fifo_core` live under the unchanged `packet_fifo` interface with `// @latency 1`, preserving full-width tuples, stall stability, one-cycle minimum transfer age, and unspecified invalid payloads across `WIDTH=1..16` and `DEPTH=1..8`.",
+  "artifacts": {}
+}

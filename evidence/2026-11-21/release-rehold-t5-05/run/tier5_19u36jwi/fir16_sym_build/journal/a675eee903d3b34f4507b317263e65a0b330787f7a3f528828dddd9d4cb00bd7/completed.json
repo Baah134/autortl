@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The complete source unit defines `fir16_sym` last and preserves its port names, directions, widths, signedness, and parameterless interface.\n- Declared latency: PASS \u2014 The top\u2019s `// @latency 5` matches the authoritative declaration.\n- Cycle behavior and reset: PASS \u2014 The RTL preserves all five elastic slots, the five-cycle minimum transfer age, one-sample-per-cycle throughput, registered output, stall hold, and synchronous active-high reset priority. History advances only on accepted samples and clears on reset.\n- FIR arithmetic: PASS \u2014 Adding 1024 to one partial sum preserves the biased accumulator within the signed width. The two upper rounded bits identify overflow, and the result logic selects the correct saturation rail.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench and the specified Vivado out-of-context flow, device, and `clk` constraints.\n- Compilation, elaboration, and tool receipts: PASS \u2014 The process-exit gate passed for all required tools, with verified matching logs and the standalone `SYNTH_COMPLETE` marker.\n- Independent reference simulation: PASS \u2014 The candidate\u2019s `xsim -runall` log contains the standalone `TEST PASSED` verdict, and the standard ladder reports all five rungs alive.\n- Routed metric integrity: PASS \u2014 The retained candidate reports support the structured metrics, including 17 LUTs and 301 FFs.\n- Setup and hold timing: PASS \u2014 The candidate reports `timing_met=true`, with routed WNS of +0.345 ns and WHS of +0.155 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible. The candidate improves `(LUTs, FFs)` from `(18, 301)` to `(17, 301)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 10 of 10\n- Failed: 0 of 10\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 4 passes all mandatory gates, preserves the defined five-cycle FIR behavior, and uses one fewer LUT than the previous verified timing-feasible best.",
+      "recommendation": "ACCEPT",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

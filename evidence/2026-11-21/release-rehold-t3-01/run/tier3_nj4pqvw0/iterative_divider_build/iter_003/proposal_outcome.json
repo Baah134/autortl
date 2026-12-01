@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "79efd2ea41d18f8d",
+      "final_source_sha256": "c69f114e4d2c3c6e9f95c720a469258f9a228ac6769a455a08f0fb50c6a680f3",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\cand_standard\\synth.tcl",
+        "sha256": "510eb6ae245a0939dc69ca4e773b0f4b9b91c8584e2386548af1f825e0d95d74"
+      },
+      "generated_code_hash": "79efd2ea41d18f8d",
+      "generated_source_sha256": "c69f114e4d2c3c6e9f95c720a469258f9a228ac6769a455a08f0fb50c6a680f3",
+      "instruction": "In the live `iterative_divider_core`, replace the separate `busy` register, `iteration` incrementer, and `LAST_ITERATION` comparison with an unsigned remaining-step counter sized to represent zero through `WIDTH` (`$clog2(WIDTH+1)` bits), using a nonzero count as the compute condition. Load `WIDTH` on acceptance, decrement on each compute edge, and assert the registered result-valid flag when the pre-edge count is one, so that edge writes the final registered payload and leaves the count at zero. Keep the seed\u2019s full-width restoring datapath and working-register outputs, including the divide-b",
+      "iteration": 3,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.034,
+        "ff_used": 37,
+        "lut_used": 33,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.104,
+        "whs_ns": 0.099,
+        "wns_ns": -0.394
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\cand_standard\\iterative_divider.v",
+        "sha256": "9887ce4111a9bdfeaa6ded3c66be748143779e5112efd5c2e56f9f96baef05d4"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": true,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\cand_standard\\iterative_divider.v",
+      "sha256": "9887ce4111a9bdfeaa6ded3c66be748143779e5112efd5c2e56f9f96baef05d4"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.03,
+      "ff_used": 38,
+      "lut_used": 30,
+      "sim_passed": true,
+      "timing_met": true,
+      "total_power_w": 0.101,
+      "whs_ns": 0.11,
+      "wns_ns": 0.45
+    },
+    "proposed_source_text_sha256": "63c59a85a1dcdab5153f84847a18183fc56a7a638d97eb29d623bda2e8f92673",
+    "reason": "policy_improvement",
+    "status": "ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "8cef46256a0a30ff2a971a67d480e19afb7bf36c28e0f15140de17f402bdc6a6"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-01\\tier3_nj4pqvw0\\iterative_divider_build\\iter_003\\doctor_rtl_surgery_trial\\iterative_divider.v",
+      "sha256": "d09ce5c0b9a91493f48c75a3cb5adf59a98837ef961b3b7a0ab9b812d45f7d10"
+    }
+  },
+  "instruction": "In the live `iterative_divider_core`, replace the separate `busy` register, `iteration` incrementer, and `LAST_ITERATION` comparison with an unsigned remaining-step counter sized to represent zero through `WIDTH` (`$clog2(WIDTH+1)` bits), using a nonzero count as the compute condition. Load `WIDTH` on acceptance, decrement on each compute edge, and assert the registered result-valid flag when the pre-edge count is one, so that edge writes the final registered payload and leaves the count at zero. Keep the seed\u2019s full-width restoring datapath and working-register outputs, including the divide-b",
+  "is_best": false,
+  "iteration": 3,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "63c59a85a1dcdab5153f84847a18183fc56a7a638d97eb29d623bda2e8f92673"
+}

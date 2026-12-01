@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "8673c9e919d2d451",
+      "final_source_sha256": "b78a93b725027c5fce6674a9ae1bb6f658308d45dbd13c2ef5b23206cc7de7db",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\cand_standard\\synth.tcl",
+        "sha256": "edb9f0c7231e519ee2afbb2887519c46d294fa810c8f714e21e79752bbcf128c"
+      },
+      "generated_code_hash": "8673c9e919d2d451",
+      "generated_source_sha256": "b78a93b725027c5fce6674a9ae1bb6f658308d45dbd13c2ef5b23206cc7de7db",
+      "instruction": "In `elastic_dot4_core`, replace the `use_dsp = \"no\"` result register and its conditional sum assignment with one DSP48E1 configured as a fabric-input `A:B + C` adder, with both 17-bit partials zero-extended to 48 bits, input and control registers bypassed, and `PREG=1`. Drive `out_data` from the low 18 bits of `P` and enable the P register only when `rst` is low, `stage2_ready` is true and old `v1` is set, preserving all carries through the maximum result of 260100. Keep the four DSP multipliers, both stage-1 pair sums and their capture enables, and the existing `v1`, `v2` and ready logic so r",
+      "iteration": 2,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 4,
+        "dynamic_power_w": 0.064,
+        "ff_used": 54,
+        "lut_used": 52,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.135,
+        "whs_ns": 0.101,
+        "wns_ns": -0.017
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\cand_standard\\elastic_dot4.v",
+        "sha256": "2096a6fa8d78e387cd2a85dc90cbb253349e247e1ee5df5b0ee73e0e8bb93d01"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": false,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\cand_standard\\elastic_dot4.v",
+      "sha256": "2096a6fa8d78e387cd2a85dc90cbb253349e247e1ee5df5b0ee73e0e8bb93d01"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 4,
+      "dynamic_power_w": 0.064,
+      "ff_used": 54,
+      "lut_used": 52,
+      "sim_passed": true,
+      "timing_met": false,
+      "total_power_w": 0.135,
+      "whs_ns": 0.101,
+      "wns_ns": -0.017
+    },
+    "proposed_source_text_sha256": "2ce048574d377f86bfd53786e6446ba2e8c9f562a79d797eb430756c5ee4854e",
+    "reason": "timing_not_closed",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "f4faf9c07310a41ee49e2e051a25a4c70280646f46d7733448bbb6e8a783bf8b"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t3-04\\tier3_d00lpukd\\elastic_dot4_build\\iter_002\\doctor_rtl_surgery_trial\\elastic_dot4.v",
+      "sha256": "0fff4bca783e149b3a6f69b7bea659bc340b50ec26bfb837f173dd7980bac10f"
+    }
+  },
+  "instruction": "In `elastic_dot4_core`, replace the `use_dsp = \"no\"` result register and its conditional sum assignment with one DSP48E1 configured as a fabric-input `A:B + C` adder, with both 17-bit partials zero-extended to 48 bits, input and control registers bypassed, and `PREG=1`. Drive `out_data` from the low 18 bits of `P` and enable the P register only when `rst` is low, `stage2_ready` is true and old `v1` is set, preserving all carries through the maximum result of 260100. Keep the four DSP multipliers, both stage-1 pair sums and their capture enables, and the existing `v1`, `v2` and ready logic so r",
+  "is_best": false,
+  "iteration": 2,
+  "recommendation": "REJECT",
+  "schema_version": 1,
+  "selected_source_sha256": "b78a93b725027c5fce6674a9ae1bb6f658308d45dbd13c2ef5b23206cc7de7db"
+}

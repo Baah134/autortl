@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `skid_buffer_core`, replace the per-bit data selection implied by the two `head_data` assignments with four explicit `LUT6_2` mux pairs, each using four payload inputs and the shared full-and-pop select on `I0`\u2013`I4`, with `I5` tied high so `O5` and `O6` can implement independent mux functions. Feed the existing head register from these muxes and preserve its write enable and synchronous reset priority, so a full pop copies the pre-edge tail while an empty push or a one-word pop/push captures `in_data`. Preserve the top interface and `// @latency 1`, combinational readiness, registered payload and valid behavior, stall stability, and the one-cycle minimum transfer age, with invalid payload left unspecified. Check the routed mapping for four dual-output mux sites and use the frozen queue model to verify all eight payload bits, full pop/push ordering, and reset while occupied.",
+  "artifacts": {}
+}

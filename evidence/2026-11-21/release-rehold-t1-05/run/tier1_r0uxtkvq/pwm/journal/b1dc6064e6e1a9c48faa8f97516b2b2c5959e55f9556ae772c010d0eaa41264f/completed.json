@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Keep the seed\u2019s 48-bit accumulator and replace the `pwm_out_reg` process with a DSP48E1 in subtract mode, feeding the zero-extended pre-edge `accumulator[7:0]` into C and zero-extended `duty` into the concatenated A:B input to compute count minus duty. Bypass input and control registers, use only `PREG=1` with its enable asserted and `RSTP` driven by `rst`, and drive `pwm_out` from registered `P[47]` so equality and synchronous reset both produce zero on the original output edge. Independently check every count/duty pair and reset reassertion around wrap, and qualify equality, phase-shift and reset mutants against that check while preserving failures. Run the frozen testbench and require successful tool receipts, the exact standalone `TEST PASSED` verdict, `SYNTH_COMPLETE`, and valid retained routed reports under the fixed chip-top constraints.",
+  "artifacts": {}
+}

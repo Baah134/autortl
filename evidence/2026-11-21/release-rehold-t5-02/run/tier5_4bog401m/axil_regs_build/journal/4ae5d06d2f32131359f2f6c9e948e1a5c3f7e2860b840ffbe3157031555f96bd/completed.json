@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `axil_rd_if`, keep `reg_offset` and the indexed `regs_flat` slice, and replace the out-of-range data branch with a shared synchronous clear for all 32 bits of `rdata_reg`, asserted by `rst` or by an AR handshake with `araddr[5]` set. Give the clear priority over the AR capture enable so Vivado can map it to the FDRE reset pins, with the indexed slice feeding the data inputs directly. Preserve the existing response and handshake state transitions, including the pre-edge bank snapshot on a coincident write, zero data with SLVERR after an accepted out-of-range read, and payload hold during stalls and after retirement. Keep the write interface and register bank as supplied, and check the mapped `rdata_reg` reset and data cones to see whether the shared clear actually removes LUT logic.",
+  "artifacts": {}
+}

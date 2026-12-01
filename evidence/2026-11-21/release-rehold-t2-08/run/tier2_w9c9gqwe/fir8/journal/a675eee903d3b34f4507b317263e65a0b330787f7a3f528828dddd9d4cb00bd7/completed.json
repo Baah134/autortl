@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n## Contract check\n\n- Interface and parameters: PASS \u2014 Module and port names, directions, widths, signedness, and all eight coefficient parameter declarations and defaults are preserved.\n- Declared latency: PASS \u2014 The top declares `// @latency 1`, matching the authoritative latency.\n- Cycle behavior and arithmetic: PASS \u2014 Each tap contributes its signed product at the original sample age. The low 32 bits preserve modulo-\\(2^{32}\\) accumulation, and the output remains registered with one sample accepted per clock and synchronous active-high reset priority.\n- RTL coding rules: PASS \u2014 State has single drivers, uses nonblocking assignments, and is cleared by the required reset. The candidate contains no synthesis initial blocks.\n- Fixed implementation flow: PASS \u2014 The retained script uses the required out-of-context flow, device, `clk` constraint, clock source, and severity promotions.\n- Tool execution and synthesis: PASS \u2014 The process-exit gate passed for all required tools, and the retained Vivado log contains `SYNTH_COMPLETE`.\n- Frozen testbench simulation: PASS \u2014 The authoritative ladder reports `ALIVE`, and the candidate simulation log contains the standalone `TEST PASSED` verdict.\n- Independent reference gate: INVESTIGATE \u2014 The supplied evidence identifies the frozen-testbench result but does not identify a separate independent-reference verdict.\n- Routed metric integrity: PASS \u2014 The candidate manifest identifies retained routed reports, and the report excerpts corroborate the structured register-to-register slack and slice utilization.\n- Timing feasibility: PASS \u2014 `timing_met=true`, with setup WNS of +4.725 ns and hold WHS of +0.479 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible and report 4.725 ns register-to-register WNS. The strict `maximize_freq` criterion is unmet, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 9 of 11\n- Failed: 1 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate ties the timing-feasible previous best at 4.725 ns register-to-register WNS under the fixed clock constraint. The lower measured power does not satisfy the strict `maximize_freq` objective, so iteration 4 does not qualify for promotion.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

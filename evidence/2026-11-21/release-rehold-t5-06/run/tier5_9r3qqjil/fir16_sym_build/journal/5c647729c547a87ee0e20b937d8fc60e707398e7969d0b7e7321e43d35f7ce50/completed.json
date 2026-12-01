@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_5:decision:instruction:0",
+  "result": "In `fir16_sym_core`, remove `write2`, `write3` and `write4`, and enable `product`, `partial_sum` and `biased_acc` directly with `ready2`, `ready3` and `ready4`, respectively, so that each payload still holds when its destination is blocked. Pack `ready5` with `write5`, `ready4` with `ready3` using `ready5`, and `ready1` with `write1` using `ready3` into three `LUT6_2` cells, and implement `ready2` in one LUT. Keep the seed\u2019s synchronous reset and conditional updates for `v1`\u2013`v5`, its zero-cleared history and `write1` acceptance condition, the signed FIR arithmetic and saturation, the registered `result` under `write5`, and the exact `fir16_sym` interface with `// @latency 5`. Check that a ready internal slot with a valid predecessor takes the old predecessor payload on the same edge as its valid bit, that reset clears every valid bit before any reset-edge payload can be consumed, and that stalls, bubble collapse and full-rate turnover preserve the five-cycle minimum transfer age.",
+  "artifacts": {}
+}

@@ -1,0 +1,5 @@
+{
+  "stage": "module_regfile8x8:model:generator.golden_model:0",
+  "result": "def init():\n    return {\"mem\": [0] * 8, \"rd_data\": 0}\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        state = init()\n    else:\n        mem = state[\"mem\"]\n        rd_addr = inputs.get(\"rd_addr\", 0) & 7\n        state[\"rd_data\"] = mem[rd_addr]\n\n        if inputs.get(\"wr_en\", 0) & 1:\n            wr_addr = inputs.get(\"wr_addr\", 0) & 7\n            mem[wr_addr] = inputs.get(\"wr_data\", 0) & 255\n\n    return state, {\"rd_data\": state[\"rd_data\"]}",
+  "artifacts": {}
+}

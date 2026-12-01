@@ -1,0 +1,5 @@
+{
+  "stage": "module_crc16_stream_core:model:generator.golden_model:0",
+  "result": "def init():\n    table = []\n    for byte in range(256):\n        crc = byte << 8\n        for bit in range(8):\n            if crc & 0x8000:\n                crc = ((crc << 1) ^ 0x1021) & 0xFFFF\n            else:\n                crc = (crc << 1) & 0xFFFF\n        table.append(crc)\n    return dict(frame_crc=0xFFFF, table=table)\n\n\ndef step(state, inputs):\n    if inputs.get(\"rst\", 0) & 1:\n        state[\"frame_crc\"] = 0xFFFF\n        return state, dict(out_crc=0, out_last=0)\n\n    byte = inputs.get(\"in_data\", 0) & 0xFF\n    last = inputs.get(\"in_last\", 0) & 1\n    frame_crc = state[\"frame_crc\"]\n    index = (frame_crc >> 8) ^ byte\n    crc = ((frame_crc << 8) & 0xFFFF) ^ state[\"table\"][index]\n\n    if last:\n        state[\"frame_crc\"] = 0xFFFF\n    else:\n        state[\"frame_crc\"] = crc\n\n    return state, dict(out_crc=crc, out_last=last)",
+  "artifacts": {}
+}

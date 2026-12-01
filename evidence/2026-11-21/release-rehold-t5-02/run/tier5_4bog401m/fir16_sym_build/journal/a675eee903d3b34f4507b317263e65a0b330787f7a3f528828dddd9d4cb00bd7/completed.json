@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_4:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 4\n## Contract check\n\n- Top interface and edit scope: PASS \u2014 The complete unit defines `fir16_sym` last and preserves the required ports, widths, signedness, and parameterless interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 5`, matching the authoritative value.\n- Cycle behavior and handshakes: PASS \u2014 The five elastic slots preserve minimum transfer age, one-sample-per-cycle throughput, bubble collapse, and registered output hold under backpressure.\n- Reset and input history: PASS \u2014 Synchronous active-high reset overrides acceptance and clears slot validity and history. History advances only on accepted samples.\n- FIR arithmetic: PASS \u2014 The signed tap arithmetic preserves its widths. The slot-five rewrite uses accumulator bit 10 for the round-half-up increment and preserves saturation at both signed 16-bit rails.\n- RTL coding rules: PASS \u2014 The candidate uses single drivers, nonblocking sequential assignments, and fully specified combinational expressions, with no synthesis initialization.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen integration testbench and retains the specified device, clock constraints, and out-of-context flow.\n- Tool execution and integration verification: PASS \u2014 The five-rung ladder is ALIVE, the process-exit gate passed, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured metrics, including 22 LUTs and 285 FFs.\n- Timing feasibility: PASS \u2014 `timing_met=true` agrees with routed setup WNS of +0.365 ns and hold WHS of +0.163 ns.\n- Objective improvement: PASS \u2014 Both designs are timing-feasible, and `(22 LUTs, 285 FFs)` strictly improves on `(25 LUTs, 301 FFs)`, consistent with `improvement_kind=objective`.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 4 meets the behavioral and deterministic gates and uses three fewer routed LUTs than the timing-feasible previous best. It also uses 16 fewer FFs and retains nonnegative setup and hold slack.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

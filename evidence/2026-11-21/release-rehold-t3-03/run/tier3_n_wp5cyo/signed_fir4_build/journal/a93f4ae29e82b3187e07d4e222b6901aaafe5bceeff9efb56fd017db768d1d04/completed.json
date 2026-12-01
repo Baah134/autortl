@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_3:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 3\n\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 The candidate preserves `signed_fir4`, all port names, widths and signedness, and the parameterless interface. The complete compilation unit contains the child first and the top last.\n- Declared top latency: PASS \u2014 The top declares `// @latency 3`, matching the authoritative value.\n- FIR arithmetic and accepted history: PASS \u2014 The signed tap arithmetic preserves the exact 13-bit result, and history advances only on accepted inputs.\n- Cycle behavior, handshakes and reset: PASS \u2014 The registered `full` flag tracks the conjunction of the three slot-valid bits, preserving the ready equation. The three elastic slots preserve registered output, minimum transfer age of three cycles, full-rate replacement and stall holds. Synchronous active-high reset takes priority over transfers and clears history and validity.\n- Fixed testbench, tools and constraints: PASS \u2014 The candidate evidence shows the frozen integration testbench, the prescribed tools, the `xc7a35tcpg236-1` device, and the 10 ns `clk` with zero I/O delays. The retained script preserves the required severity promotions.\n- Compilation, elaboration and integration scoreboard: PASS \u2014 Verified tool exits are zero, and `xsim -runall` reports the exact standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully and emitted `SYNTH_COMPLETE`. Retained routed reports support the candidate metrics, including 65 LUTs and 54 FFs.\n- Hold timing: PASS \u2014 Routed WHS is +0.126 ns.\n- Setup timing: FAIL \u2014 Routed WNS is \u22120.233 ns and `timing_met=false`. The timing-progress exception is unavailable because the incumbent is timing-feasible.\n- Improvement over previous best: FAIL \u2014 The incumbent has +0.466 ns WNS and +0.015 ns WHS. The candidate is ineligible to replace it and uses 65 LUTs versus 50. The lower FF count cannot offset the higher primary count under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 10\n- Failed: 2 of 10\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nIteration 3 passes functional verification and hold timing, but its negative routed setup slack makes it ineligible to replace the timing-feasible incumbent. The candidate also increases the primary objective count from 50 to 65 LUTs.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 2
+    }
+  },
+  "artifacts": {}
+}

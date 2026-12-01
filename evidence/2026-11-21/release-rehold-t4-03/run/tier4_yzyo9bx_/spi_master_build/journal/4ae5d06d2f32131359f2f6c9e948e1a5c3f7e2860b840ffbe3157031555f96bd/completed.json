@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `spi_master_core`, replace the command-accept clear and nonterminal-only increment of `bit_count` with a three-bit modulo-eight increment on every falling SCLK event, including the final one, while retaining the synchronous reset to zero and holding the count on all other edges. Decode completion from the pre-edge count of seven on that same falling event, so reset or normal completion establishes zero before the next acceptance. Preserve the shared shifter, exact interface, registered bus behavior, reset priority, and backpressure semantics, including response assertion at `16H`, earliest retirement at `16H+1`, and earliest new acceptance on the edge after retirement for every `HALF_PERIOD` from 1 through 8. Keep `spi_master_core` live under `spi_master` and retain the top `// @latency 33` annotation.",
+  "artifacts": {}
+}

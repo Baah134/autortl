@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Interface and parameters: PASS \u2014 `fir8` preserves all port names, directions, widths and signedness, and all eight signed coefficient parameters and defaults.\n- Declared latency: PASS \u2014 `// @latency 1` matches the authoritative top latency.\n- Cycle behavior and reset: PASS \u2014 The candidate uses the same eight-sample history and registers one result per rising `clk` edge with the same synchronous active-high reset priority. `y_out` is driven directly by the output register.\n- Signed arithmetic and overflow: PASS \u2014 The signed-digit terms and bias corrections preserve each coefficient product modulo 2\u00b3\u00b2. The compressor stages preserve the weighted sum at the original 32-bit output width.\n- Deterministic verification: PASS \u2014 The five-rung ladder reports ALIVE, the required tool exits are verified, and the retained logs contain standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Fixed flow and metric integrity: PASS \u2014 The retained evidence confirms the frozen testbench, device, clock constraints and out-of-context flow. The reported metrics use the retained routed reports.\n- Setup and hold: PASS \u2014 `timing_met=true` with routed WNS of +0.377 ns and WHS of +0.202 ns.\n- Improvement over previous best: PASS \u2014 The previous best had WNS of \u22121.796 ns and WHS of +0.172 ns. The candidate closes timing, consistent with the recorded `timing_recovery`.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nIteration 2 preserves the one-cycle registered FIR behavior and passes the deterministic gates. It recovers timing at the fixed 6.667 ns clock period. The increase from 335 to 346 LUTs is permitted for timing recovery.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

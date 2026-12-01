@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete source unit defines `rr_regfile` last and preserves its port names, widths, directions, signedness and parameterless interface.\n- Top latency annotation: PASS \u2014 Authoritative `declared_latency.known=false` permits the top to remain unannotated.\n- Arbitration and write timing: PASS \u2014 Round-robin priority, idle pointer hold, registered grant and the next-edge write are preserved.\n- Read timing and reset: PASS \u2014 The registered read samples pre-write validity and payload. Synchronous active-high reset clears the output and validity bits and blocks pending writes, so each entry reads zero until rewritten.\n- RTL coding rules: PASS \u2014 Signals have single drivers, combinational logic has defaults, sequential updates use nonblocking assignments, and the source has no synthesis `initial` blocks.\n- Fixed implementation flow: PASS \u2014 The retained flow uses `xc7a35tcpg236-1` in chip-top mode with the 10 ns `clk`, zero I/O delays and the required severity promotions.\n- Compilation and elaboration: PASS \u2014 The authoritative ladder passed static checks, and the latest `xvlog` and `xelab` receipts record verified zero exits.\n- Independent integration simulation: PASS \u2014 The frozen top-level checker produced the standalone `TEST PASSED` verdict after 1,643 cycles, with a verified zero `xsim` exit.\n- Synthesis and metric integrity: PASS \u2014 Vivado exited successfully with `SYNTH_COMPLETE`. The retained routed reports and structured metrics support the comparison.\n- Setup and hold: PASS \u2014 `timing_met=true`, with routed WNS of +0.192 ns and WHS of +0.134 ns.\n- Objective improvement: PASS \u2014 Both designs meet timing. The routed `(LUTs, FFs)` pair improves from `(42, 90)` to `(38, 34)`, matching the recorded `objective` improvement kind.\n\n## Summary\n\n- Passed: 11 of 11\n- Failed: 0 of 11\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate preserves the specified observable behavior and passes the deterministic verification and routed timing gates. It uses four fewer LUTs and 56 fewer FFs than the timing-feasible incumbent, satisfying the fixed `minimize_luts` objective.",
+      "recommendation": "ACCEPT",
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

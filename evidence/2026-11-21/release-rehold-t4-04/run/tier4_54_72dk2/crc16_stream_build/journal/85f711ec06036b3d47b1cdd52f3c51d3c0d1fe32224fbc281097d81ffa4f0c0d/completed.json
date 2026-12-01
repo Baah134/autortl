@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete unit defines `crc16_stream` last and preserves all top-level ports, widths, directions, signedness, and the parameterless interface.\n- Declared latency: PASS \u2014 The top declares `// @latency 1`, matching the authoritative one-cycle value.\n- CRC and reset behavior: PASS \u2014 The shared register supplies the prior CRC for a continuing frame and selects the `0xFFFF` seed after reset or a final byte. Synchronous active-high reset takes priority over capture and clears slot validity.\n- Handshake and observable cycles: PASS \u2014 The one-slot design preserves combinational readiness, registered outputs, stall stability, same-edge retire and replace, and minimum transfer age of one cycle.\n- Fixed flow and constraints: PASS \u2014 The candidate uses the frozen testbench, the specified Vivado tools and device, and the fixed 10 ns `clk` with zero I/O delays. The synthesis script only promotes message severities.\n- Deterministic verification: PASS \u2014 The standard ladder survived all five rungs. Required tool exits are verified, the independent integration checker emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained report manifest identifies the candidate\u2019s routed reports, and the routed utilization excerpt agrees with the structured counts of 15 LUTs and 18 FFs.\n- Timing closure: PASS \u2014 The candidate reports `timing_met=true`, setup WNS of +0.087 ns, and hold WHS of +0.086 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(15 LUTs, 18 FFs)` ranks below the previous best\u2019s `(14 LUTs, 34 FFs)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes setup and hold timing. The timing-feasible incumbent uses one fewer LUT, and `minimize_luts` uses FF count only to break a LUT tie. The candidate therefore fails the mandatory improvement criterion.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

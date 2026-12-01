@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace the seed\u2019s 8-bit fabric counter and increment with a DSP48E1 configured for registered P feedback plus a constant carry-in of one, with `PREG` enabled, `CEP` held high, `RSTP` driven by `rst`, and no other pipeline registers in the accumulator path. Feed only the low eight registered P bits into the seed\u2019s unchanged zero-extended DSP subtraction so they wrap modulo 256, and preserve the existing output register\u2019s same-edge sampling of the pre-edge phase and current `duty`, with active-high synchronous reset priority. Independently check all phase and duty pairs against the strict unsigned reference, including equality, duty changes at wrap, and reset during an asserted pulse, and qualify the check with inclusive-compare and next-phase mutants. Keep the frozen testbench and flow intact, require successful tool exits with standalone `TEST PASSED` and `SYNTH_COMPLETE`, and verify the accumulator mapping and resource gain in retained reports with `timing_met=true` and nonnegative routed WNS and WHS.",
+  "artifacts": {}
+}

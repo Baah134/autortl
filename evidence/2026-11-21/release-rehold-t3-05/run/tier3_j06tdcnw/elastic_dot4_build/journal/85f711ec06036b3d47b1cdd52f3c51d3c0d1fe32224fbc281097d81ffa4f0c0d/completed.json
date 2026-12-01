@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `elastic_dot4` preserves all port names, widths, directions and signedness. The complete editable unit defines the child before the top and has no parameters.\n- Declared top latency: PASS \u2014 `// @latency 2` matches the authoritative top latency.\n- Arithmetic and registered payload: PASS \u2014 Zero-extended operands preserve unsigned products, the partial sums retain their carries, and the final registered result preserves all 18 output bits.\n- Cycle behavior and handshakes: PASS \u2014 The two elastic slots preserve output availability, minimum transfer age of two edges, stalled output stability, and simultaneous retirement, advancement and replacement.\n- Reset and RTL conventions: PASS \u2014 Active-high synchronous reset clears both valid slots with priority over transfers. State has single drivers, uses nonblocking updates, and has no synthesis initial blocks.\n- Frozen testbench, tools and constraints: PASS \u2014 The candidate uses the frozen integration testbench, prescribed tools, `xc7a35tcpg236-1`, and the 10 ns `clk` with zero I/O delays. The retained script preserves the required severity promotions.\n- Compile, elaboration and independent simulation: PASS \u2014 Required process exits and retained logs are verified. `xsim -runall` produced the standalone `TEST PASSED` verdict.\n- Synthesis and routed metric integrity: PASS \u2014 Vivado exited successfully with `SYNTH_COMPLETE`. The retained routed evidence supports the reported utilization and timing metrics.\n- Setup timing: FAIL \u2014 Routed WNS is \u22120.017 ns and `timing_met=false`. The previous best is timing-feasible, so the timing-progress exception does not apply.\n- Hold timing: PASS \u2014 Routed WHS is +0.101 ns.\n- Objective improvement: FAIL \u2014 Both designs use 52 LUTs and 54 FFs. The candidate ties the incumbent on `minimize_luts`, and `improvement_kind` is null.\n\n## Summary\n\n- Passed: 9 of 11\n- Failed: 2 of 11\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes functional verification, but the routed path from the stage-two valid register to `in_ready` misses setup by 0.017 ns. The previous best closes setup and hold and uses the same 52 LUTs and 54 FFs, so the candidate cannot replace it under the fixed contract.",
+      "recommendation": "REJECT",
+      "passed": 9,
+      "failed": 2
+    }
+  },
+  "artifacts": {}
+}

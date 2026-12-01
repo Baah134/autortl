@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `fir16_sym_core`, replace the slot-4 `accumulator` update and the slot-5 `rounded` addition with a signed 28-bit biased accumulator that registers `lower_sum + upper_sum + 1024` under the existing slot-4 enable, targeting the DSP48E1 final reduction ALU with the bias as its constant third operand. In slot 5, take bits 27 through 11 of the biased accumulator, pass through the low 16 bits of that slice when its top two bits agree, and otherwise select the saturation rail using its sign bit. Preserve the exact signed 17-bit pair sums, products and subtotals, top interface and `// @latency 5`, acceptance-only history updates, synchronous reset priority, all five elastic slot enables, and the registered result and valid-payload hold through stalls. Use the frozen checker\u2019s signed extrema, positive and negative rounding ties, both saturation rails, stalls, bubble collapse and reset cases, then inspect the retained mapping and routed paths for bias absorption and timing closure.",
+  "artifacts": {}
+}

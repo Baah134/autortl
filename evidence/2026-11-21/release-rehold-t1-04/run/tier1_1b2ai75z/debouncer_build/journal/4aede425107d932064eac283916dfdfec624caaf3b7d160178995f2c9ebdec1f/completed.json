@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "Replace `u_debouncer` with equivalent logic inside `debouncer_top`, preserving the exact interface, `// @latency 0`, and four rising-edge registers with `rst` driving their active-high synchronous clears. Use one `LUT6_2` for the low and middle count bits and another for the high count bit and registered `clean` next value, using the shared five-input mode with `I5` tied high and feeding each pair directly to the register data inputs. On a matching sample, clear the count and hold `clean`; on a differing sample, advance the count modulo eight and update `clean` to `noisy` only when the pre-edge count is seven. Independently check all 64 state/input transitions against the typed spec, including both eighth-sample transitions and reset at count seven, and promote only with static and latency checks, verified tool exits, the unchanged bench\u2019s exact `TEST PASSED` verdict, `SYNTH_COMPLETE`, valid routed metrics showing `timing_met=true`, nonnegative WNS and WHS, a strict improvement over `(3 LUTs, 4 FFs)`, and evaluator `ACCEPT` with zero failed criteria.",
+  "artifacts": {}
+}

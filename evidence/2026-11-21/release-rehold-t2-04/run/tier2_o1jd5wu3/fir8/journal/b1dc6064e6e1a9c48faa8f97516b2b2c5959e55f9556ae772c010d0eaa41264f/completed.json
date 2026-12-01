@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "Replace `q` and the inferred `s7`\u2013`s1` and `y_reg` multiply-add chain with eight DSP48E1 stages in tap order `C7` through `C0`, each multiplying signed `x_in` by its signed coefficient with input registers bypassed, `MREG=1`, and `PREG=1`. Connect each registered partial sum to the next stage through `PCOUT`/`PCIN`, use a zero addend at `C7`, and drive `y_out` from the low 32 bits of the registered `C0` result so the cascade preserves arithmetic modulo \\(2^{32}\\). Drive `RSTM` and `RSTP` from the existing active-high synchronous `rst`, keep the data clock enables asserted, and preserve `clk`, the exact interface and coefficient declarations, one sample per clock, and `// @latency 1` with the same sample-to-output edge. Check the recurrence independently against the frozen direct form using distinct-tap impulses, signed extrema, overflow, and midstream reset, retain qualified mutant evidence, and confirm the routed register and cascade mapping before applying the promotion gates.",
+  "artifacts": {}
+}

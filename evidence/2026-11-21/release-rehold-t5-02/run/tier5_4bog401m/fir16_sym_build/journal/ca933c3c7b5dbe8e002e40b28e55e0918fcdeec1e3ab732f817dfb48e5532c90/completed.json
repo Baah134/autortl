@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_2:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 2,
+    "instruction": "In `fir16_sym_core`, replace `biased_accumulator`, `rounded`, and the slot-5 signed comparisons with a signed 17-bit quotient from `accumulator[27:11]`, a round-up bit from `accumulator[10]`, and a 16-bit conditional increment of the quotient\u2019s low bits. Decode positive saturation when the quotient exceeds 32767 or equals 32767 with round-up set, and decode negative saturation when the quotient is below \u221232768, since rounding \u221232769 up also yields the negative rail. Keep the seed\u2019s `lower_sum`, `upper_sum`, and slot-4 accumulator logic so the rounding bias stays out of the DSP sum that failed ",
+    "candidates": [
+      {
+        "iteration": 2,
+        "mutation": "standard",
+        "instruction": "In `fir16_sym_core`, replace `biased_accumulator`, `rounded`, and the slot-5 signed comparisons with a signed 17-bit quotient from `accumulator[27:11]`, a round-up bit from `accumulator[10]`, and a 16-bit conditional increment of the quotient\u2019s low bits. Decode positive saturation when the quotient exceeds 32767 or equals 32767 with round-up set, and decode negative saturation when the quotient is below \u221232768, since rounding \u221232769 up also yields the negative rail. Keep the seed\u2019s `lower_sum`, `upper_sum`, and slot-4 accumulator logic so the rounding bias stays out of the DSP sum that failed ",
+        "generated_source_sha256": "31b50643180742f7e59563e8c52188704e255765329491ee97a1af916807dbb7",
+        "final_source_sha256": "31b50643180742f7e59563e8c52188704e255765329491ee97a1af916807dbb7",
+        "generated_code_hash": "862540d2825de503",
+        "final_code_hash": "862540d2825de503",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 0.294,
+          "whs_ns": 0.102,
+          "lut_used": 26,
+          "ff_used": 301,
+          "dsp_used": 10,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.019,
+          "total_power_w": 0.087
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_002\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_002\\cand_standard\\synth.tcl",
+          "sha256": "1c9994f6eb5c6c9a4e1df817bd60c5d39045c3f9fce7dc97b0bd24f76358b177"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t5-02\\tier5_4bog401m\\fir16_sym_build\\iter_002\\cand_standard\\fir16_sym.v",
+          "sha256": "267c20dbb7b4b7aaedf7f39ebdb6b5e46c03120e2efd39f178176f159bb54e76"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "ACCEPT",
+    "is_best": true,
+    "selected_source_sha256": "31b50643180742f7e59563e8c52188704e255765329491ee97a1af916807dbb7"
+  },
+  "artifacts": {}
+}

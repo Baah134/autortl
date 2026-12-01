@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 `sync_fifo` preserves its ports and fixed configuration. The parameterized `sync_fifo_core` remains defined and unconditionally drives the top outputs.\n- Parameter behavior: PASS \u2014 Payload widths remain symbolic in the core, and the slot and occupancy logic supports WIDTH 1\u201316 and DEPTH 1\u20138, including depth 1 and non-power-of-two capacities.\n- Top latency and observable cycles: PASS \u2014 The top declares `// @latency 1`. The registered head becomes valid after capture, with the earliest transfer at the following rising edge.\n- Reset, handshakes and throughput: PASS \u2014 Synchronous active-high reset discards the queue and overrides transfers. The design preserves FIFO order, stall stability, combinational readiness and one simultaneous push and pop per cycle, including at full occupancy.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen testbench, prescribed tools and `xc7a35tcpg236-1` chip-top flow with the 10 ns `clk` and zero I/O delays.\n- Deterministic verification: PASS \u2014 The five-rung ladder is ALIVE. Required tools exited successfully, the frozen integration testbench emitted standalone `TEST PASSED`, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 Candidate report hashes and process receipts support the structured routed metrics.\n- Improvement and timing eligibility: PASS \u2014 Both designs remain timing-infeasible. Routed setup WNS improved from \u22120.931 ns to \u22120.127 ns and hold WHS improved from +0.091 ns to +0.148 ns, satisfying the recorded `timing_progress` criterion.\n\n## Summary\n\n- Passed: 8 of 8\n- Failed: 0 of 8\n- Improved over previous best: YES\n\n## Recommendation\n\nACCEPT\n\n## Reason\n\nThe candidate meets the behavioral and verification gates and qualifies for promotion as `timing_progress`. The increase from 13 to 21 LUTs and from 6 to 26 FFs is permitted for this comparison. Timing closure remains open, with a routed setup violation of 0.127 ns on the path to `in_ready`.",
+      "recommendation": "ACCEPT",
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "artifacts": {}
+}

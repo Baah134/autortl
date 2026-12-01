@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `sync_fifo_core`, replace the `occupancy < CAPACITY` term of `in_ready` with the inverse of a registered `full` flag, keeping `out_ready` as the other direct input to the combinational OR. Clear `full` on synchronous reset or a pop-only edge, set it on a push-only edge whose pre-edge occupancy is `DEPTH-1`, and hold it otherwise, including during simultaneous push and pop at full capacity. Keep the occupancy counter and registered payload slots, preserve the unconditional child instance and top `// @latency 1`, and add no pipeline stage. Check the invariant that `full` equals occupancy at capacity across `DEPTH=1..8`, especially depth-one replacement and full release and re-stall, while preserving reset priority, stall stability, full-width FIFO ordering, and the one-cycle minimum transfer age.",
+  "artifacts": {}
+}

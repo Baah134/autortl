@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_3:decision:instruction:0",
+  "result": "In `uart_tx`, replace the explicit terminal-phase clear of `phase` for power-of-two `CLKS_PER_BIT` with a width-truncated increment on every busy edge, including the terminal edge, so the existing counter wraps naturally at the default period of 16. Keep the explicit terminal clear for non-power-of-two periods and retain the reset and ready-state clears, the terminal decode for frame advancement and shifting, and the penultimate-stop decode for registered readiness. Check the wrap invariant at periods 2 and 16 and the explicit clear at periods 3, 7, and 255, including final-stop readiness, immediate back-to-back starts, and reset priority. Preserve the live `uart_tx` instance and the FIFO\u2019s empty-to-start delay, full-boundary backpressure, and simultaneous-transfer behavior.",
+  "artifacts": {}
+}

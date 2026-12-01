@@ -1,0 +1,45 @@
+{"source_files": 364, "freeze": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02-source-freeze.json"}
+{"exit_code": 0, "seconds": 608.6929649999947, "summary": "2385 passed, 1 skipped in 605.76s (0:10:05)", "source_unchanged": true, "source_files": 364, "source_freeze_sha256": "cf6bb94ac5edd1a1d626ac4484587a680689af7a4a0ebd1bd46ab178199339da"}
+{"prelaunch": "C:\\Users\\prince.baah\\Downloads\\autortl-work\\.claude\\worktrees\\funny-cohen-818d66\\logs\\release-rehold-t2-02-prelaunch.json", "budgets_per_entry": {"iterations": null, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60, "infra_retries": 1}}
+[bench] fir8: meta.yaml sets max_vivado_minutes = 70.0; the bench value 40.0 does not apply to it
+[bench] fir8: meta.yaml sets max_wall_minutes = 110.0; the bench value 60.0 does not apply to it
+[bench] packet_fifo_build: finished (1/4)
+[bench] skid_buffer_build: finished (2/4)
+[bench] sync_fifo_build: finished (3/4)
+[bench] fir8: finished (4/4)
+[module packet_fifo_core] golden model + testbench...
+[module packet_fifo_core] tb qualification: detected stuck-zero outputs; missed: flip < to >
+[module packet_fifo_core] independent tb qualification: qualification control did not pass: ERROR: [XSIM 43-3409] Failed to compile generated C file xsim.dir/packet_fifo_core_tb_snap/obj/xsim_2.c.
+ERROR: [XSIM 43-3915] Encountered a fatal error. Cannot continue. Exiting...
+[module skid_buffer_core] golden model + testbench...
+[module skid_buffer_core] tb qualification: detected flip && to ||
+[module skid_buffer_core] independent tb qualification: qualification control did not pass: ERROR: [XSIM 43-3409] Failed to compile generated C file xsim.dir/skid_buffer_core_tb_snap/obj/xsim_1.c.
+ERROR: [XSIM 43-3915] Encountered a fatal error. Cannot continue. Exiting...
+[module sync_fifo_core] golden model + testbench...
+[module sync_fifo_core] tb qualification: detected stuck-zero outputs; missed: flip < to >
+[module sync_fifo_core] independent tb qualification: detected flip < to >
+[build] integrated design compiles; entering optimize loop as baseline
+[build] editable unit: sync_fifo_core + sync_fifo; verified by the trusted integration testbench
+[iter 0] baseline LUTs=13 FFs=6 WNS=-0.931
+[doctor] wns=-0.127 category=port_path action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=21 FFs=26 WNS=-0.127
+[iter 2] *** NEW BEST *** LUTs=17 FFs=27 WNS=0.296
+
+DONE — best from iter 2: LUTs=17 FFs=27 WNS=0.296
+[iter 0] baseline LUTs=101 FFs=128 WNS=-9.981
+[doctor] wns=-1.994 category=logic_depth action=rtl_surgery
+[iter 1] *** NEW BEST *** LUTs=335 FFs=160 WNS=-1.994
+[iter 2] *** NEW BEST *** LUTs=393 FFs=151 WNS=0.261
+[doctor] wns=-1.254 category=logic_depth action=rtl_surgery
+[iter 3] REJECT LUTs=437 (best iter 2, stall 1)
+[iter 4] REJECT LUTs=350 (best iter 2, stall 2)
+[iter 5] *** NEW BEST *** LUTs=344 FFs=151 WNS=0.345
+[iter 6] REJECT LUTs=375 (best iter 5, stall 1)
+
+DONE — best from iter 5: LUTs=344 FFs=151 WNS=0.345
+[bench] fir8: PASS (mandatory gates passed)
+[bench] packet_fifo_build: FAIL (run did not complete successfully)
+[bench] skid_buffer_build: FAIL (run did not complete successfully)
+[bench] sync_fifo_build: PASS (mandatory gates passed)
+[bench] tier 2: 2/4; held=False; streak=0
+{"exit_code": 1, "wall_seconds": 1990.4274826999754, "source_unchanged": true, "router_stats_prefix_unchanged": true, "history_prefix_unchanged": true, "ended_utc": "2026-11-26T14:28:58.437243+00:00"}

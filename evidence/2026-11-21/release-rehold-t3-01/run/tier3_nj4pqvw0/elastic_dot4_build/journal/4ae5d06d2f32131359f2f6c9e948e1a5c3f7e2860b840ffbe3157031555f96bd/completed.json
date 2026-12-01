@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `elastic_dot4_core`, replace the conditional `result` register assignment with an add-only DSP48E1 that sums the zero-extended 17-bit `partial01` and `partial23` through the A:B and C ALU inputs, bypasses all input and multiplier registers, and drives `out_data` directly from the low 18 bits of its enabled P register. Enable P only when reset is deasserted, stage two is ready and old `v1` is set, so the new register captures the old partials on the original stage-two edge and holds the valid payload through stalls. Keep the stage-one multiply-adds, occupancy updates and ready equations, including synchronous reset priority, two-slot capacity, simultaneous retire/advance/replace, minimum transfer age of two and the top `// @latency 2` annotation. Use the frozen integration scoreboard to check unsigned extrema and full-width carries, bubbles, stalls, replacement and both sampled and off-edge reset behavior, with payload comparisons qualified by output validity.",
+  "artifacts": {}
+}

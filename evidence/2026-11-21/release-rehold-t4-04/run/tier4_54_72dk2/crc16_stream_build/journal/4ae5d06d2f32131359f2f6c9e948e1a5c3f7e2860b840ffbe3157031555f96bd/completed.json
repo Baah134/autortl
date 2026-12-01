@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `crc16_stream_core`, remove `frame_crc` and its accepted-last reload, and synchronously set `slot_last` on reset so the empty slot seeds the next accepted byte from `0xFFFF`. Replace iteration 1\u2019s full-width state selection with four LUT6_2 pairs that each compute two high-byte terms, where each term XORs an input data bit with the OR of its corresponding stored CRC bit and `slot_last`; the two terms in a pair share five inputs. Apply the eight MSB-first `0x1021` shift steps to those terms and the low byte of `slot_crc` with `slot_last` ORed into each bit. Keep the top interface and `// @latency 1`, synchronous reset priority, exact ready/valid equations, registered valid payload, stall retention, and same-edge retire-and-replace behavior.",
+  "artifacts": {}
+}

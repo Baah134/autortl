@@ -1,0 +1,77 @@
+{
+  "candidates": [
+    {
+      "artifact_dir": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard",
+      "cache_hit": false,
+      "final_code_hash": "fce2349e7933cf88",
+      "final_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656",
+      "flow_script": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\synth.tcl",
+        "sha256": "901b5f248185df022a485fa4065ccabe6286483426a968c9a09b5faf5e53ebd7"
+      },
+      "generated_code_hash": "fce2349e7933cf88",
+      "generated_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656",
+      "instruction": "In `sync_fifo_core`, replace the circular storage, read/write pointers, and asynchronous `storage[read_ptr]` read with exactly `DEPTH` ordered, `WIDTH`-bit register slots, with slot zero driving `out_data` directly. On a pop, shift the surviving words one slot toward the head, then place any simultaneous push at the first free slot using occupancy after the pop, so empty capture and depth-one replacement both write slot zero on the accepting edge. Keep the existing occupancy-based ready and valid equations, make synchronous reset clear occupancy and override slot updates, and leave invalid pay",
+      "iteration": 1,
+      "metrics": {
+        "bram_used": 0.0,
+        "dsp_used": 0,
+        "dynamic_power_w": 0.013,
+        "ff_used": 26,
+        "lut_used": 21,
+        "sim_passed": true,
+        "timing_met": false,
+        "total_power_w": 0.083,
+        "whs_ns": 0.148,
+        "wns_ns": -0.127
+      },
+      "mutation": "standard",
+      "reason": "",
+      "rungs": 5,
+      "source": {
+        "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+        "sha256": "41fc727de8dcccb0cd5bdb99fea5b1276c59eb13d188f4bf686a6bbe38d3d8df"
+      },
+      "status": "measured"
+    }
+  ],
+  "doctor": {
+    "action": "rtl_surgery",
+    "adopted": false,
+    "identity_count": 3,
+    "input_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\cand_standard\\sync_fifo.v",
+      "sha256": "41fc727de8dcccb0cd5bdb99fea5b1276c59eb13d188f4bf686a6bbe38d3d8df"
+    },
+    "measured_metrics": {
+      "bram_used": 0.0,
+      "dsp_used": 0,
+      "dynamic_power_w": 0.013,
+      "ff_used": 26,
+      "lut_used": 21,
+      "sim_passed": true,
+      "timing_met": false,
+      "total_power_w": 0.083,
+      "whs_ns": 0.148,
+      "wns_ns": -0.127
+    },
+    "proposed_source_text_sha256": "3abab304576552f7f62eba7747c6201e1dfd8bcf520736d00e155b623e20589c",
+    "reason": "timing_not_closed",
+    "status": "NOT_ADOPTED",
+    "tools_ran": true,
+    "trial_flow_script": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\synth.tcl",
+      "sha256": "9862fa4dbf18c765d384bd936ab4d1786aa1b94a5647d22b3f594745f2021ba2"
+    },
+    "trial_source": {
+      "path": "C:\\Users\\prince.baah\\ar\\logs\\release-rehold-t2-05\\tier2_e5_nt_v9\\sync_fifo_build\\iter_001\\doctor_rtl_surgery_trial\\sync_fifo.v",
+      "sha256": "8d8da6d54a47800a7130c68a020c9e061ff8bd9d68c020ee29c18f12b85fc5aa"
+    }
+  },
+  "instruction": "In `sync_fifo_core`, replace the circular storage, read/write pointers, and asynchronous `storage[read_ptr]` read with exactly `DEPTH` ordered, `WIDTH`-bit register slots, with slot zero driving `out_data` directly. On a pop, shift the surviving words one slot toward the head, then place any simultaneous push at the first free slot using occupancy after the pop, so empty capture and depth-one replacement both write slot zero on the accepting edge. Keep the existing occupancy-based ready and valid equations, make synchronous reset clear occupancy and override slot updates, and leave invalid pay",
+  "is_best": true,
+  "iteration": 1,
+  "recommendation": "ACCEPT",
+  "schema_version": 1,
+  "selected_source_sha256": "617020c4ef000184f6decd776b1950271fcf358087986394e52834939372c656"
+}
