@@ -420,7 +420,12 @@ finished, and each needed a full rerun.
 
 **P0. Throughput and robustness.** About 3 days, at most 1 window. No new
 features. Status: P0.1, P0.2 and P0.3 are implemented with tests on
-`claude/phase0-resume`; the live check is pending.
+`claude/phase0-resume`. Live check (December 1): a tier-0 gate on this
+branch held 2/2; resuming a copy of it marked no-verdict re-scored both
+entries from their stored, digest-checked summaries with no model or tool
+call (journals unchanged). Not yet seen live: an entry continuing from a
+quota checkpoint (covered by the orchestrator's resume tests); the next real
+quota stop exercises it.
 - **P0.1** `run.py doctor` warns when the run root leaves no room under
   Windows MAX_PATH for the deepest simulation path. The re-hold hit this
   with an 82-character root. `xsim_run` already reports it as
