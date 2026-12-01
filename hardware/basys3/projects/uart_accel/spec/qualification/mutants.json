@@ -1,0 +1,15 @@
+[
+  {"name": "ops_swapped", "why": "OP 0x01 is routed to the FIR core and 0x02 to the CRC core", "find": "wire is_crc = (op == 8'h01);", "replace": "wire is_crc = (op == 8'h02);"},
+  {"name": "reply_without_opcode", "why": "a CRC reply starts with 0x00 instead of echoing 0x01", "find": "rsp_buf  <= {7'd0, crc_result_last, crc_result, 8'h01};", "replace": "rsp_buf  <= {7'd0, crc_result_last, crc_result, 8'h00};"},
+  {"name": "crc_bytes_swapped", "why": "the CRC result is sent most significant byte first", "find": "rsp_buf  <= {7'd0, crc_result_last, crc_result, 8'h01};", "replace": "rsp_buf  <= {7'd0, crc_result_last, crc_result[7:0], crc_result[15:8], 8'h01};"},
+  {"name": "crc_last_byte_dropped", "why": "the CRC reply is 3 bytes: crc_result_last is never sent", "find": "rsp_left <= 3'd4;", "replace": "rsp_left <= 3'd3;"},
+  {"name": "fir_sample_byte_order", "why": "fir_sample = {A, B}: the host's least significant byte goes high", "find": "assign fir_sample       = {b, a};", "replace": "assign fir_sample       = {a, b};"},
+  {"name": "crc_last_bit0_only", "why": "crc_last = B[0] instead of B != 0", "find": "assign crc_last         = |b;", "replace": "assign crc_last         = b[0];"},
+  {"name": "unknown_op_marker", "why": "unknown opcodes reply 0xEF instead of 0xEE", "find": "rsp_buf  <= {16'd0, op, 8'hEE};", "replace": "rsp_buf  <= {16'd0, op, 8'hEF};"},
+  {"name": "unknown_op_goes_to_crc", "why": "every opcode other than 0x02 makes a CRC request", "find": "if (op == 8'h01 || op == 8'h02) begin", "replace": "if (1'b1) begin"},
+  {"name": "reply_ignores_backpressure", "why": "the reply advances every cycle even when rsp_ready is low", "find": "S_RSP: if (rsp_ready) begin", "replace": "S_RSP: if (1'b1) begin"},
+  {"name": "request_ignores_backpressure", "why": "the core request is dropped after one cycle whether or not it transferred", "find": "S_REQ: if ((crc_valid && crc_ready) || (fir_valid && fir_ready)) state <= S_WAIT;", "replace": "S_REQ: state <= S_WAIT;"},
+  {"name": "result_taken_without_valid", "why": "the CRC result is taken when crc_result_ready is high, valid or not", "find": "if (crc_result_ready && crc_result_valid) begin", "replace": "if (crc_result_ready) begin"},
+  {"name": "reset_keeps_partial_command", "why": "reset does not clear the received byte count (=== keeps the power-up X out of the test)", "find": "            count    <= 2'd0;\n            op       <= 8'd0;", "replace": "            count    <= (count === 2'bxx) ? 2'd0 : count;\n            op       <= 8'd0;"},
+  {"name": "reset_keeps_reply", "why": "reset leaves a reply that is being sent running (=== keeps the power-up X out of the test)", "find": "            state    <= S_CMD;\n            count    <= 2'd0;", "replace": "            state    <= (state === S_RSP) ? S_RSP : S_CMD;\n            count    <= 2'd0;"}
+]

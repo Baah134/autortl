@@ -1,0 +1,123 @@
+{
+  "testbench": {
+    "cmd_router_tb.v": "f2ac74ed887cbb1c4321e88f18cf52d6135bb0663cf29bf00b8875a66890eed0"
+  },
+  "top": "cmd_router_tb",
+  "exempt": [],
+  "reference_sha256": "865ce72932915f96aefb7c8ae9564764c4036ff46765e4591813d05883f146ac",
+  "runs": [
+    {
+      "case": "reference",
+      "why": "control",
+      "expect_pass": true,
+      "verdict": "TEST PASSED",
+      "as_required": true,
+      "source_sha256": "865ce72932915f96aefb7c8ae9564764c4036ff46765e4591813d05883f146ac"
+    },
+    {
+      "case": "ops_swapped",
+      "why": "OP 0x01 is routed to the FIR core and 0x02 to the CRC core",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 14 errors",
+      "as_required": true,
+      "source_sha256": "00482bf5efcaed0d1d405021dda48277bf840e5b7ed2904445863e5b88093bcc"
+    },
+    {
+      "case": "reply_without_opcode",
+      "why": "a CRC reply starts with 0x00 instead of echoing 0x01",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 1695 errors",
+      "as_required": true,
+      "source_sha256": "51d9bc6240bd41ef292030254e9c0c5b880c939110f7115eaaaff19bad42c67c"
+    },
+    {
+      "case": "crc_bytes_swapped",
+      "why": "the CRC result is sent most significant byte first",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 3379 errors",
+      "as_required": true,
+      "source_sha256": "569d363121a7327b691ea13c23a450e1608a5d03444d3c8b441e28e893ad1e00"
+    },
+    {
+      "case": "crc_last_byte_dropped",
+      "why": "the CRC reply is 3 bytes: crc_result_last is never sent",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 13552 errors",
+      "as_required": true,
+      "source_sha256": "16683e1b77e9185e237f98e9e7f8ea74f3e515cbaf4acb90c83dda90303b4aa5"
+    },
+    {
+      "case": "fir_sample_byte_order",
+      "why": "fir_sample = {A, B}: the host's least significant byte goes high",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 5206 errors",
+      "as_required": true,
+      "source_sha256": "840435cf58c38a40c876cd11cc01aa9fc17e556c8d573be00b47a246ffc66cff"
+    },
+    {
+      "case": "crc_last_bit0_only",
+      "why": "crc_last = B[0] instead of B != 0",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 949 errors",
+      "as_required": true,
+      "source_sha256": "97b3d3680a031f0744e314a68c6e5507adfc42a77d27cf0458ca9b6c3c00e00a"
+    },
+    {
+      "case": "unknown_op_marker",
+      "why": "unknown opcodes reply 0xEF instead of 0xEE",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 463 errors",
+      "as_required": true,
+      "source_sha256": "596a4eb9f72c6052db29c987c9358811d17c2bd93ae13f9c5c95d4f0ced03528"
+    },
+    {
+      "case": "unknown_op_goes_to_crc",
+      "why": "every opcode other than 0x02 makes a CRC request",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 4 errors",
+      "as_required": true,
+      "source_sha256": "67a9f0ac46181a4a9fcdc25984eb72292a78017aa2765de5a2af281e92cde279"
+    },
+    {
+      "case": "reply_ignores_backpressure",
+      "why": "the reply advances every cycle even when rsp_ready is low",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 15690 errors",
+      "as_required": true,
+      "source_sha256": "6f5a097e7e75991e8ba5027be4702ffaf3a61818ddcafbfdf0ee90f29654b70e"
+    },
+    {
+      "case": "request_ignores_backpressure",
+      "why": "the core request is dropped after one cycle whether or not it transferred",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 15 errors",
+      "as_required": true,
+      "source_sha256": "773ec32c55d5f7ae5f1fbc798991626a32c144b7cd1d134f15d6c985b0cdf8d3"
+    },
+    {
+      "case": "result_taken_without_valid",
+      "why": "the CRC result is taken when crc_result_ready is high, valid or not",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 60 errors",
+      "as_required": true,
+      "source_sha256": "1ac943d3e5ff30020424337cfe7f89e866bc17357f06f46f2199cc6c7facae3a"
+    },
+    {
+      "case": "reset_keeps_partial_command",
+      "why": "reset does not clear the received byte count (=== keeps the power-up X out of the test)",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 2943 errors",
+      "as_required": true,
+      "source_sha256": "8d9dd56ba931f63bf2a869215ebc1632d6a75ea85693dfa807fb5076eee9601f"
+    },
+    {
+      "case": "reset_keeps_reply",
+      "why": "reset leaves a reply that is being sent running (=== keeps the power-up X out of the test)",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 270 errors",
+      "as_required": true,
+      "source_sha256": "89bf6e6e9dddf755cc77813f89a39cb1034fb716efbf9e4a219d4457aa0ed38e"
+    }
+  ],
+  "qualified": true
+}

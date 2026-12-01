@@ -1,0 +1,335 @@
+{
+  "top_name": "cmd_router",
+  "modules": [
+    {
+      "name": "cmd_router_core",
+      "behavior": "Command router between a byte stream from a host and two compute cores, with a byte stream of replies back. All transfers use valid/ready: a transfer happens at a rising clk edge exactly when valid && ready before that edge and rst is low. COMMANDS: the host sends commands on cmd_data/cmd_valid/cmd_ready. Every command is exactly three bytes, in order OP, A, B; the router counts accepted bytes, so the framing never depends on OP. REPLIES: for each command the router sends one reply on rsp_data/rsp_valid/rsp_ready, replies in command order, with no other bytes. OP = 0x01 (CRC): the router makes one transfer to the CRC core with crc_data = A and crc_last = 1 if B != 0 else 0 (any nonzero B sets it), waits for the one CRC result transfer (crc_result, crc_result_last), and replies 4 bytes: 0x01, crc_result[7:0], crc_result[15:8], {7'b0, crc_result_last}. OP = 0x02 (FIR): one transfer to the FIR core with fir_sample = {B, A} (A is the least significant byte), waits for the one FIR result transfer (fir_result), and replies 3 bytes: 0x02, fir_result[7:0], fir_result[15:8]. Any other OP (0x00, 0x03..0xFF): no core transfer; the reply is 2 bytes: 0xEE, OP. Result bytes are the values captured at the result transfer. ONE COMMAND AT A TIME: a core request transfer (crc or fir) for a command may happen only at or after the edge at which the last reply byte of every earlier command transfers, and a router never makes more core request transfers than commands with OP 0x01/0x02. The router may accept bytes of later commands early. Each core returns exactly one result per request, in order; the router must accept a pending result eventually (crc_result_ready / fir_result_ready may be high at any time, and a result transfer only counts when its valid is high). HANDSHAKE RULES for the router's outputs: once rsp_valid, crc_valid or fir_valid is high and its ready is low at an edge, after that edge the valid stays high and its data (rsp_data; crc_data and crc_last; fir_sample) stays the same until the transfer; a valid must not depend combinationally on its own ready. cmd_ready, crc_result_ready and fir_result_ready may depend on state. The router must make progress: with the host and cores responsive, every command eventually gets its full reply. RESET: synchronous active-high rst at a rising edge discards any partly received command, any pending request or result and any reply not yet sent; after that edge rsp_valid, crc_valid and fir_valid are 0 and the next accepted cmd byte is an OP. On the board the cores share the same rst. rst has no effect between edges. Control outputs must never be X after the first reset edge. Example: the bytes 01 31 00 make one CRC request with crc_data = 0x31, crc_last = 0; if the core returns crc_result = 0xC782, crc_result_last = 0, the reply is 01 82 C7 00. The bytes 02 34 12 make a FIR request with fir_sample = 0x1234; a result 0xBEEF gives the reply 02 EF BE. The bytes 7F 00 00 give the reply EE 7F. This is a block of a larger design (out of context): the trusted testbench models the cores with random latency and random backpressure, and checks the reply stream, the core requests and the handshake rules after every edge. The top cmd_router has exactly these ports and this behavior; the trusted testbench instantiates and checks the top only.",
+      "ports": [
+        {
+          "name": "clk",
+          "direction": "input",
+          "width": 1,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "rst",
+          "direction": "input",
+          "width": 1,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "cmd_data",
+          "direction": "input",
+          "width": 8,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "cmd_valid",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "cmd_ready",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "rsp_data",
+          "direction": "output",
+          "width": 8,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "rsp_valid",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "rsp_ready",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "crc_data",
+          "direction": "output",
+          "width": 8,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "crc_last",
+          "direction": "output",
+          "width": 1,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "crc_valid",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "crc_ready",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "crc_result",
+          "direction": "input",
+          "width": 16,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "crc_result_last",
+          "direction": "input",
+          "width": 1,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "crc_result_valid",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "crc_result_ready",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "fir_sample",
+          "direction": "output",
+          "width": 16,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "fir_valid",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "fir_ready",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "fir_result",
+          "direction": "input",
+          "width": 16,
+          "protocol": "none",
+          "signed": false
+        },
+        {
+          "name": "fir_result_valid",
+          "direction": "input",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        },
+        {
+          "name": "fir_result_ready",
+          "direction": "output",
+          "width": 1,
+          "protocol": "valid_ready",
+          "signed": false
+        }
+      ],
+      "latency": 1,
+      "latency_known": true,
+      "compare_mode": "scoreboard",
+      "reset": {
+        "signal": "rst",
+        "kind": "sync",
+        "active_high": true,
+        "duration_cycles": 3
+      },
+      "clock_domains": [
+        "clk"
+      ],
+      "parameters": {}
+    }
+  ],
+  "external_ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": 1,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "cmd_data",
+      "direction": "input",
+      "width": 8,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "cmd_valid",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "cmd_ready",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "rsp_data",
+      "direction": "output",
+      "width": 8,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "rsp_valid",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "rsp_ready",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "crc_data",
+      "direction": "output",
+      "width": 8,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "crc_last",
+      "direction": "output",
+      "width": 1,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "crc_valid",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "crc_ready",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "crc_result",
+      "direction": "input",
+      "width": 16,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "crc_result_last",
+      "direction": "input",
+      "width": 1,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "crc_result_valid",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "crc_result_ready",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "fir_sample",
+      "direction": "output",
+      "width": 16,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "fir_valid",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "fir_ready",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "fir_result",
+      "direction": "input",
+      "width": 16,
+      "protocol": "none",
+      "signed": false
+    },
+    {
+      "name": "fir_result_valid",
+      "direction": "input",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    },
+    {
+      "name": "fir_result_ready",
+      "direction": "output",
+      "width": 1,
+      "protocol": "valid_ready",
+      "signed": false
+    }
+  ],
+  "connections": []
+}

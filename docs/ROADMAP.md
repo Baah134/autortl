@@ -445,6 +445,16 @@ quota stop exercises it.
   rerun.
 
 **P1. First board project end to end.** About 1 week, at most 3 windows.
+Status (December 1): **done.** On the board, 50,000/50,000 commands
+returned with 0 mismatches through 32 restarts, and the wrong-model control
+failed (`evidence/2026-12-01/p1-uart-accel-board-01`). The work is on
+`claude/p1-uart-accel` and cost 7 model calls (a small part of one window).
+- The harness built `cmd_router` from a spec, verified by a qualified
+  testbench that fails all 13 mutants.
+- The system simulation matches the Python model on 5,103/5,103 reply bytes,
+  and the wrong-model control fails.
+- Timing is met at 100 MHz (+2.832 ns).
+- Record: `evidence/2026-12-01/p1-uart-accel-01`.
 - A UART command accelerator on the Basys 3. A host script sends commands
   over serial. The FPGA runs harness-built cores (start with CRC-16 and
   FIR16; both have already passed 50,000 board transactions) and returns

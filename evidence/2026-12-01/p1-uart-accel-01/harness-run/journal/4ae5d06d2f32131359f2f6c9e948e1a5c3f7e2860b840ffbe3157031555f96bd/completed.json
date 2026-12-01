@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_2:decision:instruction:0",
+  "result": "In `cmd_router_core`, remove the standalone `opcode` register, capture all eight opcode bits into `reply_bytes[15:8]` on an accepted `READ_OP` byte, and use that lane for the exact `0x01` and `0x02` dispatch comparisons in `READ_B`. On an invalid command\u2019s accepted B byte, write `0xEE` into `reply_bytes[7:0]` and retain the opcode in `reply_bytes[15:8]` so the first accepted reply byte shifts it into the registered output. Keep the branch-local CRC and FIR result loads and the existing reply shift and count behavior, preserving all result bits, the CRC last flag, and the exact stall, transfer, and synchronous reset behavior. Keep `cmd_router` last with `// @latency 1`, the fixed interface, and the existing `clk` timing and minimum accepted-transfer age.",
+  "artifacts": {}
+}

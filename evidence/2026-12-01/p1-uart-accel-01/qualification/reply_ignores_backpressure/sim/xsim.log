@@ -1,0 +1,50 @@
+#-----------------------------------------------------------
+# xsim v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Tue Dec  1 03:19:59 2026
+# Process ID         : 22928
+# Current directory  : C:/Users/prince.baah/p0/logs/p1/qual-02/reply_ignores_backpressure/sim
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/tb_snap/xsim_script.tcl}
+# Log file           : C:/Users/prince.baah/p0/logs/p1/qual-02/reply_ignores_backpressure/sim/xsim.log
+# Journal file       : C:/Users/prince.baah/p0/logs/p1/qual-02/reply_ignores_backpressure/sim\xsim.jou
+# Running On         : Baah
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26200
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-1355U
+# CPU Frequency      : 2611 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 12
+# Host memory        : 16837 MB
+# Swap memory        : 7516 MB
+# Total Virtual      : 24353 MB
+# Available Virtual  : 6920 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_snap/xsim_script.tcl
+# xsim {tb_snap} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+FAIL cycle 12: rsp_valid dropped or rsp_data changed while stalled
+FAIL cycle 13: rsp_valid dropped or rsp_data changed while stalled
+FAIL cycle 13: wrong reply byte
+  reply byte 1: expected 51, got 01
+FAIL cycle 20: a core request before the previous reply finished
+FAIL cycle 26: rsp_valid dropped or rsp_data changed while stalled
+FAIL cycle 26: wrong reply byte
+  reply byte 2: expected 70, got 08
+FAIL cycle 27: wrong reply byte
+  reply byte 3: expected 01, got 3f
+FAIL cycle 36: a core request before the previous reply finished
+FAIL cycle 39: wrong reply byte
+  reply byte 5: expected 08, got 02
+FAIL cycle 40: wrong reply byte
+  reply byte 6: expected 3f, got 3c
+FAIL cycle 41: wrong reply byte
+  reply byte 7: expected 01, got 6d
+FAIL cycle 45: a core request before the previous reply finished
+commands 3964 (crc 1697, fir 1716, unknown 551); resets 43 (partial command 7, core pending 19, reply pending 41); reply stalls 5605; request stalls 1121; cycles 50340
+TEST FAILED: 15690 errors
+$finish called at time : 503395 ns : File "C:/Users/prince.baah/p0/hardware/basys3/projects/uart_accel/spec/cmd_router_tb.v" Line 113
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  1 03:20:01 2026...

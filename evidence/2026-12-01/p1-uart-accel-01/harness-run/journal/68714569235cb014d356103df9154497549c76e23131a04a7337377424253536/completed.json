@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_1:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 1\n## Contract check\n\n- Interface and edit boundary: PASS \u2014 The complete editable unit defines `cmd_router` last and preserves all top-level ports, widths, directions, signedness, and the parameterless interface.\n- Declared top latency: PASS \u2014 `cmd_router` declares `// @latency 1`, matching the authoritative top latency.\n- Cycle behavior and handshakes: PASS \u2014 The mutually exclusive reply loads and shifts update the registered payload on the same edges as the baseline, preserving transfer age, command ordering, throughput, and backpressure behavior.\n- Reset and RTL conventions: PASS \u2014 Synchronous active-high reset retains priority and the same register reset values. Sequential assignments are nonblocking, and each signal has one driver.\n- Fixed implementation flow: PASS \u2014 The retained script preserves the device, 10.000 ns `clk` constraint, out-of-context flow, and severity promotions. Compilation used the frozen testbench.\n- Deterministic verification: PASS \u2014 The five-rung ladder is ALIVE, the process-exit gate passed, and the retained logs contain the standalone `TEST PASSED` and `SYNTH_COMPLETE` markers.\n- Routed metrics and timing: PASS \u2014 The retained report manifest supports the structured metrics. The candidate reports `timing_met=true`, setup WNS of +6.393 ns, and hold WHS of +0.139 ns.\n- Optimization objective: FAIL \u2014 Both designs are timing-feasible. The candidate's `(50 LUTs, 59 FFs)` is worse than the previous best's `(35 LUTs, 54 FFs)` under `minimize_luts`, consistent with `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 7 of 8\n- Failed: 1 of 8\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes verification and closes timing, but the previous best already closes timing. Promotion therefore requires a strict `minimize_luts` improvement, and routed LUT usage increased from 35 to 50.",
+      "recommendation": "REJECT",
+      "passed": 7,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,49 @@
+{
+  "stage": "iteration_2:proposal_feedback:outcome:0",
+  "result": {
+    "schema_version": 1,
+    "iteration": 2,
+    "instruction": "In `cmd_router_core`, remove the standalone `opcode` register, capture all eight opcode bits into `reply_bytes[15:8]` on an accepted `READ_OP` byte, and use that lane for the exact `0x01` and `0x02` dispatch comparisons in `READ_B`. On an invalid command\u2019s accepted B byte, write `0xEE` into `reply_bytes[7:0]` and retain the opcode in `reply_bytes[15:8]` so the first accepted reply byte shifts it into the registered output. Keep the branch-local CRC and FIR result loads and the existing reply shift and count behavior, preserving all result bits, the CRC last flag, and the exact stall, transfer,",
+    "candidates": [
+      {
+        "iteration": 2,
+        "mutation": "standard",
+        "instruction": "In `cmd_router_core`, remove the standalone `opcode` register, capture all eight opcode bits into `reply_bytes[15:8]` on an accepted `READ_OP` byte, and use that lane for the exact `0x01` and `0x02` dispatch comparisons in `READ_B`. On an invalid command\u2019s accepted B byte, write `0xEE` into `reply_bytes[7:0]` and retain the opcode in `reply_bytes[15:8]` so the first accepted reply byte shifts it into the registered output. Keep the branch-local CRC and FIR result loads and the existing reply shift and count behavior, preserving all result bits, the CRC last flag, and the exact stall, transfer,",
+        "generated_source_sha256": "b31eb1de61a9b189326bfa827685adabd106ac35f17df8bd87d6a89f1fe29552",
+        "final_source_sha256": "b31eb1de61a9b189326bfa827685adabd106ac35f17df8bd87d6a89f1fe29552",
+        "generated_code_hash": "cfb1a9178ef92cc0",
+        "final_code_hash": "cfb1a9178ef92cc0",
+        "rungs": 5,
+        "status": "measured",
+        "reason": "",
+        "metrics": {
+          "sim_passed": true,
+          "timing_met": true,
+          "wns_ns": 5.952,
+          "whs_ns": 0.244,
+          "lut_used": 45,
+          "ff_used": 46,
+          "dsp_used": 0,
+          "bram_used": 0.0,
+          "dynamic_power_w": 0.001,
+          "total_power_w": 0.069
+        },
+        "cache_hit": false,
+        "artifact_dir": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_002\\cand_standard",
+        "flow_script": {
+          "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_002\\cand_standard\\synth.tcl",
+          "sha256": "dc0f57a2681f35b1f86509a6be55951f5aac97db483c26f8a57c6a22cb8e9d18"
+        },
+        "source": {
+          "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_002\\cand_standard\\cmd_router.v",
+          "sha256": "5ddfe16b9fb13ac640031f8f13654443988e39e4106d0ebd1f5d19051dbf5516"
+        }
+      }
+    ],
+    "doctor": null,
+    "recommendation": "REJECT",
+    "is_best": false,
+    "selected_source_sha256": "b31eb1de61a9b189326bfa827685adabd106ac35f17df8bd87d6a89f1fe29552"
+  },
+  "artifacts": {}
+}
