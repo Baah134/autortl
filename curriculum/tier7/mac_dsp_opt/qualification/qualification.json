@@ -1,0 +1,89 @@
+{
+  "entry": "mac_dsp_opt",
+  "top": "mac_dsp_tb",
+  "testbench_sha256": "5f0c24da6e7774efd1ce37325c1a2c335bab38171ff3b715ea25636a472d264b",
+  "runs": [
+    {
+      "case": "design",
+      "why": "control: the first design",
+      "expect_pass": true,
+      "verdict": "TEST PASSED",
+      "assertion_detected": false,
+      "as_required": true,
+      "source_sha256": "303a83787f2797d306ed3216fbed233ec5200935f7ceee5da72d1ac52121a657"
+    },
+    {
+      "case": "reference",
+      "why": "control: the known-better design",
+      "expect_pass": true,
+      "verdict": "TEST PASSED",
+      "assertion_detected": false,
+      "as_required": true,
+      "source_sha256": "4dda5f998e439b3f585bae481537253c8ea1bef2870515a62a80eb8942a80e10"
+    },
+    {
+      "case": "fifteen_partials",
+      "why": "top partial product dropped",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 4009 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "3fe677ec6839cec2fb92ec234d04f06f613e44bdd584f2543991408a55fdbe78"
+    },
+    {
+      "case": "wrong_select",
+      "why": "partial products selected by the wrong operand",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 4279 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "77adee3683be6d869104d6cd9cf0681d02065cf4c46e3239f089220cbb35c443"
+    },
+    {
+      "case": "clear_inverted",
+      "why": "clr polarity inverted",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 4255 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "2e0c4ca887633342933f3b4f10bf81e7bc39bfd1e6e8337324fd1912fa6cbaee"
+    },
+    {
+      "case": "clear_without_enable",
+      "why": "clr acts while en is low",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 951 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "79288370c2744274e30619d36a7dd59b0d000cb273bef57a863b6cf552579158"
+    },
+    {
+      "case": "reset_ignored",
+      "why": "rst does not clear the accumulator",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 390 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "9fe759f3ed7e799d87444b9fa354930f0d78d3a73a91fd1abf601d6f48c19f69"
+    },
+    {
+      "case": "product_lsb_lost",
+      "why": "product bit 0 dropped",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 3659 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "2b6d0931c65d745a5eb06a9d057fe46f93ac36cae0a1f45b6b2199fb0d846e3a"
+    },
+    {
+      "case": "product_msb_lost",
+      "why": "product bit 31 dropped",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 3213 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "d7cdf8cd7b5b097ed18c1c57241fdf3522a356e1107a5106b3e3cb6bd353887c"
+    }
+  ],
+  "qualified": true
+}

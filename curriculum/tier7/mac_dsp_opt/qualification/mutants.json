@@ -1,0 +1,44 @@
+[
+  {
+    "name": "fifteen_partials",
+    "find": "i < 16;",
+    "replace": "i < 15;",
+    "why": "top partial product dropped"
+  },
+  {
+    "name": "wrong_select",
+    "find": "if (b[i])",
+    "replace": "if (a[i])",
+    "why": "partial products selected by the wrong operand"
+  },
+  {
+    "name": "clear_inverted",
+    "find": "(clr ? 40'd0 : acc)",
+    "replace": "(clr ? acc : 40'd0)",
+    "why": "clr polarity inverted"
+  },
+  {
+    "name": "clear_without_enable",
+    "find": "else if (en)",
+    "replace": "else if (en | clr)",
+    "why": "clr acts while en is low"
+  },
+  {
+    "name": "reset_ignored",
+    "find": "acc <= 40'd0;",
+    "replace": "acc <= acc;",
+    "why": "rst does not clear the accumulator"
+  },
+  {
+    "name": "product_lsb_lost",
+    "find": "{8'd0, product}",
+    "replace": "{8'd0, product[31:1], 1'b0}",
+    "why": "product bit 0 dropped"
+  },
+  {
+    "name": "product_msb_lost",
+    "find": "{8'd0, product}",
+    "replace": "{9'd0, product[30:0]}",
+    "why": "product bit 31 dropped"
+  }
+]

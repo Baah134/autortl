@@ -1,0 +1,80 @@
+{
+  "entry": "bin2bcd14_opt",
+  "top": "bin2bcd14_tb",
+  "testbench_sha256": "f6fcd5448e4b2825e1aea1bac9f251eb9f85eb30052280b410f73401280d511d",
+  "runs": [
+    {
+      "case": "design",
+      "why": "control: the first design",
+      "expect_pass": true,
+      "verdict": "TEST PASSED",
+      "assertion_detected": false,
+      "as_required": true,
+      "source_sha256": "be5c58fb70ece0793b4d6e4064c33f12dcdae204c4e049f12157f0bd9ab7b634"
+    },
+    {
+      "case": "reference",
+      "why": "control: the known-better design",
+      "expect_pass": true,
+      "verdict": "TEST PASSED",
+      "assertion_detected": false,
+      "as_required": true,
+      "source_sha256": "3efb879be94307ba150b2738c0d691fd6092fa5eb3287ab2aac309f4eca19baf"
+    },
+    {
+      "case": "units_mod_nine",
+      "why": "units digit wrong",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 14742 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "e273f24fbe13c73007f77ade56cf864e068fa30d34fb79d9f11b6a7cd71e5f5d"
+    },
+    {
+      "case": "thousands_unwrapped",
+      "why": "inputs above 9999 not taken mod 10000",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 6384 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "ee875d83c5c7dd1350280a35c23250e0f3d731919e06a13b9a8ea91f8fd21732"
+    },
+    {
+      "case": "hundreds_from_tens",
+      "why": "hundreds digit takes the tens",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 14744 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "745ce3527c35d124c4334afe9a501df963af0d05d4dc68341652eeda3a119e47"
+    },
+    {
+      "case": "combinational",
+      "why": "output not registered",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 16383 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "62ccc4cc8417dffccf79e25f213bc75b3cdaf81c006485c8696a18d50ec3414b"
+    },
+    {
+      "case": "one_value_wrong",
+      "why": "a single input value is wrong",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 1 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "127a3aa8fda7c645a20263b0bf032a6807109c3cf93640f3b620a203d38c7eb6"
+    },
+    {
+      "case": "input_13_bits",
+      "why": "input bit 13 ignored",
+      "expect_pass": false,
+      "verdict": "TEST FAILED: 8192 errors",
+      "assertion_detected": true,
+      "as_required": true,
+      "source_sha256": "75edab1305a94a8385fb732d53140ec4e1a999f702eaa056092f9c29b6e293b6"
+    }
+  ],
+  "qualified": true
+}

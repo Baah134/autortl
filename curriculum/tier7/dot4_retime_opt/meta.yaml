@@ -1,0 +1,13 @@
+mode: optimize
+top: dot4_retime
+design: dot4_retime.v
+tb: dot4_retime_tb.v
+objective: maximize_freq
+target_freq_mhz: 200.0
+implementation: out_of_context
+iterations: 5
+stresses: "retiming a four-term signed dot product to 200 MHz within its fixed four-cycle latency (DSP48E1 A/B, M and P registers)"
+# The pass criteria sit between the first design and the known-better
+# reference in qualification/ppa.json (both measured with the harness flow).
+pass_criteria:
+  timing_met: true
