@@ -1,0 +1,57 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/prince.baah/p0/logs/p1/qual-02/crc_last_byte_dropped/src/cmd_router.v" into library work
+INFO: [VRFC 10-311] analyzing module cmd_router
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/prince.baah/p0/hardware/basys3/projects/uart_accel/spec/cmd_router_tb.v" into library work
+INFO: [VRFC 10-311] analyzing module cmd_router_tb
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe cmd_router_tb -s tb_snap --debug off 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.cmd_router
+Compiling module work.cmd_router_tb
+Built simulation snapshot tb_snap
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec  1 03:19:25 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_snap/xsim_script.tcl
+# xsim {tb_snap} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+FAIL cycle 19: a core request before the previous reply finished
+FAIL cycle 27: wrong reply byte
+  reply byte 4: expected 01, got 08
+FAIL cycle 28: wrong reply byte
+  reply byte 5: expected 08, got 3f
+FAIL cycle 34: wrong reply byte
+  reply byte 6: expected 3f, got ee
+FAIL cycle 36: wrong reply byte
+  reply byte 7: expected 01, got 22
+FAIL cycle 40: a core request before the previous reply finished
+FAIL cycle 48: wrong reply byte
+  reply byte 8: expected ee, got 02
+FAIL cycle 51: wrong reply byte
+  reply byte 9: expected 22, got 03
+FAIL cycle 52: wrong reply byte
+  reply byte 10: expected 02, got 08
+FAIL cycle 59: a core request before the previous reply finished
+FAIL cycle 67: wrong reply byte
+  reply byte 11: expected 03, got 02
+FAIL cycle 68: wrong reply byte
+  reply byte 12: expected 08, got 04
+commands 3943 (crc 1750, fir 1715, unknown 478); resets 58 (partial command 11, core pending 20, reply pending 58); reply stalls 19658; request stalls 1121; cycles 68564
+TEST FAILED: 13552 errors
+$finish called at time : 685635 ns : File "C:/Users/prince.baah/p0/hardware/basys3/projects/uart_accel/spec/cmd_router_tb.v" Line 113
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  1 03:19:27 2026...

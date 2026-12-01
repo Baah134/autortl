@@ -1,0 +1,5 @@
+{
+  "stage": "iteration_1:decision:instruction:0",
+  "result": "In `cmd_router_core`, replace the branch-local `reply_bytes` assignments in `READ_B`, `WAIT_CRC`, `WAIT_FIR`, and `SEND_REPLY` with one synchronously reset, clock-enabled reply register fed by a bitwise OR of four masked sources, using shared mutually exclusive selects for unknown-opcode load, CRC result load, FIR result load, and accepted nonfinal reply-byte shift. Use the existing byte layouts, including the full unknown opcode and CRC last flag, and omit constant-zero terms per byte lane so the high result-byte lane has only three selected sources. Preserve the FSM, reply counter, synchronous reset priority, registered reply output, stall behavior, and exact handshake cycles and minimum transfer age, and retain `// @latency 1` on `cmd_router`. Use the frozen integration scoreboard and check defined top-level signals cycle by cycle against the seed, with particular attention to all three reply lengths, upper result bits, high-bit-only nonzero CRC `B`, independent stalls, and reset on a would-be load or shift edge.",
+  "artifacts": {}
+}

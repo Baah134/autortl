@@ -1,0 +1,25 @@
+module cmd_router_core (
+    input wire clk,
+    input wire rst,
+    input wire [7:0] cmd_data,
+    input wire cmd_valid,
+    output wire cmd_ready,
+    output wire [7:0] rsp_data,
+    output wire rsp_valid,
+    input wire rsp_ready,
+    output wire [7:0] crc_data,
+    output wire crc_last,
+    output wire crc_valid,
+    input wire crc_ready,
+    input wire [15:0] crc_result,
+    input wire crc_result_last,
+    input wire crc_result_valid,
+    output wire crc_result_ready,
+    output wire [15:0] fir_sample,
+    output wire fir_valid,
+    input wire fir_ready,
+    input wire [15:0] fir_result,
+    input wire fir_result_valid,
+    output wire fir_result_ready
+);
+endmodule

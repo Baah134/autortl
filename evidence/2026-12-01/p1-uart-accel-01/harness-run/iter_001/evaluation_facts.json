@@ -1,0 +1,292 @@
+{
+  "candidate_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.001,
+    "ff_pct": 0.14182692307692307,
+    "ff_total": 41600,
+    "ff_used": 59,
+    "lut_pct": 0.2403846153846154,
+    "lut_total": 20800,
+    "lut_used": 50,
+    "reg2reg_wns_ns": 6.393,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.069,
+    "whs_ns": 0.139,
+    "wns_ns": 6.393
+  },
+  "candidate_source": {
+    "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\cmd_router.v",
+    "sha256": "90375803d205f6259461910d18cd5a5bf560e154c98e926f480d933625937bf7",
+    "text": "`timescale 1ns/1ps\r\n// @latency 1\r\nmodule cmd_router_core (\r\n    input  wire        clk,\r\n    input  wire        rst,\r\n    input  wire [7:0]  cmd_data,\r\n    input  wire        cmd_valid,\r\n    output wire        cmd_ready,\r\n    output wire [7:0]  rsp_data,\r\n    output wire        rsp_valid,\r\n    input  wire        rsp_ready,\r\n    output wire [7:0]  crc_data,\r\n    output wire        crc_last,\r\n    output wire        crc_valid,\r\n    input  wire        crc_ready,\r\n    input  wire [15:0] crc_result,\r\n    input  wire        crc_result_last,\r\n    input  wire        crc_result_valid,\r\n    output wire        crc_result_ready,\r\n    output wire [15:0] fir_sample,\r\n    output wire        fir_valid,\r\n    input  wire        fir_ready,\r\n    input  wire [15:0] fir_result,\r\n    input  wire        fir_result_valid,\r\n    output wire        fir_result_ready\r\n);\r\n\r\n    localparam [3:0] READ_OP    = 4'd0,\r\n                     READ_A     = 4'd1,\r\n                     READ_B     = 4'd2,\r\n                     SEND_CRC   = 4'd3,\r\n                     WAIT_CRC   = 4'd4,\r\n                     SEND_FIR   = 4'd5,\r\n                     WAIT_FIR   = 4'd6,\r\n                     SEND_REPLY = 4'd7;\r\n\r\n    reg [3:0] state;\r\n    reg [7:0] opcode;\r\n    reg [7:0] operand_a;\r\n    reg [7:0] operand_b;\r\n    reg [31:0] reply_bytes;\r\n    reg [1:0] reply_bytes_after_current;\r\n\r\n    reg opcode_unknown;\r\n    wire load_unknown_reply;\r\n    wire load_crc_reply;\r\n    wire load_fir_reply;\r\n    wire shift_reply;\r\n    wire reply_enable;\r\n    wire [31:0] reply_next;\r\n\r\n    assign cmd_ready = (state == READ_OP) ||\r\n                       (state == READ_A) ||\r\n                       (state == READ_B);\r\n\r\n    assign rsp_data  = reply_bytes[7:0];\r\n    assign rsp_valid = (state == SEND_REPLY);\r\n\r\n    assign crc_data         = operand_a;\r\n    assign crc_last         = (operand_b != 8'h00);\r\n    assign crc_valid        = (state == SEND_CRC);\r\n    assign crc_result_ready = (state == WAIT_CRC);\r\n\r\n    assign fir_sample       = {operand_b, operand_a};\r\n    assign fir_valid        = (state == SEND_FIR);\r\n    assign fir_result_ready = (state == WAIT_FIR);\r\n\r\n    always @(*) begin\r\n        opcode_unknown = 1'b0;\r\n        case (opcode)\r\n            8'h01, 8'h02: opcode_unknown = 1'b0;\r\n            default:     opcode_unknown = 1'b1;\r\n        endcase\r\n    end\r\n\r\n    assign load_unknown_reply = (state == READ_B) && cmd_valid && opcode_unknown;\r\n    assign load_crc_reply = crc_result_ready && crc_result_valid;\r\n    assign load_fir_reply = fir_result_ready && fir_result_valid;\r\n    assign shift_reply = rsp_valid && rsp_ready &&\r\n                         (reply_bytes_after_current != 2'd0);\r\n    assign reply_enable = load_unknown_reply | load_crc_reply |\r\n                          load_fir_reply | shift_reply;\r\n\r\n    assign reply_next[31:25] = 7'd0;\r\n    assign reply_next[24] = load_crc_reply & crc_result_last;\r\n\r\n    assign reply_next[23:16] =\r\n        ({8{load_crc_reply}} & crc_result[15:8]) |\r\n        ({8{load_fir_reply}} & fir_result[15:8]) |\r\n        ({8{shift_reply}}    & reply_bytes[31:24]);\r\n\r\n    assign reply_next[15:8] =\r\n        ({8{load_unknown_reply}} & opcode) |\r\n        ({8{load_crc_reply}}     & crc_result[7:0]) |\r\n        ({8{load_fir_reply}}     & fir_result[7:0]) |\r\n        ({8{shift_reply}}        & reply_bytes[23:16]);\r\n\r\n    assign reply_next[7:0] =\r\n        ({8{load_unknown_reply}} & 8'hEE) |\r\n        ({8{load_crc_reply}}     & 8'h01) |\r\n        ({8{load_fir_reply}}     & 8'h02) |\r\n        ({8{shift_reply}}        & reply_bytes[15:8]);\r\n\r\n    always @(posedge clk) begin\r\n        if (rst)\r\n            reply_bytes <= 32'd0;\r\n        else if (reply_enable)\r\n            reply_bytes <= reply_next;\r\n    end\r\n\r\n    always @(posedge clk) begin\r\n        if (rst) begin\r\n            state                     <= READ_OP;\r\n            opcode                    <= 8'h00;\r\n            operand_a                 <= 8'h00;\r\n            operand_b                 <= 8'h00;\r\n            reply_bytes_after_current <= 2'd0;\r\n        end else begin\r\n            case (state)\r\n                READ_OP: begin\r\n                    if (cmd_valid) begin\r\n                        opcode <= cmd_data;\r\n                        state  <= READ_A;\r\n                    end\r\n                end\r\n\r\n                READ_A: begin\r\n                    if (cmd_valid) begin\r\n                        operand_a <= cmd_data;\r\n                        state     <= READ_B;\r\n                    end\r\n                end\r\n\r\n                READ_B: begin\r\n                    if (cmd_valid) begin\r\n                        operand_b <= cmd_data;\r\n                        case (opcode)\r\n                            8'h01: state <= SEND_CRC;\r\n                            8'h02: state <= SEND_FIR;\r\n                            default: begin\r\n                                reply_bytes_after_current <= 2'd1;\r\n                                state                     <= SEND_REPLY;\r\n                            end\r\n                        endcase\r\n                    end\r\n                end\r\n\r\n                SEND_CRC: begin\r\n                    if (crc_ready)\r\n                        state <= WAIT_CRC;\r\n                end\r\n\r\n                WAIT_CRC: begin\r\n                    if (crc_result_valid) begin\r\n                        reply_bytes_after_current <= 2'd3;\r\n                        state                     <= SEND_REPLY;\r\n                    end\r\n                end\r\n\r\n                SEND_FIR: begin\r\n                    if (fir_ready)\r\n                        state <= WAIT_FIR;\r\n                end\r\n\r\n                WAIT_FIR: begin\r\n                    if (fir_result_valid) begin\r\n                        reply_bytes_after_current <= 2'd2;\r\n                        state                     <= SEND_REPLY;\r\n                    end\r\n                end\r\n\r\n                SEND_REPLY: begin\r\n                    if (rsp_ready) begin\r\n                        if (reply_bytes_after_current == 2'd0)\r\n                            state <= READ_OP;\r\n                        else\r\n                            reply_bytes_after_current <= reply_bytes_after_current - 2'd1;\r\n                    end\r\n                end\r\n\r\n                default: state <= READ_OP;\r\n            endcase\r\n        end\r\n    end\r\n\r\nendmodule\r\n\r\n// @latency 1\r\nmodule cmd_router (\r\n    input  wire        clk,\r\n    input  wire        rst,\r\n    input  wire [7:0]  cmd_data,\r\n    input  wire        cmd_valid,\r\n    output wire        cmd_ready,\r\n    output wire [7:0]  rsp_data,\r\n    output wire        rsp_valid,\r\n    input  wire        rsp_ready,\r\n    output wire [7:0]  crc_data,\r\n    output wire        crc_last,\r\n    output wire        crc_valid,\r\n    input  wire        crc_ready,\r\n    input  wire [15:0] crc_result,\r\n    input  wire        crc_result_last,\r\n    input  wire        crc_result_valid,\r\n    output wire        crc_result_ready,\r\n    output wire [15:0] fir_sample,\r\n    output wire        fir_valid,\r\n    input  wire        fir_ready,\r\n    input  wire [15:0] fir_result,\r\n    input  wire        fir_result_valid,\r\n    output wire        fir_result_ready\r\n);\r\n\r\n    cmd_router_core u_cmd_router_core (\r\n        .clk(clk),\r\n        .rst(rst),\r\n        .cmd_data(cmd_data),\r\n        .cmd_valid(cmd_valid),\r\n        .cmd_ready(cmd_ready),\r\n        .rsp_data(rsp_data),\r\n        .rsp_valid(rsp_valid),\r\n        .rsp_ready(rsp_ready),\r\n        .crc_data(crc_data),\r\n        .crc_last(crc_last),\r\n        .crc_valid(crc_valid),\r\n        .crc_ready(crc_ready),\r\n        .crc_result(crc_result),\r\n        .crc_result_last(crc_result_last),\r\n        .crc_result_valid(crc_result_valid),\r\n        .crc_result_ready(crc_result_ready),\r\n        .fir_sample(fir_sample),\r\n        .fir_valid(fir_valid),\r\n        .fir_ready(fir_ready),\r\n        .fir_result(fir_result),\r\n        .fir_result_valid(fir_result_valid),\r\n        .fir_result_ready(fir_result_ready)\r\n    );\r\n\r\nendmodule",
+    "truncated": false
+  },
+  "candidate_timing_feasible": true,
+  "first_violated_path_excerpt": null,
+  "flow_and_constraints": [
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\synth.tcl",
+      "sha256": "c23abd4964051d12dbce04c954f220591a4855a5b5c02325c285d287ea0902d3",
+      "text": "set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\nset_msg_config -id {Synth 8-9873} -new_severity ERROR\r\nset_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\nset_msg_config -id {Synth 8-327} -new_severity ERROR\r\nset_msg_config -id {Synth 8-3352} -new_severity ERROR\r\nfile delete -force \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/no_timing_paths.txt\"\r\nset_part xc7a35tcpg236-1\r\nread_verilog \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/cmd_router.v\"\r\nset fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.xdc\" w]\r\nputs $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\nputs $fp {set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]}\r\nclose $fp\r\nread_xdc \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.xdc\"\r\nsynth_design -top cmd_router -flatten_hierarchy rebuilt -mode out_of_context \r\nset fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_virtual.tcl\" w]\r\nputs $fp {if {[llength [get_clocks -quiet]] == 0} {create_clock -period 10.000 -name clk}}\r\nputs $fp {set regs [all_registers]; if {[llength $regs] == 0 || [llength [get_timing_paths -quiet -from $regs -to $regs -max_paths 1]] == 0} {set data_inputs [get_ports -quiet -filter {DIRECTION == IN && NAME != clk}]; if {[llength $data_inputs] > 0} {set_input_delay -clock clk 0.000 $data_inputs; if {[llength $regs] > 0} {set_false_path -hold -from $data_inputs -to $regs}}; if {[llength [all_outputs]] > 0} {set_output_delay -clock clk 0.000 [all_outputs]}; set autortl_ports_timed 1}}\r\nclose $fp\r\nsource \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_virtual.tcl\"\r\nreport_utilization -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/utilization.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.rpt\"\r\nopt_design\r\nif {[llength [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE}]] == 0} {\r\n    report_utilization -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/utilization_routed.rpt\"\r\n    report_timing_summary -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_routed.rpt\"\r\n    if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"empty_netlist period_ns 10.000\"; close $fp }\r\n    puts \"SYNTH_COMPLETE\"\r\n    exit 0\r\n}\r\nplace_design\r\n\r\nroute_design\r\nreport_utilization -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/utilization_routed.rpt\"\r\nreport_timing_summary -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_routed.rpt\"\r\ncatch { if {[llength [all_registers]] > 0} { report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_reg2reg.rpt\" } }\r\nreport_design_analysis -logic_level_distribution -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/design_analysis.rpt\"\r\nreport_power -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/power.rpt\"\r\ncatch { report_methodology -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/methodology.rpt\" }\r\n# report_qor_suggestions crashes Vivado 2025.2 (EXCEPTION_ACCESS_VIOLATION) once the\r\n# port guard above set an input-hold false path; it is advisory, so skip it then.\r\nif {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/qor_suggestions.rpt\" } }\r\nif {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\nputs \"SYNTH_COMPLETE\"\r\n",
+      "truncated": false
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing.xdc",
+      "sha256": "64b6a06a567f5142e3b71c9ec44440c46d1ff02057a9207ab3820113a8e3e958",
+      "text": "create_clock -period 10.000 -name clk [get_ports clk]\r\nset_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]\r\n",
+      "truncated": false
+    }
+  ],
+  "improvement_kind": null,
+  "measured_improvement": false,
+  "metric_provenance": "Structured metrics are parsed from retained reports; routed utilization/timing reports take precedence when present. The manifest identifies complete files by hash. Header excerpts are bounded previews, not complete reports or an independent metric source.",
+  "objective": "minimize_luts",
+  "previous_best_metrics": {
+    "bram_total": 50.0,
+    "bram_used": 0.0,
+    "dsp_total": 90,
+    "dsp_used": 0,
+    "dynamic_power_w": 0.001,
+    "ff_pct": 0.12980769230769232,
+    "ff_total": 41600,
+    "ff_used": 54,
+    "lut_pct": 0.16826923076923078,
+    "lut_total": 20800,
+    "lut_used": 35,
+    "reg2reg_wns_ns": 6.451,
+    "sim_error": "",
+    "sim_passed": true,
+    "synth_error": "",
+    "timing_met": true,
+    "total_power_w": 0.069,
+    "whs_ns": 0.185,
+    "wns_ns": 6.451
+  },
+  "previous_best_timing_feasible": true,
+  "process_exit_gate": {
+    "passed": true,
+    "policy": "Every required tool's latest actual process exit must be zero with retained matching output; physical-only Doctor may reuse source-bound prior compile/simulation.",
+    "reasons": []
+  },
+  "report_headers": [
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "bb14c2e6544a8abc7f599a0ce03c8e40162615c3710a34d37c6452b923b63bf9",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date             : Tue Dec  1 03:26:30 2026\r\n| Host             : Baah running 64-bit major release  (build 9200)\r\n| Command          : report_power -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/power.rpt\r\n| Design           : cmd_router\r\n| Device           : xc7a35tcpg236-1\r\n| Design State     : routed\r\n| Grade            : commercial\r\n| Process          : typical\r\n| Characterization : Production\r\n-------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nPower Report\r\n\r\nTable of Contents\r\n-----------------\r\n1. Summary\r\n1.1 On-Chip Components\r\n1.2 Power Supply Summary\r\n1.3 Confidence Level\r\n2. Settings\r\n2.1 Environment\r\n2.2 Clock Constraints\r\n3. Detailed Reports\r\n3.1 By Hierarchy\r\n\r\n1. Summary\r\n----------\r\n\r\n+--------------------------+--------------+\r\n| Total On-Chip Power (W)  | 0.069        |\r\n| Design Power Budget (W)  | Unspecified* |\r\n| Power Budget Margin (W)  | NA           |\r\n| Dynamic (W)              | 0.001        |\r\n| Device Static (W)        | 0.068        |\r\n| Effective TJA (C/W)      | 5.0          |\r\n| Max Ambient (C)          | 84.7         |\r\n| Junction Temperature (C) | 25.3         |\r\n| Confidence Level         | Medium       |\r\n| Setting File             | ---          |\r\n| Simulation Activity File | ---          |\r\n| Design Nets Matched      | NA           |\r\n+------------------",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "8485909a71ba55f2d91de3e3ab540f869d45fec5f5752126348eedee15864e66",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n---------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Tue Dec  1 03:26:07 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.rpt\r\n| Design       : cmd_router\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Synthesized\r\n---------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                     :  Conservative\r\n\r\n  Corner  Analyze    Analyze    \r\n  Name    Max Paths  Min Paths  \r\n ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "7dd542f54fb75f596f7dc3edbe3d17ff65dd018f70b93676ac5c8cab9bef2055",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Tue Dec  1 03:26:30 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing -from [all_registers] -to [all_registers] -max_paths 1 -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_reg2reg.rpt\r\n| Design       : cmd_router\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Report\r\n\r\nSlack (MET) :             6.393ns  (required time - arrival time)\r\n  Source:                 u_cmd_router_core/FSM_onehot_state_reg[2]/C\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Destination:            u_cmd_router_core/reply_bytes_reg[13]/D\r\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})\r\n  Path Group:             clk\r\n  Path Type:              Setup (Max at Slow Process Corner)\r\n  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)\r\n  Data Path Delay:        3.625ns  (logic 0.766ns (21.129%)  route 2.859ns (78.871%))\r\n  Logic Levels:           2  (LUT6=2)\r\n  Clock Path Skew:        -0.023ns (DCD - SCD + CPR)",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "e47cb033ebe74706936f7877f64c409a8b0226636461533e80cdebc00c55ba77",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n---------------------------------------------------------------------------------------------------------------------------------------------\r\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\r\n| Date         : Tue Dec  1 03:26:30 2026\r\n| Host         : Baah running 64-bit major release  (build 9200)\r\n| Command      : report_timing_summary -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing_routed.rpt\r\n| Design       : cmd_router\r\n| Device       : 7a35t-cpg236\r\n| Speed File   : -1  PRODUCTION 1.23 2018-06-13\r\n| Design State : Routed\r\n---------------------------------------------------------------------------------------------------------------------------------------------\r\n\r\nTiming Summary Report\r\n\r\n------------------------------------------------------------------------------------------------\r\n| Timer Settings\r\n| --------------\r\n------------------------------------------------------------------------------------------------\r\n\r\n  Enable Multi Corner Analysis               :  Yes\r\n  Enable Pessimism Removal                   :  Yes\r\n  Pessimism Removal Resolution               :  Nearest Common Node\r\n  Enable Input Delay Default Clock           :  No\r\n  Enable Preset / Clear Arcs                 :  No\r\n  Disable Flight Delays                      :  No\r\n  Ignore I/O Paths                           :  No\r\n  Timing Early Launch at Borrowing Latches   :  No\r\n  Borrow Time for Max Delay Exceptions       :  Yes\r\n  Merge Timing Exceptions                    :  Yes\r\n  Inter-SLR Compensation                     :  Conservative\r\n\r\n  Corner  Analyze    Analyze    \r\n  Name    Max Paths  Min Paths  \r",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "c9ae812f709d36d1bf40ae927be785c8b0b46ecaecd3343cd3ea76550af74f82",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n---------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Tue Dec  1 03:26:07 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/utilization.rpt\n| Design       : cmd_router\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Synthesized\n---------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Memory\n3. DSP\n4. IO and GT Specific\n5. Clocking\n6. Specific Feature\n7. Primitives\n8. Black Boxes\n9. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs*             |   52 |     0 |          0 |     20800 |  0.25 |\n|   LUT as Logic          |   52 |     0 |          0 |     20800 |  0.25 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |   59 |     0 |          0 |     41600 |  0.14 |\n|   Register as Flip Flop |   59 |     0 |          0 |     41600 |  0.14 |\n|   Register as Latch     |    0 |     0 |          0 |     41600 |  0.00 |\n| F7 Muxes ",
+      "truncated": true
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "9d6b33934cb3e1cfbe4f984e00d2840a714704626274d3d7faa51a88cbf9a2e2",
+      "text": "Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\n---------------------------------------------------------------------------------------------------------------------------------------------\n| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025\n| Date         : Tue Dec  1 03:26:30 2026\n| Host         : Baah running 64-bit major release  (build 9200)\n| Command      : report_utilization -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/utilization_routed.rpt\n| Design       : cmd_router\n| Device       : xc7a35tcpg236-1\n| Speed File   : -1\n| Design State : Routed\n---------------------------------------------------------------------------------------------------------------------------------------------\n\nUtilization Design Information\n\nTable of Contents\n-----------------\n1. Slice Logic\n1.1 Summary of Registers by Type\n2. Slice Logic Distribution\n3. Memory\n4. DSP\n5. IO and GT Specific\n6. Clocking\n7. Specific Feature\n8. Primitives\n9. Black Boxes\n10. Instantiated Netlists\n\n1. Slice Logic\n--------------\n\n+-------------------------+------+-------+------------+-----------+-------+\n|        Site Type        | Used | Fixed | Prohibited | Available | Util% |\n+-------------------------+------+-------+------------+-----------+-------+\n| Slice LUTs              |   50 |     0 |          0 |     20800 |  0.24 |\n|   LUT as Logic          |   50 |     0 |          0 |     20800 |  0.24 |\n|   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |\n| Slice Registers         |   59 |     0 |          0 |     41600 |  0.14 |\n|   Register as Flip Flop |   59 |     0 |          0 |     41600 |  0.14 |\n|   Register as Latch     |    0 |     0 |          0 | ",
+      "truncated": true
+    }
+  ],
+  "report_manifest": [
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\power.rpt",
+      "sha256": "bb14c2e6544a8abc7f599a0ce03c8e40162615c3710a34d37c6452b923b63bf9"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing.rpt",
+      "sha256": "8485909a71ba55f2d91de3e3ab540f869d45fec5f5752126348eedee15864e66"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing_reg2reg.rpt",
+      "sha256": "7dd542f54fb75f596f7dc3edbe3d17ff65dd018f70b93676ac5c8cab9bef2055"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\timing_routed.rpt",
+      "sha256": "e47cb033ebe74706936f7877f64c409a8b0226636461533e80cdebc00c55ba77"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\utilization.rpt",
+      "sha256": "c9ae812f709d36d1bf40ae927be785c8b0b46ecaecd3343cd3ea76550af74f82"
+    },
+    {
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\utilization_routed.rpt",
+      "sha256": "9d6b33934cb3e1cfbe4f984e00d2840a714704626274d3d7faa51a88cbf9a2e2"
+    }
+  ],
+  "tool_exit_evidence": {
+    "history_count": 5,
+    "latest_by_tool": {
+      "vivado": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "0e0c9f67e9ae1d42ebb064eac8e6d3e3dd6c3e5b85fb8d1f98b34692d6372fee",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xelab": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "8c8f00ca6fd85873e727bff233e68c7b8b5c56cdae4de0211acf497685ca56d7",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xsim": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "9606cb4c811a6b9787f14f18731976ae630c3343bc16d11b1b0c2110a5c55d41",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      },
+      "xvlog": {
+        "driver_returncode": 0,
+        "log_status": "verified",
+        "log_verified": true,
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "3a132d508513df1519ce34345aacb1d2dd46d511e6a2d430d05eeb639d972c5d",
+        "returncode": 0,
+        "status": "exited",
+        "successful": true
+      }
+    },
+    "missing_required_tools": [],
+    "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\tool_exit_records.log",
+    "records": [
+      {
+        "cwd": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 0.9760150999645703,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "edc901dc47db97739091d19e45df28b9e329429720391fedab17839397892cd7",
+        "pid": 11812,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 0.9198153000324965,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xvlog.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xvlog.log",
+        "output_log_sha256": "3a132d508513df1519ce34345aacb1d2dd46d511e6a2d430d05eeb639d972c5d",
+        "pid": 15108,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xvlog"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 1.9788376000360586,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xelab.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xelab.log",
+        "output_log_sha256": "8c8f00ca6fd85873e727bff233e68c7b8b5c56cdae4de0211acf497685ca56d7",
+        "pid": 3164,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xelab"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 2.9998176000081003,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/xsim.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xsim.log",
+        "output_log_sha256": "9606cb4c811a6b9787f14f18731976ae630c3343bc16d11b1b0c2110a5c55d41",
+        "pid": 1620,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "xsim"
+      },
+      {
+        "cwd": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard",
+        "driver_returncode": 0,
+        "elapsed_seconds": 75.12432850000914,
+        "executable": "C:/AMDDesignTools/2025.2/Vivado/bin/vivado.bat",
+        "output_log_path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\vivado_synth_output.log",
+        "output_log_sha256": "0e0c9f67e9ae1d42ebb064eac8e6d3e3dd6c3e5b85fb8d1f98b34692d6372fee",
+        "pid": 17740,
+        "returncode": 0,
+        "schema_version": 1,
+        "status": "exited",
+        "tool": "vivado"
+      }
+    ],
+    "schema_valid": true,
+    "sha256": "eb93a9a2ff41b5ab3855698fa628989e14242c48266abbd3d6d80b0ae3458850",
+    "status": "recorded",
+    "truncated": false
+  },
+  "verification_logs": [
+    {
+      "head": "INFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/cmd_router.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module cmd_router_core\r\nINFO: [VRFC 10-311] analyzing module cmd_router\r\nINFO: [VRFC 10-2263] Analyzing Verilog file \"C:/Users/prince.baah/p0/logs/p1/build-02/inputs/testbench_path.v\" into library work\r\nINFO: [VRFC 10-311] analyzing module cmd_router_tb\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xvlog.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "3a132d508513df1519ce34345aacb1d2dd46d511e6a2d430d05eeb639d972c5d",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "Vivado Simulator v2025.2\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\nCopyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\nRunning: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe cmd_router_tb -s cmd_router_tb_snap --debug off \r\nMulti-threading is on. Using 10 slave threads.\r\nStarting static elaboration\r\nPass Through NonSizing Optimizer\r\nCompleted static elaboration\r\nStarting simulation data flow analysis\r\nCompleted simulation data flow analysis\r\nTime Resolution for simulation is 1ps\r\nCompiling module work.cmd_router_core\r\nCompiling module work.cmd_router_tb\r\nBuilt simulation snapshot cmd_router_tb_snap\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\xelab.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "8c8f00ca6fd85873e727bff233e68c7b8b5c56cdae4de0211acf497685ca56d7",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** xsim v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Tue Dec  1 03:25:14 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource xsim.dir/cmd_router_tb_snap/xsim_script.tcl\r\n# xsim {cmd_router_tb_snap} -autoloadwcfg -runall\r\nTime resolution is 1 ps\r\nrun -all\r\ncommands 3933 (crc 1708, fir 1758, unknown 467); resets 72 (partial command 12, core pending 25, reply pending 55); reply stalls 19071; request stalls 1221; cycles 67044\r\nTEST PASSED\r\n$finish called at time : 670436 ns : File \"C:/Users/prince.baah/p0/logs/p1/build-02/inputs/testbench_path.v\" Line 113\r\nexit\r\nINFO: [Common 17-206] Exiting xsim at Tue Dec  1 03:25:16 2026...\r\n\r\n",
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\sim_log.txt",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "9606cb4c811a6b9787f14f18731976ae630c3343bc16d11b1b0c2110a5c55d41",
+      "tail": "",
+      "truncated": false
+    },
+    {
+      "head": "\r\n****** Vivado v2025.2 (64-bit)\r\n  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025\r\n  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025\r\n  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025\r\n  **** Start of session at: Tue Dec  1 03:25:17 2026\r\n    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.\r\n\r\nsource C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/synth.tcl\r\n# set_msg_config -id {VRFC 10-3609} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-9873} -new_severity ERROR\r\n# set_msg_config -id {Designutils 20-1307} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-327} -new_severity ERROR\r\n# set_msg_config -id {Synth 8-3352} -new_severity ERROR\r\n# file delete -force \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/no_timing_paths.txt\"\r\n# set_part xc7a35tcpg236-1\r\nINFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.\r\nset_part: Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 543.184 ; gain = 227.418\r\n# read_verilog \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/cmd_router.v\"\r\n# set fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.xdc\" w]\r\n# puts $fp {create_clock -period 10.000 -name clk [get_ports clk]}\r\n# puts $fp {set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]}\r\n# close $fp\r\n# read_xdc \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/timing.xdc\"\r\n# synth_design -top cmd_r",
+      "path": "C:\\Users\\prince.baah\\p0\\logs\\p1\\build-02\\iter_001\\cand_standard\\vivado_synth_output.log",
+      "preview_policy": "At most 1800 characters each from the start and end; hash covers the complete original file. Excerpts do not independently establish successful tool exit.",
+      "sha256": "0e0c9f67e9ae1d42ebb064eac8e6d3e3dd6c3e5b85fb8d1f98b34692d6372fee",
+      "tail": " Warnings and 0 Errors encountered.\r\nreport_power completed successfully\r\n# catch { report_methodology -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/methodology.rpt\" }\r\nCommand: report_methodology -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/methodology.rpt\r\nINFO: [Timing 38-35] Done setting XDC timing constraints.\r\nINFO: [DRC 23-133] Running Methodology with 2 threads\r\nWARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.\r\nINFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/methodology.rpt.\r\nreport_methodology completed successfully\r\n# if {![info exists autortl_ports_timed]} { catch { report_qor_suggestions -file \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/qor_suggestions.rpt\" } }\r\nCommand: report_qor_suggestions -file C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/qor_suggestions.rpt\r\nCongestion Prediction Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 2010.773 ; gain = 0.000\r\nINFO: [Implflow 47-1309] PredResultString: 1:41.42:58.58\r\nfeatureProvider Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.039 . Memory (MB): peak = 2010.773 ; gain = 0.000\r\nINFO: [Implflow 47-1274] ML strategy prediction is not supported for 7-series devices.\r\nreport_qor_suggestions completed successfully\r\n# if {[llength [get_timing_paths -quiet -max_paths 1]] == 0} { set fp [open \"C:/Users/prince.baah/p0/logs/p1/build-02/iter_001/cand_standard/no_timing_paths.txt\" w]; puts $fp \"no_paths period_ns 10.000\"; close $fp }\r\n# puts \"SYNTH_COMPLETE\"\r\nSYNTH_COMPLETE\r\nINFO: [Common 17-206] Exiting Vivado at Tue Dec  1 03:26:31 2026...\r\n\r\n",
+      "truncated": true
+    }
+  ]
+}

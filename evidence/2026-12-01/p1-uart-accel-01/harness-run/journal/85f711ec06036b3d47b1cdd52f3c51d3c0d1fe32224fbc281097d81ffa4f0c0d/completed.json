@@ -1,0 +1,13 @@
+{
+  "stage": "iteration_2:model:evaluator.evaluate:0",
+  "result": {
+    "__kind": "evaluation",
+    "value": {
+      "raw": "# EVALUATION \u2014 iteration 2\n## Contract check\n\n- Top interface and edit boundary: PASS \u2014 `cmd_router` preserves the required ports, widths, signedness, and parameter list. The complete source unit contains the child first and the top last.\n- Top latency annotation: PASS \u2014 `// @latency 1` matches the authoritative declaration.\n- Observable behavior: PASS \u2014 Reusing reply storage for the opcode preserves command framing, request and reply payloads, handshake cycles, minimum transfer age, and registered outputs. On the invalid-opcode path, the stored opcode shifts into the second reply byte on the same edge as in the baseline.\n- Reset and RTL rules: PASS \u2014 The candidate preserves synchronous active-high reset priority and resets all retained registers. Each signal has one driver, and sequential assignments are nonblocking.\n- Fixed verification and implementation flow: PASS \u2014 The candidate uses the frozen integration testbench, fixed Vivado tools, `xc7a35tcpg236-1`, and the unchanged 10 ns out-of-context clock constraints.\n- Deterministic verification: PASS \u2014 All five ladder rungs survived. Required tool exits were verified, simulation emitted the standalone `TEST PASSED` verdict, and Vivado emitted `SYNTH_COMPLETE`.\n- Routed metric integrity: PASS \u2014 The retained routed reports support the structured metrics, including 45 LUTs and 46 FFs.\n- Setup and hold: PASS \u2014 `timing_met=true`, with setup WNS of +5.952 ns and hold WHS of +0.244 ns.\n- Objective improvement: FAIL \u2014 Both designs are timing-feasible. The candidate\u2019s `(45 LUTs, 46 FFs)` ranks worse than the previous best\u2019s `(35 LUTs, 54 FFs)` under `minimize_luts`. The harness records `measured_improvement=false` and `improvement_kind=null`.\n\n## Summary\n\n- Passed: 8 of 9\n- Failed: 1 of 9\n- Improved over previous best: NO\n\n## Recommendation\n\nREJECT\n\n## Reason\n\nThe candidate passes the correctness and timing gates but uses 10 more routed LUTs than the timing-feasible previous best. FF count breaks ties only when LUT counts are equal, so the reduction of eight FFs does not qualify as an objective improvement.",
+      "recommendation": "REJECT",
+      "passed": 8,
+      "failed": 1
+    }
+  },
+  "artifacts": {}
+}
