@@ -178,6 +178,97 @@ def positive_int(text):
     return value
 
 
+def preflight(tier, python, vivado=None):
+    """Refuse a tier below a held one, and check the environment before any long step."""
+    sys.path.insert(0, str(ROOT))
+    from curriculum import runner
+    held_above = held_higher_tiers(runner._history(), tier, sha(runner.__file__), implementation_hashes())
+    if held_above:
+        raise SystemExit("a higher held tier requires its own gate: tier "
+                         + ", ".join(str(t) for t in held_above) + " is held")
+    # Fail fast before the long test receipt: a missing tool or a moved model CLI
+    # (the Codex app replaces its versioned binary folder when it updates) would
+    # otherwise only show up as an infrastructure-blocked bench.
+    folder = vivado_bin(vivado)
+    doctor = subprocess.run([python, "run.py", "doctor"]
+                            + [a for name in ("vivado", "xvlog", "xelab", "xsim")
+                               for a in ("--" + name, folder + name + ".bat")],
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if doctor.returncode != 0:
+        print(doctor.stdout, flush=True)
+        raise SystemExit("environment not ready (run.py doctor); the gate was not started")
+
+
+def launch_results(logs, name):
+    """The campaign's launch results in order: the first launch, then each resume."""
+    first = logs / f"{name}-launch-result.json"
+    resumes = sorted(logs.glob(f"{name}-launch-result-resume-*.json"),
+                     key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+    return ([first] if first.exists() else []) + resumes
+
+
+def resume(args, logs):
+    """Continue a no-verdict campaign in place: same frozen command, unchanged source, no new receipt.
+
+    The full test receipt of the first launch stays valid because the source
+    identities must equal its freeze; `run.py bench --resume` then reruns no
+    finished entry. Each resume writes <name>-resume-<k>.json and
+    <name>-launch-result-resume-<k>.json; nothing earlier is overwritten.
+    """
+    name = args.name
+    freeze_path, tests_path, pre = (logs / f"{name}-source-freeze.json", logs / f"{name}-tests.json",
+                                    logs / f"{name}-prelaunch.json")
+    for path in (freeze_path, tests_path, pre):
+        if not path.is_file():
+            raise SystemExit(f"cannot resume {name}: {path.name} is missing (the bench never launched)")
+    plan, receipt = read_json(pre), read_json(tests_path)
+    if plan.get("tier") != args.tier:
+        raise SystemExit(f"cannot resume {name}: it is a tier {plan.get('tier')} campaign")
+    if receipt.get("exit_code") != 0 or not receipt.get("source_unchanged"):
+        raise SystemExit(f"cannot resume {name}: its full test receipt did not pass")
+    results = launch_results(logs, name)
+    last = read_json(results[-1]).get("exit_code") if results else None
+    if last not in (3, None):
+        raise SystemExit(f"cannot resume {name}: its last launch ended with exit {last}, not an "
+                         "infrastructure no-verdict")
+    campaigns = sorted((logs / name).glob(f"tier{args.tier}_*")) if (logs / name).is_dir() else []
+    if len(campaigns) != 1:
+        raise SystemExit(f"cannot resume {name}: expected one tier{args.tier}_* campaign folder, found "
+                         f"{len(campaigns)}")
+    preflight(args.tier, args.python, args.vivado_bin)
+    source = identities()
+    if source != read_json(freeze_path):
+        raise SystemExit(f"cannot resume {name}: the runtime source changed since its freeze; "
+                         "start a new campaign")
+    k = 1 + sum(1 for p in results if "-resume-" in p.name)
+    history_path, stats = ROOT / "curriculum/results.jsonl", ROOT / "llm/router_stats.jsonl"
+    history_before = history_path.read_bytes() if history_path.exists() else b""
+    stats_before = stats.read_bytes() if stats.exists() else b""
+    command = list(plan["command"]) + ["--resume", str(campaigns[0])]
+    record = {"resume": k, "campaign_dir": str(campaigns[0]), "command": command,
+              "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "source_freeze_sha256": sha(freeze_path), "source_unchanged_since_freeze": True,
+              "previous_launch_exit": last, "started_utc": datetime.now(timezone.utc).isoformat(),
+              "history_offset": len(history_before), "router_stats_offset": len(stats_before)}
+    (logs / f"{name}-resume-{k}.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"resume": k, "campaign_dir": str(campaigns[0])}), flush=True)
+    tick, code = time.monotonic(), None
+    try:
+        code = subprocess.call(command, cwd=ROOT)
+    finally:
+        result = {"exit_code": code, "wall_seconds": time.monotonic() - tick,
+                  "source_unchanged": identities() == source,
+                  "router_stats_prefix_unchanged": (stats.read_bytes() if stats.exists() else b"")[:len(stats_before)] == stats_before,
+                  "history_prefix_unchanged": history_path.is_file()
+                  and history_path.read_bytes()[:len(history_before)] == history_before,
+                  "ended_utc": datetime.now(timezone.utc).isoformat()}
+        (logs / f"{name}-launch-result-resume-{k}.json").write_text(json.dumps(result, indent=2) + "\n",
+                                                                     encoding="utf-8")
+        print(json.dumps(result), flush=True)
+    ok = result["source_unchanged"] and result["router_stats_prefix_unchanged"] and result["history_prefix_unchanged"]
+    return code if ok and code is not None else (code or 1)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--name", required=True)
@@ -188,31 +279,20 @@ def main(argv=None):
     parser.add_argument("--model", default=None,
                         help="model alias pinned for every role (recorded in the cohort); default: the CLI default")
     parser.add_argument("--vivado-bin", help="Vivado bin folder (default: $AUTORTL_VIVADO_BIN, else %s)" % VIVADO)
+    parser.add_argument("--resume", action="store_true",
+                        help="continue campaign --name after an infrastructure no-verdict, with its frozen "
+                             "command and unchanged source (quota_stop_reruns_finished_entries)")
     args = parser.parse_args(argv)
     logs = ROOT / "logs"
     run, freeze_path = logs / args.name, logs / f"{args.name}-source-freeze.json"
     tests_path, pre, launch = logs / f"{args.name}-tests.json", logs / f"{args.name}-prelaunch.json", \
         logs / f"{args.name}-launch-result.json"
+    if args.resume:
+        return resume(args, logs)
     for path in (run, freeze_path, tests_path, pre, launch):
         if path.exists():
             raise SystemExit(f"{path} exists: an earlier attempt is never overwritten")
-    sys.path.insert(0, str(ROOT))
-    from curriculum import runner
-    held_above = held_higher_tiers(runner._history(), args.tier, sha(runner.__file__), implementation_hashes())
-    if held_above:
-        raise SystemExit("a higher held tier requires its own gate: tier "
-                         + ", ".join(str(t) for t in held_above) + " is held")
-    # Fail fast before the long test receipt: a missing tool or a moved model CLI
-    # (the Codex app replaces its versioned binary folder when it updates) would
-    # otherwise only show up as an infrastructure-blocked bench.
-    folder = vivado_bin(args.vivado_bin)
-    doctor = subprocess.run([args.python, "run.py", "doctor"]
-                            + [a for name in ("vivado", "xvlog", "xelab", "xsim")
-                               for a in ("--" + name, folder + name + ".bat")],
-                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if doctor.returncode != 0:
-        print(doctor.stdout, flush=True)
-        raise SystemExit("environment not ready (run.py doctor); the gate was not started")
+    preflight(args.tier, args.python, args.vivado_bin)
 
     source = identities()
     freeze_path.write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
