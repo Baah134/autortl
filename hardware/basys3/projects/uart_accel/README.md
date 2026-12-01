@@ -56,7 +56,9 @@ The full record, with a hashed manifest, is in
    - 0 warnings, 0 critical warnings; setup +2.832 ns, hold +0.083 ns at 100 MHz.
    - The whole design uses 297 LUTs, 464 FFs, 9 DSPs and no BRAM. The router takes 38 LUTs / 54 FFs, the CRC 15 / 34 and the FIR 148 / 277.
    - The bitstream is archived with the evidence.
-6. **Board: not run yet.** Running on the board needs the owner's go-ahead.
+6. **On the Basys 3** ([evidence](../../../../evidence/2026-12-01/p1-uart-accel-board-01/README.md), run with the owner's go-ahead):
+   - **50,000 of 50,000 commands with 0 mismatches**, through 32 restarts, in 51 s.
+   - The wrong-model control fails as required: 893 of 2,000 commands differ.
 
 ## Run it
 
