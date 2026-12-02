@@ -134,3 +134,32 @@ def classify(text: str) -> FailureKind:
         if re.search(sig, content, re.IGNORECASE):
             return FailureKind.DESIGN
     return FailureKind.UNKNOWN
+
+
+# An unknown simulated value on a FAIL line: "=x" (one bit) or a token with two or
+# more x digits among hex/binary digits ("xxxx", "1x0x"); "0x1f" has one x and is not.
+_UNKNOWN_TOKEN = re.compile(r"=\s*[xX]\b|(?<![0-9A-Za-z_])(?:[0-9a-fA-F_]*[xX]){2,}[0-9a-fA-F_]*(?![0-9A-Za-z_])")
+_RESET_PORT = re.compile(r"(?i)\b(?:rst|reset|rst_n|resetn|reset_n|areset|aresetn|arst|arst_n|srst)\b")
+
+
+def unknown_value_hint(error: str, verilog: str) -> str:
+    """Repair advice when a failing simulation shows unknown (X) values.
+
+    unknown_value_repair_reverts_optimisation (p3-tier7-hold-01, delay512_opt): a
+    resetless circular buffer's pointer had no initial value, the testbench read X,
+    and repair, given no diagnosis, reverted to the first design. Returns "" when no
+    FAIL line carries an unknown value.
+    """
+    if not any(_UNKNOWN_TOKEN.search(line) for line in error.splitlines() if "FAIL" in line.upper()):
+        return ""
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", verilog, flags=re.S)  # "no reset" in a comment is not a port
+    if _RESET_PORT.search(code):
+        cause = ("A register is read before the reset branch assigns it, or is missing from the reset "
+                 "branch. Give every register that feeds an output a defined value in the reset branch.")
+    else:
+        cause = ("The module has no reset input, so a register with no declaration initial value starts "
+                 "as X in simulation. Give each such register an initial value in its declaration "
+                 "(for example reg [8:0] ptr = 9'd0;), which Vivado honours on the FPGA, and keep the "
+                 "port list unchanged.")
+    return ("[unknown_value] Simulation shows unknown (X) values on a checked output. " + cause
+            + " Keep the optimised structure: fix the initialisation instead of reverting to an earlier design.")

@@ -25,10 +25,10 @@ from .spec import DesignSpec, ModuleSpec
 from .linter import lint_spec, write_stub_project, top_verilog
 from .static_checks import check as static_check
 from .state import RunState, atomic_write_text
-from .roles import Planner, Generator, Evaluator, TimingDoctor, Evaluation, default_timescale
+from .roles import Planner, Generator, Evaluator, TimingDoctor, Evaluation, admits_promotion, default_timescale
 from .budget import Budget
 from .cache import MetricsCache, code_hash
-from .triage import FailureKind, SETTLED_KINDS, classify, target_capacity
+from .triage import FailureKind, SETTLED_KINDS, classify, target_capacity, unknown_value_hint
 from .metrics_gate import validate as gate_metrics, MetricsGateError
 from .watchdog import inspect as watchdog_inspect
 from .taxonomy import Taxonomy
@@ -1426,8 +1426,17 @@ class Orchestrator:
             improved = comparison_kind is not None
             timing_ok = comparison_kind == "timing_progress" or (
                 wm.timing_met is True and wm.wns_ns >= 0 and wm.whs_ns >= 0)
-            is_best = (receipt_gate["passed"] and ev.recommendation == "ACCEPT" and ev.failed == 0 and improved
+            # timing_progress_vetoed_by_checklist: a closure-only veto of measured
+            # timing_progress does not block promotion; every other rule is unchanged.
+            closure_veto_overridden = (ev.recommendation != "ACCEPT"
+                                       and admits_promotion(ev, comparison_kind))
+            is_best = (receipt_gate["passed"] and admits_promotion(ev, comparison_kind) and improved
                        and timing_ok)
+            if is_best and closure_veto_overridden:
+                state.append_event({"stage": "promotion", "iteration": it,
+                                    "outcome": "timing_progress_closure_veto_overridden",
+                                    "wns_ns": wm.wns_ns, "previous_wns_ns": best_m.wns_ns},
+                                   event_id=f"closure-veto:{it}")
             if is_best:
                 best_v, best_m, best_iter = winner.verilog, wm, it
                 best_artifact_dir = wdir
@@ -1668,6 +1677,9 @@ class Orchestrator:
                 return
             diagnosis = "\n".join(self.taxonomy.repair_instruction(identifier)
                                    for identifier in extract_message_ids(error)) or "(no message IDs)"
+            hint = unknown_value_hint(str(error), candidate.verilog)  # unknown_value_repair_reverts_optimisation
+            if hint:
+                diagnosis = hint + "\n" + diagnosis
             # The role also receives immutable run/edit-boundary context. Old
             # failures are advice; none changes the supplied testbench/contract.
             candidate.verilog = self._model("generator", "fix", candidate.verilog,
@@ -1901,6 +1913,9 @@ class Orchestrator:
             ids = extract_message_ids(err)
             diag = "\n".join(self.taxonomy.repair_instruction(i)
                              for i in ids) or "(no message IDs found)"
+            hint = unknown_value_hint(err, verilog)  # unknown_value_repair_reverts_optimisation
+            if hint:
+                diag = hint + "\n" + diag
             repaired = self._model("generator", "fix", verilog, diag, err,
                                          tb.read_text(encoding="utf-8")[:1500] if tb else "",
                                          previous, self.budget)

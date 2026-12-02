@@ -290,6 +290,50 @@ class Evaluation:
             failed = max(failed, 1)
         return Evaluation(raw, recommendation, passed, failed)
 
+    def closure_only_failures(self) -> bool:
+        """True when every failed check is a timing closure/recovery check and nothing else failed.
+
+        timing_progress_vetoed_by_checklist (p3-tier7-hold-01, dot4_retime_opt): the
+        fixed contract says unmet closure is not a failed criterion for a
+        timing_progress comparison, yet the evaluator listed "Timing recovery: FAIL"
+        and rejected verified progress. Only a consistent summary counts: one or more
+        FAIL lines, each labelled as timing closure, recovery or feasibility (never
+        progress), their number equal to the summary's failed count, no INVESTIGATE
+        line, and a REJECT (not RESTART) verdict.
+        """
+        if self.recommendation != "REJECT":
+            return False
+        # parse() folds a named RESTART into REJECT when a FAIL line is present; a
+        # restart request is never overridden.
+        named = re.findall(r"(?im)^[ \t>#*_]*Recommendation[ \t*_]*:?[ \t*_]*(?:\r?\n[ \t>*_-]*)*"
+                           r"((?:ACCEPT|REJECT|RESTART)\b[^\n]*)", self.raw)
+        if not named or any(re.search(r"(?i)\bRESTART\b", line) for line in named):
+            return False
+        p = re.search(r"Passed:\s*(\d+)\s+of\s+(\d+)", self.raw, re.IGNORECASE)
+        f = re.search(r"Failed:\s*(\d+)", self.raw, re.IGNORECASE)
+        if not (p and f) or int(p.group(1)) + int(f.group(1)) != int(p.group(2)):
+            return False
+        checks = re.findall(r"(?im)^\s*-\s+(.*?):\s*(PASS|FAIL|INVESTIGATE)\b", self.raw)
+        if any(verdict.upper() == "INVESTIGATE" for _, verdict in checks):
+            return False
+        failed = [label for label, verdict in checks if verdict.upper() == "FAIL"]
+        closure = lambda label: (re.search(r"(?i)\btiming\b", label) is not None
+                                 and re.search(r"(?i)closure|recovery|feasib", label) is not None
+                                 and re.search(r"(?i)progress", label) is None)
+        return bool(failed) and len(failed) == int(f.group(1)) and all(closure(label) for label in failed)
+
+
+def admits_promotion(ev: Evaluation, comparison_kind: str | None) -> bool:
+    """The evaluator's part of promotion: ACCEPT with zero failed checks, or, for a
+    measured timing_progress comparison only, a REJECT whose sole failures are the
+    closure/recovery checks the contract excludes from that comparison
+    (timing_progress_vetoed_by_checklist). Deterministic gates are checked separately."""
+    if comparison_kind is None:
+        return False
+    if ev.recommendation == "ACCEPT" and ev.failed == 0:
+        return True
+    return comparison_kind == "timing_progress" and ev.closure_only_failures()
+
 
 class Evaluator:
     def review_contract(self, contract: str, budget) -> str:

@@ -310,7 +310,10 @@ Unknown or contradictory timing evidence cannot establish recovery. While the
 previous best is still timing-infeasible, timing progress counts: when the
 recorded improvement_kind is timing_progress (verified, still infeasible, strictly
 better setup WNS, hold not worse beyond a small tolerance), the unmet timing is
-not a failed criterion for this comparison; it is progress, not closure. Once both
+not a failed criterion for this comparison; it is progress, not closure. For a
+timing_progress comparison, do not list timing closure or timing recovery as a
+check, and recommend ACCEPT when every other check passes: ACCEPT promotes the
+candidate as the incumbent to build on, and closure is judged separately. Once both
 incumbent and candidate are timing-feasible, require strict improvement of the
 chosen objective. minimize_luts compares (LUTs, FFs) and minimize_ffs compares
 (FFs, LUTs) lexicographically: an equal primary count with strictly fewer of the
