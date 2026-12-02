@@ -469,6 +469,20 @@ failed (`evidence/2026-12-01/p1-uart-accel-board-01`). The work is on
 
 **P2. Does the optimiser beat one call? (B3-lite.)** About 1 to 2 weeks,
 at most 4 windows.
+Status (December 1): **pilot done; the decision is the owner's.**
+- *Correctness:* all finished cells pass upstream: single call 8/8, harness 6/6.
+- *Lost cells:* 2 harness cells ended `model_blocked` because Codex calls
+  exceeded the 180 s client timeout. They were not rerun.
+- *Area:* the harness LUT ratio is 0.741 (95% CI 0.588 to 0.917) over 6
+  paired tasks.
+  - Smaller in 4, equal in 2, larger in none.
+  - Timing closes everywhere.
+- *Cost:* 103 calls and 3.3 hours across the harness cells.
+- By the rule below, this points to the slim registration.
+- Record: `evidence/2026-12-01/p2-b3-lite-pilot-01`.
+- Prerequisites:
+  - per-cell `settings` in the manifest;
+  - NA timing measured, not refused.
 - Unregistered pilot on the 8 VerilogEval candidates already chosen in
   `evidence/2026-11-21/b3-candidates-01`. These need no new adapter.
 - One trial per arm. The harness uses `--iterations 3 --best-of-n 2`, about

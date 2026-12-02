@@ -25,6 +25,9 @@ POLICIES = {'full', 'skip_generated_tb_mutations'}
 # the opt-in full_xcheck arm runs request_traces, and a cell without the key is off,
 # so manifests written before the arm existed validate exactly as before.
 CROSS_CHECK_POLICIES = {'off', 'request_traces'}
+# Optional harness build settings a cell may register (benchmark_harness_settings_fixed).
+# A cell without them runs the pilot defaults, so older manifests validate as before.
+OBJECTIVES = {'minimize_luts', 'minimize_ffs', 'maximize_freq', 'minimize_power'}
 TERMINATIONS = {'done', 'budget', 'model_blocked', 'failed', 'interrupted'}
 _IDENTIFIER = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
 _TASK = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*\Z')
@@ -104,9 +107,23 @@ def _identity(identity):
         _text(identity['observed_model'], 'observed_model')
 
 
+def _settings(settings):
+    _keys(settings, 'iterations best_of_n objective', 'settings')
+    for key in ('iterations', 'best_of_n'):
+        if type(settings[key]) is not int or not 1 <= settings[key] <= 16:
+            _fail(f'settings {key} must be an integer from 1 to 16')
+    _one_of(settings['objective'], OBJECTIVES, 'settings objective')
+
+
 def _cell(cell):
     declared = type(cell) is dict and 'spec_cross_check' in cell
-    _keys(cell, 'task trial arm budget verification_policy' + (' spec_cross_check' if declared else ''), 'cell')
+    has_settings = type(cell) is dict and 'settings' in cell
+    _keys(cell, 'task trial arm budget verification_policy' + (' spec_cross_check' if declared else '')
+          + (' settings' if has_settings else ''), 'cell')
+    if has_settings:
+        if cell['arm'] == 'single_call':
+            _fail('single_call takes no harness settings')
+        _settings(cell['settings'])
     if type(cell['task']) is not str or _TASK.fullmatch(cell['task']) is None:
         _fail('invalid task identifier')
     if type(cell['trial']) is not int or cell['trial'] < 0:

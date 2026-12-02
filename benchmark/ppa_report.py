@@ -154,9 +154,15 @@ def summarize(rows: list[dict], records: list[dict], samples: int = BOOTSTRAP_SA
 
         def wns(task, arm):
             return _mean(by_cell[k]["metrics"]["wns_ns"] for k in trials(task, arm, True))
-        diff = {t: wns(t, ARM_C) - wns(t, ARM_A) for t in area}
+
+        def slack_known(task):  # ppa_timing_na_refused: NA slack is never averaged as a number
+            return all(by_cell[k]["metrics"]["wns_ns"] is not None
+                       for arm in (ARM_A, ARM_C) for k in trials(task, arm, True))
+        timed = [t for t in area if slack_known(t)]
+        diff = {t: wns(t, ARM_C) - wns(t, ARM_A) for t in timed}
         out["wns_difference_ns"] = {"tasks": len(diff), "mean": _mean(diff.values()),
-                                    "ci95_task_bootstrap": list(cluster_bootstrap(diff, samples))}
+                                    "ci95_task_bootstrap": list(cluster_bootstrap(diff, samples)),
+                                    "tasks_without_slack": [t for t in area if t not in timed]} if diff else None
     else:
         out["lut_ratio"] = out["ff_ratio"] = out["wns_difference_ns"] = None
     if functional:
@@ -256,10 +262,16 @@ def render_markdown(summary: dict, title: str = "Optimisation benchmark (B3)") -
     if summary["lut_ratio"]:
         lines += [f"- LUT ratio (primary, geometric mean of (LUT+{summary['lut_offset']})): "
                   + _ratio(summary["lut_ratio"]),
-                  "- FF ratio (descriptive): " + _ratio(summary["ff_ratio"]),
-                  f"- WNS difference (descriptive): {summary['wns_difference_ns']['mean']:+.3f} ns (95% CI "
-                  f"{summary['wns_difference_ns']['ci95_task_bootstrap'][0]:+.3f} to "
-                  f"{summary['wns_difference_ns']['ci95_task_bootstrap'][1]:+.3f})"]
+                  "- FF ratio (descriptive): " + _ratio(summary["ff_ratio"])]
+        w = summary["wns_difference_ns"]
+        if w:
+            lines.append(f"- WNS difference (descriptive, {w['tasks']} tasks): {w['mean']:+.3f} ns (95% CI "
+                         f"{w['ci95_task_bootstrap'][0]:+.3f} to {w['ci95_task_bootstrap'][1]:+.3f})")
+            if w["tasks_without_slack"]:
+                lines.append("  - Left out (a measured trial has no slack, WNS NA): "
+                             + ", ".join(w["tasks_without_slack"]))
+        else:
+            lines.append("- WNS difference: no task has numeric slack in every measured trial")
     if summary["closure_difference"]:
         c = summary["closure_difference"]
         lines.append(f"- Timing closure difference: {100 * c['mean_difference']:+.1f} pp (95% CI "

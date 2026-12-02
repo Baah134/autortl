@@ -249,3 +249,30 @@ def test_measure_attempt_keeps_infra_leftovers_aside_and_retries(tmp_path):
     assert len(retry["measured"]) == 1
     assert (attempt / "ppa" / "t1-single_call-0.infra-1").is_dir()  # kept, not deleted or reused
     assert [r["cell"]["arm"] for r in ppa.collect(attempt)] == ["single_call"]
+
+
+def _na_timing(text: str) -> str:
+    """The OOC fixture with its Design Timing Summary row replaced by Vivado's NA row."""
+    lines = text.splitlines()
+    head = next(i for i, line in enumerate(lines) if line.strip().startswith("WNS(ns)"))
+    row = next(i for i in range(head + 1, head + 4) if lines[i].split() and set(lines[i].split()[0]) != {"-"})
+    lines[row] = "    " + "  ".join(["NA"] * 8 + ["4.500", "0.000", "0", "12"])
+    return "\n".join(lines) + "\n"
+
+
+def test_na_timing_is_measured_with_null_slack_and_not_closed(tmp_path):
+    """ppa_timing_na_refused: a latch design's NA slack is recorded, never zero, never refused."""
+    for report in ppa.REPORTS:
+        text = (OOC / report).read_text(encoding="utf-8")
+        (tmp_path / report).write_text(_na_timing(text) if report == "timing_routed.rpt" else text,
+                                       encoding="utf-8")
+    m = ppa.parse_reports(tmp_path, TOP, PART)
+    assert (m["lut"], m["ff"]) == (17, 18)
+    assert (m["wns_ns"], m["whs_ns"], m["timing_met"], m["no_timing_paths"]) == (None, None, False, False)
+
+
+def test_only_the_literal_na_row_qualifies():
+    assert ppa.timing_summary_na(_na_timing((OOC / "timing_routed.rpt").read_text(encoding="utf-8")))
+    assert not ppa.timing_summary_na((OOC / "timing_routed.rpt").read_text(encoding="utf-8"))
+    assert not ppa.timing_summary_na("")
+    assert not ppa.timing_summary_na("    WNS(ns)      TNS(ns)\n    -------      -------\n")

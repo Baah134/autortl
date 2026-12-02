@@ -131,3 +131,22 @@ def test_rendered_report_states_flow_verdict_and_per_task_ratios():
     assert "xc7a35tcpg236-1 at 10.0 ns (Vivado v.2025.2)" in text
     assert "`insufficient_pairs`" in text and "| t1 | 0.500 |" in text and "Timing closure difference" in text
     json.dumps(s)  # the summary is plain JSON
+
+
+def test_na_slack_tasks_count_for_area_but_not_for_the_wns_difference():
+    """ppa_timing_na_refused: a task with an NA-slack trial is left out of the WNS mean and listed."""
+    rows, records = grid({"t1": (99, 49), "t2": (39, 39)})
+    for r in records:
+        if r["cell"]["task"] == "t2" and r["cell"]["arm"] == pr.ARM_A:
+            r["metrics"].update(wns_ns=None, whs_ns=None, timing_met=False)
+    s = pr.summarize(rows, records, samples=200)
+    assert s["pairs"]["area"] == 2 and set(s["lut_ratio"]["per_task_ratio"]) == {"t1", "t2"}
+    assert s["wns_difference_ns"]["tasks"] == 1 and s["wns_difference_ns"]["tasks_without_slack"] == ["t2"]
+    assert s["arms"][pr.ARM_A]["timing_closed"] == 1
+    text = pr.render_markdown(s)
+    assert "WNS NA): t2" in text
+    for r in records:
+        r["metrics"].update(wns_ns=None, whs_ns=None, timing_met=False)
+    s = pr.summarize(rows, records, samples=200)
+    assert s["wns_difference_ns"] is None
+    assert "no task has numeric slack" in pr.render_markdown(s)
