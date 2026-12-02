@@ -217,7 +217,8 @@ def test_run_cell_enables_the_check_for_harness_arms_only(monkeypatch):
 
 
 def test_campaign_resolves_the_compiler_before_any_cell(monkeypatch, tmp_path):
-    monkeypatch.setattr(campaign.artifacts, "load_manifest", lambda *a, **k: {})
+    monkeypatch.setattr(campaign.artifacts, "load_manifest",
+                        lambda *a, **k: {"identity": {"requested_model": campaign.CLI_DEFAULT_MODEL}})
     monkeypatch.setattr(pilot, "grader_compiler", Mock(side_effect=ve.GraderUnavailable("missing")))
     started = Mock()
     monkeypatch.setattr(campaign, "run_campaign", started)

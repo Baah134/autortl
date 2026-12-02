@@ -43,6 +43,10 @@ from . import verilogeval as ve
 ARM_ORDER = ("single_call", "ablation", "full", "full_xcheck")
 EXIT_DONE, EXIT_MODEL_BLOCKED, EXIT_INTERRUPTED = 0, 3, 4
 PROBE_PROMPT = "Reply with the single word OK."
+# A probe slower than this counts as blocked (campaign_launched_into_slow_model):
+# cells started at that latency spend their calls on timeouts.
+PROBE_SLOW_S = 60.0
+CLI_DEFAULT_MODEL = "unobserved-cli-default"
 
 
 def ordered_cells(manifest: dict) -> list[tuple[str, str, int]]:
@@ -102,13 +106,17 @@ def seal_spent(manifest: dict, cell: tuple[str, str, int], out_dir: Path) -> dic
     return record
 
 
-def model_available(model: str | None = None, ask=None) -> tuple[bool, str]:
-    """One tiny model call outside any cell; (False, reason) when the model is blocked."""
+def model_available(model: str | None = None, ask=None, clock=time.monotonic) -> tuple[bool, str]:
+    """One tiny model call outside any cell; (False, reason) when the model is blocked or slow."""
     from autortl.budget import Budget
     from llm import client
 
     try:
+        started = clock()
         (ask or client.ask)("generator", PROBE_PROMPT, system="", budget=Budget(1, 1.0, 5.0), model=model)
+        took = clock() - started
+        if took > PROBE_SLOW_S:
+            return False, f"slow: {took:.0f} s for the probe (limit {PROBE_SLOW_S:.0f} s)"
         return True, ""
     except client.ModelCallError as exc:
         return False, f"{exc.code}: {str(exc)[:200]}"
@@ -199,6 +207,18 @@ def run_campaign(manifest: dict, dataset: Path, attempt: Path, *, model: str | N
     return finish(EXIT_DONE, "all cells attempted")
 
 
+def model_mismatch(manifest: dict, model: str | None) -> str | None:
+    """Why --model contradicts the registered model, or None (campaign_model_differs_from_registration)."""
+    registered = manifest["identity"]["requested_model"]
+    if registered == CLI_DEFAULT_MODEL:
+        if model:
+            return f"the manifest registers the CLI default model; --model {model} would run another"
+        return None
+    if model != registered:
+        return f"the manifest registers model {registered}; pass --model {registered} (got {model})"
+    return None
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m benchmark.campaign")
     parser.add_argument("--manifest", required=True, type=Path)
@@ -219,6 +239,9 @@ def main(argv=None) -> int:
     if a.wait_minutes is not None and a.wait_minutes < 1:
         parser.error("--wait-minutes must be at least 1")
     manifest = artifacts.load_manifest(a.manifest, public_root=a.dataset, private_root=a.dataset)
+    problem = model_mismatch(manifest, a.model)
+    if problem:
+        parser.error(problem)
     # Resolve before any cell runs, so a missing compiler never stops mid-campaign.
     iverilog = pilot.grader_compiler(a.iverilog) if a.grader_check else None
     result = run_campaign(manifest, a.dataset, a.attempt, model=a.model, max_cells=a.max_cells,
