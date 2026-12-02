@@ -158,6 +158,35 @@ def test_model_available_maps_block_and_success():
     assert not ok and reason.startswith("CODEX_QUOTA")
 
 
+def test_slow_probe_counts_as_blocked():
+    # campaign_launched_into_slow_model: an answer slower than PROBE_SLOW_S is not available.
+    ticks = iter([0.0, campaign.PROBE_SLOW_S + 30])
+    ok, reason = campaign.model_available(ask=lambda *a, **k: "OK", clock=lambda: next(ticks))
+    assert not ok and reason.startswith("slow:")
+    ticks = iter([0.0, campaign.PROBE_SLOW_S - 1])
+    assert campaign.model_available(ask=lambda *a, **k: "OK", clock=lambda: next(ticks)) == (True, "")
+
+
+def test_model_must_match_the_registration(manifest):
+    # campaign_model_differs_from_registration
+    assert campaign.model_mismatch(manifest, None) is None
+    assert "CLI default" in campaign.model_mismatch(manifest, "gpt-x")
+    pinned = {**manifest, "identity": {**manifest["identity"], "requested_model": "gpt-x"}}
+    assert campaign.model_mismatch(pinned, "gpt-x") is None
+    assert "registers model gpt-x" in campaign.model_mismatch(pinned, None)
+    assert "registers model gpt-x" in campaign.model_mismatch(pinned, "gpt-y")
+
+
+def test_cli_refuses_a_model_other_than_the_registered_one(manifest, tmp_path):
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        campaign.main(["--manifest", str(path), "--dataset", str(DATA), "--attempt", str(tmp_path / "a"),
+                       "--model", "gpt-x", "--no-probe"])
+    assert exc.value.code == 2
+    assert not (tmp_path / "a").exists()
+
+
 def test_interrupted_cell_also_triggers_a_probe_and_wait(manifest, tmp_path):
     """A harness cell stopped by quota is sealed interrupted; do not start the next cell blind."""
     cells = campaign.ordered_cells(manifest)

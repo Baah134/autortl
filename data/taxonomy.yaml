@@ -113,6 +113,15 @@ harness_failures:
   ppa_timing_na_refused:
     meaning: "benchmark.ppa refused a functionally passing design whose routed timing summary reports WNS and WHS as NA with no no-timing-paths marker (a latch design such as the official Prob137_fsm_serial reference). The refusal left the cell unmeasured, which blocks the paired report"
     repair: "Record such a design as measured: LUT, FF, DSP and BRAM counted, WNS and WHS null, timing not met. Only the literal NA row qualifies; any other unparsed report is still refused. The WNS difference uses only tasks whose measured trials all have numeric slack, and the report lists the tasks it left out"
+  client_timeout_below_model_latency:
+    meaning: "The model client's per-call timeout (llm/routing.yaml timeout_s 180) was shorter than the model's latency on a slow day: on December 1, 2026 Codex generator calls took 150-180+ s, the calls timed out with CODEX_TIMEOUT through every retry, and two P2 pilot harness cells (Prob055_conditional, Prob097_mux9to1v) were sealed model_blocked and lost"
+    repair: "Raise timeout_s to 600 s. Each cell's wall budget still caps every call, so a slow call can no longer end a cell that has budget left"
+  campaign_launched_into_slow_model:
+    meaning: "The benchmark campaign's availability probe checked only that the model answered, not how long it took, so cells kept starting while every call was near the client timeout and each one burned its calls before ending model_blocked"
+    repair: "A probe that answers but takes longer than 60 s counts as blocked (reason 'slow: N s'), so with --wait-minutes the campaign waits for normal latency before starting the next cell"
+  campaign_model_differs_from_registration:
+    meaning: "benchmark.campaign took --model from the command line without comparing it to the manifest's identity.requested_model, so a registered campaign could run a different model from the one it registered"
+    repair: "The campaign refuses to start when the manifest pins a model and --model is missing or different, or when --model is given and the manifest registers the CLI default"
   missing_tool_classified_unknown:
     meaning: "A tool that cannot be started (xvlog/xelab/xsim/vivado: FileNotFoundError or PermissionError at launch, e.g. 'xvlog not found: [WinError 2] The system cannot find the file specified') matched no triage signature, so the build ended build_blocked with failure_kind unknown instead of infra"
     repair: "Classify launch failures from vivado._run ('<tool> not found: [WinError N]' / '<tool> could not launch: ...') as FailureKind.INFRA in triage; genuine VRFC/Synth design errors stay design"
