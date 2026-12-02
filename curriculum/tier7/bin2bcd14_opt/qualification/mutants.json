@@ -1,0 +1,38 @@
+[
+  {
+    "name": "units_mod_nine",
+    "find": "bcd[3:0]   <= bin % 10;",
+    "replace": "bcd[3:0]   <= bin % 9;",
+    "why": "units digit wrong"
+  },
+  {
+    "name": "thousands_unwrapped",
+    "find": "bcd[15:12] <= (bin / 1000) % 10;",
+    "replace": "bcd[15:12] <= bin / 1000;",
+    "why": "inputs above 9999 not taken mod 10000"
+  },
+  {
+    "name": "hundreds_from_tens",
+    "find": "bcd[11:8]  <= (bin / 100) % 10;",
+    "replace": "bcd[11:8]  <= (bin / 10) % 10;",
+    "why": "hundreds digit takes the tens"
+  },
+  {
+    "name": "combinational",
+    "find": "always @(posedge clk) begin",
+    "replace": "always @(*) begin",
+    "why": "output not registered"
+  },
+  {
+    "name": "one_value_wrong",
+    "find": "bcd[7:4]   <= (bin / 10) % 10;",
+    "replace": "bcd[7:4]   <= (bin / 10) % 10 + (bin == 14'd9999);",
+    "why": "a single input value is wrong"
+  },
+  {
+    "name": "input_13_bits",
+    "find": "input  wire [13:0] bin,",
+    "replace": "input  wire [12:0] bin,",
+    "why": "input bit 13 ignored"
+  }
+]

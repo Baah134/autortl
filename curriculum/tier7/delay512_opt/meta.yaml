@@ -1,0 +1,14 @@
+mode: optimize
+top: delay512
+design: delay512.v
+tb: delay512_tb.v
+objective: minimize_luts
+target_freq_mhz: 100.0
+implementation: out_of_context
+iterations: 3
+stresses: "BRAM inference: a 512-stage shift register (SRL LUTs) that fits one RAMB18 as a circular buffer"
+# The pass criteria sit between the first design and the known-better
+# reference in qualification/ppa.json (both measured with the harness flow).
+pass_criteria:
+  timing_met: true
+  max_luts: 64

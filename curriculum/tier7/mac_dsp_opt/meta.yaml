@@ -1,0 +1,14 @@
+mode: optimize
+top: mac_dsp
+design: mac_dsp.v
+tb: mac_dsp_tb.v
+objective: minimize_luts
+target_freq_mhz: 100.0
+implementation: out_of_context
+iterations: 3
+stresses: "DSP inference: a fabric shift-and-add multiply-accumulate that one DSP48E1 can absorb"
+# The pass criteria sit between the first design and the known-better
+# reference in qualification/ppa.json (both measured with the harness flow).
+pass_criteria:
+  timing_met: true
+  max_luts: 100

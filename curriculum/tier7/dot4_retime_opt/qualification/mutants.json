@@ -1,0 +1,50 @@
+[
+  {
+    "name": "wrong_operand",
+    "find": "ra1 * rb1",
+    "replace": "ra1 * rb0",
+    "why": "product term pairs the wrong operands"
+  },
+  {
+    "name": "subtract_last_term",
+    "find": "+ ra3 * rb3",
+    "replace": "- ra3 * rb3",
+    "why": "sign of one term flipped"
+  },
+  {
+    "name": "latency_three",
+    "find": "y  <= s3;",
+    "replace": "y  <= s2;",
+    "why": "data arrives one cycle early"
+  },
+  {
+    "name": "valid_early",
+    "find": "out_valid <= v3;",
+    "replace": "out_valid <= v2;",
+    "why": "valid arrives one cycle early"
+  },
+  {
+    "name": "sum_33_bits",
+    "find": "reg signed [33:0] s2, s3;",
+    "replace": "reg signed [32:0] s2, s3;",
+    "why": "sum overflows at the most negative operands"
+  },
+  {
+    "name": "unsigned_operands",
+    "find": "reg signed [15:0] ra0, ra1, ra2, ra3, rb0, rb1, rb2, rb3;",
+    "replace": "reg [15:0] ra0, ra1, ra2, ra3, rb0, rb1, rb2, rb3;",
+    "why": "products computed unsigned"
+  },
+  {
+    "name": "reset_ignored",
+    "find": "if (rst) begin",
+    "replace": "if (1'b0) begin",
+    "why": "valid pipeline never reset"
+  },
+  {
+    "name": "valid_stuck",
+    "find": "v1 <= in_valid; v2",
+    "replace": "v1 <= 1'b1; v2",
+    "why": "in_valid ignored"
+  }
+]

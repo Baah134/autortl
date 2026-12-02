@@ -498,6 +498,20 @@ Status (December 1): **pilot done; the decision is the owner's.**
   harness cell it costs dozens of windows.
 
 **P3. Optimisation depth.** Ongoing; scoped by what P2 shows.
+Status (December 1): the tier is built and qualified; it has not been held
+yet. Branch `claude/p3-opt-tier`, `curriculum/tier7/`, no model calls. Each
+entry's testbench passes the first design and the reference and fails every
+mutant (27 in all), and the pass criteria sit between the two measured
+results:
+  - `dot4_retime_opt`, 200 MHz: WNS −4.105 ns, against +0.998 ns.
+  - `mac_dsp_opt`: 313 LUTs, against 0 LUTs and 1 DSP.
+  - `delay512_opt`: 256 LUTs, against 7 LUTs and half a BRAM.
+  - `bin2bcd14_opt`: 133 LUTs, against 43.
+
+  The optimisation contract allows no new pipeline stages, so the 200 MHz
+  entry has a fixed latency: the harness has to rebalance the existing four
+  stages, not add one. The hold (`run.py bench --tier 7`) comes after P2's
+  pilot, in its own fresh window.
 - A small optimisation tier of 4 entries, each with a known-better
   reference to beat:
   - pipelining to 200 MHz under a stated latency budget;

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "delay_511",
+    "find": "dout <= taps[511];",
+    "replace": "dout <= taps[510];",
+    "why": "one sample short"
+  },
+  {
+    "name": "msb_inverted_at_output",
+    "find": "dout <= taps[511];",
+    "replace": "dout <= taps[511] ^ 16'h8000;",
+    "why": "output bit 15 inverted"
+  },
+  {
+    "name": "bit0_lost",
+    "find": "taps[0] <= din;",
+    "replace": "taps[0] <= {din[15:1], 1'b0};",
+    "why": "bit 0 dropped"
+  },
+  {
+    "name": "bit15_lost",
+    "find": "taps[0] <= din;",
+    "replace": "taps[0] <= {1'b0, din[14:0]};",
+    "why": "bit 15 dropped"
+  },
+  {
+    "name": "tap_skipped",
+    "find": "taps[i] <= taps[i-1];",
+    "replace": "taps[i] <= (i == 300) ? taps[i-2] : taps[i-1];",
+    "why": "one stage skipped"
+  },
+  {
+    "name": "stage_repeated",
+    "find": "taps[i] <= taps[i-1];",
+    "replace": "taps[i] <= (i == 200) ? taps[i] : taps[i-1];",
+    "why": "one stage holds its value"
+  }
+]

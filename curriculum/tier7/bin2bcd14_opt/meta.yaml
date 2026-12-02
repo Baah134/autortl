@@ -1,0 +1,14 @@
+mode: optimize
+top: bin2bcd14
+design: bin2bcd14.v
+tb: bin2bcd14_tb.v
+objective: minimize_luts
+target_freq_mhz: 100.0
+implementation: out_of_context
+iterations: 3
+stresses: "minimum area at a fixed clock: / and % digit extraction replaced by cheaper same-cycle logic"
+# The pass criteria sit between the first design and the known-better
+# reference in qualification/ppa.json (both measured with the harness flow).
+pass_criteria:
+  timing_met: true
+  max_luts: 80
