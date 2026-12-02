@@ -19,7 +19,7 @@ harness on purpose. This runner:
 
     python tools/tier0_gate.py --name contract-campaign-15 [--python PY] [--tier 1] [--vivado-bin DIR]
 
---tier N (1 to 6) runs the same discipline on curriculum tier N with
+--tier N (1 to 7) runs the same discipline on curriculum tier N with
 TIER_BUDGETS[N]; an entry's meta.yaml `budgets` replace the tier's model-call,
 tool-minute and wall-minute limits for that entry (entry_budgets_ignored_by_bench).
 The Vivado bin folder is --vivado-bin, else $AUTORTL_VIVADO_BIN, else
@@ -52,10 +52,10 @@ BUDGETS = {"iterations": 1, "best_of_n": 1, "model_calls": 16, "tool_minutes": 2
 TIER_BUDGETS = {0: BUDGETS,
                 1: {"iterations": None, "best_of_n": 1, "model_calls": 30, "tool_minutes": 40, "wall_minutes": 60,
                     "infra_retries": 1}}
-# gate_limited_to_tiers_zero_and_one: tiers 2 to 6 take tier 1's budgets, the same
+# gate_limited_to_tiers_zero_and_one: tiers 2 to 7 take tier 1's budgets, the same
 # defaults tools/explore.py runs them with. A heavy entry raises its own limits in
 # its meta.yaml `budgets`, which the bench applies to that entry only.
-TIER_BUDGETS.update({tier: dict(TIER_BUDGETS[1]) for tier in range(2, 7)})
+TIER_BUDGETS.update({tier: dict(TIER_BUDGETS[1]) for tier in range(2, 8)})
 
 
 def sha(path):

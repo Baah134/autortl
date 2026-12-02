@@ -168,6 +168,33 @@ def test_infeasible_progress_is_retained_but_never_counts_as_closure(tmp_path, m
     assert resumed.run() == result
 
 
+# taxonomy: timing_progress_vetoed_by_checklist (p3-tier7-hold-01, dot4_retime_opt -4.105 -> -0.591 ns).
+@pytest.mark.parametrize("vetoes_other_check", [False, True])
+def test_closure_only_veto_does_not_discard_timing_progress(tmp_path, monkeypatch, vetoes_other_check):
+    from tests.test_tier7_hold_fixes import DOT4_ITER3
+    raw = DOT4_ITER3
+    if vetoes_other_check:
+        raw = raw.replace("- Behavioral contract: PASS", "- Behavioral contract: FAIL").replace(
+            "Passed: 5 of 6", "Passed: 4 of 6").replace("Failed: 1 of 6", "Failed: 2 of 6")
+    o, generate = progress_loop(tmp_path, monkeypatch, 2,
+        {0: (-4.105, .105, False), 1: (-.591, .204, False), 2: (-3.0, .2, False)})
+    def evaluate(*args, **kwargs):
+        o.budget.charge_llm()
+        return Evaluation.parse(raw)
+    o.evaluator.evaluate = Mock(side_effect=evaluate)
+    result = o.run()
+    designs = [(d["iteration"], d["is_best"], d.get("improvement_kind")) for d in o.state.read_designs()]
+    overrides = [e for e in o.state.read_events() if e.get("outcome") == "timing_progress_closure_veto_overridden"]
+    if vetoes_other_check:
+        assert designs == [(0, True, None), (1, False, None), (2, False, None)] and overrides == []
+        assert result["best_iteration"] == 0
+    else:
+        assert designs == [(0, True, None), (1, True, "timing_progress"), (2, False, None)]
+        assert generate.call_args_list[1].args[1] == WINNER  # iteration 2 builds on the progress
+        assert [e["iteration"] for e in overrides] == [1]
+        assert result["best_iteration"] == 1 and result["timing_closed"] is False
+
+
 def test_feasible_candidate_after_progress_is_timing_recovery(tmp_path, monkeypatch):
     from curriculum.runner import _accepted
     o, generate = progress_loop(tmp_path, monkeypatch, 3,

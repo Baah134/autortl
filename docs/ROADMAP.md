@@ -498,6 +498,18 @@ Status (December 1): **pilot done; the decision is the owner's.**
   harness cell it costs dozens of windows.
 
 **P3. Optimisation depth.** Ongoing; scoped by what P2 shows.
+Status (December 2): **first tier-7 campaign done, 2/4, not held.**
+- *Passes:* `bin2bcd14` went from 133 to 43 LUT, and `mac_dsp` from 313 LUT to
+  0 LUT with 1 DSP. Both match their references.
+- *`delay512`:* the circular buffer the generator wrote lacked a pointer initial
+  value, and the repair step reverted it to the shift register.
+- *`dot4_retime`:* verified timing progress (−4.105 → −0.591 ns) was vetoed by
+  the evaluator's "timing closure" check.
+- Cost: 60 calls.
+- Record: `evidence/2026-12-02/p3-tier7-hold-01`. Its two follow-up fixes are
+  in (`timing_progress_vetoed_by_checklist`,
+  `unknown_value_repair_reverts_optimisation`), and the gate now accepts tier
+  7. Campaigns 2 and 3 run on that runtime, through `tools/signoff.py --tiers 7`.
 Status (December 1): the tier is built and qualified; it has not been held
 yet. Branch `claude/p3-opt-tier`, `curriculum/tier7/`, no model calls. Each
 entry's testbench passes the first design and the reference and fails every

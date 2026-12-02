@@ -198,15 +198,15 @@ def test_tier0_and_tier1_budgets_are_unchanged():
                                     "wall_minutes": 60, "infra_retries": 1}
 
 
-def test_tiers_two_to_six_take_the_tier1_budgets():
-    # gate_limited_to_tiers_zero_and_one
-    assert sorted(gate.TIER_BUDGETS) == [0, 1, 2, 3, 4, 5, 6]
-    for tier in range(2, 7):
+def test_tiers_two_to_seven_take_the_tier1_budgets():
+    # gate_limited_to_tiers_zero_and_one; tier 7 is the v1.2 optimisation tier.
+    assert sorted(gate.TIER_BUDGETS) == [0, 1, 2, 3, 4, 5, 6, 7]
+    for tier in range(2, 8):
         assert gate.TIER_BUDGETS[tier] == gate.TIER_BUDGETS[1]
         assert gate.TIER_BUDGETS[tier] is not gate.TIER_BUDGETS[1]
 
 
-@pytest.mark.parametrize("tier", [2, 3, 4, 5, 6])
+@pytest.mark.parametrize("tier", [2, 3, 4, 5, 6, 7])
 def test_tiers_two_to_six_bench_command_passes_no_global_frequency(tmp_path, monkeypatch, tier):
     # gate_frequency_overrides_entry_meta: fir8 and fir16_sym_build run at their meta 150 MHz.
     monkeypatch.delenv("AUTORTL_VIVADO_BIN", raising=False)
@@ -245,10 +245,10 @@ def test_main_accepts_the_higher_tiers(tmp_path, monkeypatch, tier):
     assert seen == [tier]
 
 
-def test_tier7_is_a_usage_error(tmp_path, monkeypatch, capsys):
+def test_tier8_is_a_usage_error(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(gate, "ROOT", tmp_path)
     with pytest.raises(SystemExit) as exit_info:
-        gate.main(["--name", "gate-05", "--tier", "7"])
+        gate.main(["--name", "gate-05", "--tier", "8"])
     assert exit_info.value.code == 2 and "--tier" in capsys.readouterr().err
 
 
